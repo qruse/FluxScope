@@ -37,6 +37,7 @@ const rules = [
   </header>
 
   <div class="shell mf-body" data-mf data-lang={lang}>
+    <p class="mf-closed">{L('2026년 11월 29일 프로젝트를 종료함. 게임 4~9(고정 멤버 8명)의 전적과 지난 게임은 그대로 볼 수 있고, 게임 10은 1일차에서 멈춤. 관객 투표도 닫음.', 'This project closed on November 29, 2026. The records and replays of games 4 to 9 (the fixed eight) stay up; game 10 stopped on day 1. Audience voting is closed.')}</p>
     <p class="mf-meta" data-mf-meta>{L('불러오는 중…', 'Loading…')}</p>
     <div data-mf-live></div>
 
@@ -107,7 +108,7 @@ const rules = [
     $('[data-mf-meta]').textContent = `${T.game} ${g.game} · ${T.day(g.day)} · ${T.updated} ${String(d.updated).replace('T', ' ').slice(0, 16)} KST`;
     $('[data-mf-live]').innerHTML = gameHTML(g, E, d.models, true);
     wire($('[data-mf-live]'));
-    if (d.vote?.open) loadTally();
+    if (d.vote?.open && !d.closed) loadTally();
     pastGames();
     standings();
     notes();
@@ -149,7 +150,7 @@ const rules = [
     h += `<div class="mf-day-tag">${T.day(cur.day)}</div><div class="mf-evs">${items.join('')}</div>`;
     if (live && !over) h += `<p class="mf-clock">${T.next} <b>${nextSix()}</b> · ${T.closes} <b>05:00</b> KST</p>`;
     h += `</section>`;
-    h += seatsHTML(g, models, live && D.vote?.open);
+    h += seatsHTML(g, models, live && D.vote?.open && !D.closed);   // closed 2026-11-29
     if (live && !over) {
       h += `<section class="mf-sec"><div class="mf-head"><h2>${T.talk}</h2><p class="mf-sub">${T.day(cur.day)}</p></div>${cur.talk?.length ? talkHTML(cur, en) : `<p class="mf-sub">${T.waitTalk}</p>`}</section>`;
     }
@@ -368,6 +369,7 @@ const rules = [
 .mf-lede { max-width: 700px; margin: 0; color: var(--muted); font-size: 1.02rem; line-height: 1.75; word-break: keep-all; }
 .mf-body { padding-bottom: 5rem; }
 .mf-meta { margin: 1.6rem 0 0; color: var(--muted); font-size: .8rem; font-weight: 700; }
+.mf-closed { margin: 1.6rem 0 0; padding: .8rem 1rem; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); font-size: .9rem; line-height: 1.6; }
 .mf-news { position: relative; margin-top: 1rem; padding: 1.8rem 1.8rem 1.5rem; background: #141821; color: #eef1f6; box-shadow: 0 22px 40px -30px rgba(0, 0, 0, .7); }
 .mf-kicker { margin: 0; color: #9aa6b8; font-size: .72rem; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
 .mf-day-tag { margin: .4rem 0 1rem; font-size: clamp(2rem, 4.4vw, 3.2rem); font-weight: 850; letter-spacing: -.05em; line-height: 1; }

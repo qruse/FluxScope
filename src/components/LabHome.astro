@@ -29,13 +29,16 @@ const latestProjects = [...topProjects].sort((a, b) => b.addedAt.localeCompare(a
 const latestStories = [...stories].sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime() || b.data.part - a.data.part).slice(0, homeLimit);
 const projectName = (id: string) => { const p = projects.find((x) => x.id === id); return isKo ? p?.nameKo : p?.name; };
 // The channel's five newest uploads, newest first, updated by hand from its feed. The first three are pinned up with a frame.
-const islandShort = (part: number) => ({ tag: isKo ? '무인도' : 'Island', title: isKo ? `AI가 무인도에서 살아남을 수 있을까? (${part})` : `Can an AI survive on a desert island? (${part})` });
+// Long videos open as /watch, Shorts as /shorts; the three newest Shorts are pinned up with their thumbnails (11/29).
+const columnVideo = (part?: number) => ({ tag: isKo ? '칼럼' : 'Column', title: (isKo ? '중국과 미국 AI 격차 심화: Anthropic과 OpenAI의 전략을 알아보자' : "The widening US–China AI gap: Anthropic's and OpenAI's strategies") + (part ? ` (${part})` : '') });
+const parkingShort = (part: number) => ({ tag: isKo ? '주차' : 'Parking', title: isKo ? `AI로 주차 연습하기 (${part})` : `Practicing parking with AI (${part})` });
 const pinnedVideos = [
-  { id: '-DTTuJlD9ac', img: 'short-island-6', ...islandShort(6), alt: isKo ? '무인도 쇼츠 6편: 1만 1천 번째 시도의 Peppo가 물고기를 들고 선 장면' : 'Desert island Short part 6: Peppo on attempt 11,000, holding a fish' },
-  { id: 'wNZVHPg94TU', img: 'short-island-5', ...islandShort(5), alt: isKo ? '무인도 쇼츠 5편: 30일째 밤 물가에 선 Peppo, 체온 23과 체력 13' : 'Desert island Short part 5: Peppo at the water on the night of day 30, warmth 23 and health 13' },
-  { id: '53Bj32dxA-w', img: 'short-island-4', ...islandShort(4), alt: isKo ? '무인도 쇼츠 4편: 6천 번째 시도에서 첫 물고기를 잡은 Peppo' : 'Desert island Short part 4: Peppo catching the first fish on attempt 6,000' },
+  { id: 'OPBMSJKr-wc', img: 'short-column-2', ...columnVideo(2), alt: isKo ? '칼럼 쇼츠 2편: 중국 AI 기업 3곳이 Claude 대화 1,600만 건을 빼 갔다' : 'Column Short part 2: three Chinese AI companies pulled 16 million Claude conversations' },
+  { id: 'GR_W1v1y_K0', img: 'short-column-1', ...columnVideo(1), alt: isKo ? '칼럼 쇼츠 1편: 미·중 AI 점수 차 3점에서 19점으로' : 'Column Short part 1: the US–China AI score gap, from 3 points to 19' },
+  { id: '1RybW9MnCT4', img: 'short-parking-8', ...parkingShort(8), alt: isKo ? '주차 쇼츠 8편: 붐비는 마트 주차장에서 후진 주차하는 Peppo' : 'Parking Short part 8: Peppo backing into a spot at a busy supermarket' },
 ];
-const videos = [...pinnedVideos, { id: '9j9zuGz_33c', ...islandShort(3) }, { id: 'FaZubwpWLdQ', ...islandShort(2) }];
+const videos = [pinnedVideos[0], { id: 'bYC6t7F4TiI', long: true, ...columnVideo() }, pinnedVideos[1], pinnedVideos[2], { id: 'CneZChew3_s', ...parkingShort(7) }];
+const videoUrl = (s: { id: string; long?: boolean }) => (s.long ? `https://www.youtube.com/watch?v=${s.id}` : `https://www.youtube.com/shorts/${s.id}`);
 const cv = portfolio(lang);
 const casesHref = casesPath(lang);
 ---
@@ -150,7 +153,7 @@ const casesHref = casesPath(lang);
         <h3><a class="pen-under" href={youtubeChannel} rel="noopener">{isKo ? '유튜브 채널' : 'YouTube Channel'}</a></h3>
         <p>{isKo ? '직접 만든 프로젝트만 롱폼과 쇼츠로 올리는 채널.' : 'A channel of long videos and Shorts, only about projects built here.'}</p>
         <ol class="lab-parts">
-          {videos.map((s) => <li><a href={`https://www.youtube.com/shorts/${s.id}`} rel="noopener"><span>{s.tag}</span>{s.title}</a></li>)}
+          {videos.map((s) => <li><a href={videoUrl(s)} rel="noopener"><span>{s.tag}</span>{s.title}</a></li>)}
         </ol>
         <a class="lab-cta" href={youtubeChannel} rel="noopener">{isKo ? '채널 보기' : 'Open the channel'}<span aria-hidden="true">→</span></a>
       </div>

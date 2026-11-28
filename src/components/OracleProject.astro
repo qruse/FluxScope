@@ -45,10 +45,10 @@ const limits = [
   </header>
 
   <div class="shell or-body" data-or data-lang={lang} data-duel={projectPath('ai-duel', lang)}>
-    <section class="or-q" aria-label={L('프로젝트 종료 안내', 'Project closed')}>
-      <p class="or-q-label">{L('종료된 프로젝트', 'Closed project')}</p>
-      <p>{L('2026년 11월 10일 프로젝트를 종료함. 1라운드 도중 멈춰서 아래 점수는 그날 기준 잠정치이고, 지능과 예측력의 관계는 결론을 내지 못함.', 'This project closed on November 10, 2026. It stopped during round 1, so the scores below are provisional as of that day and no conclusion was reached on intelligence and forecasting.')}</p>
-      <p>{L('답안은 모두 Fable 5.1이 냈고, 표의 Fable 5.2 이름과 지능 지수 65는 2라운드부터 쓰려던 값임. 사람 투표도 닫음. ', 'Every forecast came from Fable 5.1; the Fable 5.2 name and the intelligence score of 65 in the tables were meant for round 2 onward. Human voting is closed too. ')}<a href={projectPath('ai-duel', lang)}>{L('주식 대결은 계속됨 →', 'The stock duel continues →')}</a></p>
+    <section class="or-q" aria-label={L('재개 안내', 'Resumed')}>
+      <p class="or-q-label">{L('재개', 'Resumed')}</p>
+      <p>{L('11월 10일 1라운드 도중 멈췄던 프로젝트를 5라운드(12월 5일 토요일)부터 다시 시작함. 참가는 Claude Opus, GPT Sol (6.2), Gemini Neon (4) 셋이고 2~4라운드는 쉼.', 'The project stopped during round 1 on November 10 and restarts from round 5 (Saturday, December 5). The entrants are Claude Opus, GPT Sol (6.2) and Gemini Neon (4); rounds 2 to 4 were not run.')}</p>
+      <p>{L('1라운드는 참가자가 달라서(Fable 5.1, GPT-6.1 Sol, Gemini 4 Argon) 기록으로만 남기고, 점수와 지능 비교는 5라운드부터 셈. 주식 분야는 주식 대결의 같은 자리를 그대로 씀. ', 'Round 1 had different entrants (Fable 5.1, GPT-6.1 Sol, Gemini 4 Argon), so it stays as a record and the score and the intelligence comparison count from round 5. The stock arena reads the same seats of the stock duel. ')}<a href={projectPath('ai-duel', lang)}>{L('주식 대결 보기 →', 'See the stock duel →')}</a></p>
     </section>
 
     <section class="or-q" aria-label={L('핵심 질문', 'The core question')}>
@@ -128,8 +128,8 @@ const limits = [
   if (!root) return;
   const ko = root.dataset.lang === 'ko';
   const T = ko
-    ? { fail: '데이터를 불러오지 못했음. 잠시 뒤 다시 열어 주세요.', updated: '갱신', noRound: '아직 열린 라운드 없음', roundStart: (n) => `라운드 ${n} 시작까지`, roundEnd: (n) => `라운드 ${n} 끝까지`, scoring: '채점 중', done: '결과 나온 문제', firstScore: '첫 점수 예정', nextForecast: '다음 예측', provisional: '잠정 순위 · 표본 부족', final: '표본 기준 넘김', nolead: '확실한 1위 없음', lead: (a) => `${a} 1위 확실`, beat: '기준 모델을 이길 확률', baseline: '기준 모델', stock: '주식', sports: '스포츠', disaster: '재난', stockMore: '주식은 주식 대결 페이지', stockHint: '네 AI가 각자 2만 달러로 하는 미국 주식 모의투자. 큰 숫자는 시작 이후 수익률, 아래는 각자 시작일부터 SPY 대비.', vsSpy: 'SPY 대비', waitTrade: '첫 거래 대기', idle: '이번 라운드 경기 없음 · 시즌 휴식기이거나 대진이 아직 안 나옴', arenaRounds: '끝난 라운드', noQ: '이 분야의 문제가 아직 없음.', easy: '쉬움', medium: '보통', hard: '어려움', void: '무효', missed: '미제출', home: '홈', draw: '무', away: '원정', yes: '예', no: '아니오', roundN: (n) => `라운드 ${n}`, none: '아직 없음', strategy: '운용 전략', journal: '최근 회고', hyp: '이번 주 가설', seeAi: 'AI별 예측과 이유', x: '지능 지수', y: 'Oracle Score', noIndex: '지수 없음', verdictWait: '아직 모름.', verdictN: (n, p) => `모델 ${n}개로는 순서가 완벽히 맞아도 통계 결론을 못 냄(최소 p값 ${p.toFixed(2)}). 모델을 더 늘려야 함.`, verdictData: '결과가 더 쌓여야 함.', verdictRho: (r, p) => `지금까지 순위 상관 ${r.toFixed(2)}, 양의 상관일 확률 ${Math.round(p * 100)}%.`, idx: (s, d) => `지능 지수: ${s} (${d} 확인). 우리가 잰 값이 아니라 외부 지표이고, 추론 강도와 상관없이 모델마다 가장 높은 공개 점수를 씀. 여기서는 예산 때문에 더 낮은 강도로 돌림.`, check: (u, r) => `같은 순서인지 확인: 난이도 가중치 없이 ${u}, 라운드별 평균 순위로 ${r}. 다르면 순위를 믿으면 안 됨.`, ledgerText: (n, h, v) => `기록 ${n}건, 최신 해시 ${h}, 체인 ${v ? '정상' : '오류'}. 문제·답안·결과는 공개 파일로 내려받아 다시 계산할 수 있음: `, cover: '제출률', sportsHint: '숫자와 막대는 네 AI의 평균 확률. 팀을 누르면 내 예측 투표. 시간은 KST.', byAi: 'AI별', chance: '확률', pts: '점수', politics: '정치', politicsNone: '이번 라운드에는 여론조사 문제가 없음. 정치 분야는 대통령 직무 긍정률·정당 지지도(한국갤럽), 트럼프 국정 지지율의 다음 발표 수치를 예측함.', guess: '예측', aiAvg: 'AI 평균', actual: '실제', politicsHint: '네 AI가 다음 발표 수치를 직접 예측함. 점수는 기준 모델(지난 값 그대로)보다 오차가 몇 %p 작은지. 한국은 금요일 한국갤럽 발표, 미국은 그 주에 끝난 전국 조사 평균.', disasterHint: '확률 0~100%. 눈금은 기준 모델, 숫자는 AI 평균.', votes: (n) => `사람 ${n}표`, voteFail: '투표하지 못했음. 잠시 뒤 다시 시도해 주세요.', voteClosed: '투표가 끝났음.', humansNone: (m) => `사람 투표: 경기마다 ${m}표 이상 모이면 AI와 나란히 채점함. 점수에는 들어가지 않음.`, humans: (n, v, p, best) => `사람 투표(점수 미포함): ${n}경기 ${v}표, 기준 모델 대비 ${p}. 같은 경기에서 AI는 ${best}.` }
-    : { fail: 'Could not load the data. Please try again later.', updated: 'Updated', noRound: 'No open round yet', roundStart: (n) => `until round ${n} starts`, roundEnd: (n) => `until round ${n} ends`, scoring: 'Scoring', done: 'questions settled', firstScore: 'first scores expected', nextForecast: 'next forecast', provisional: 'Provisional · small sample', final: 'Past the sample threshold', nolead: 'No clear leader', lead: (a) => `${a} clearly first`, beat: 'Chance of beating the baseline', baseline: 'Baseline', stock: 'Stock', sports: 'Sports', disaster: 'Disaster', stockMore: 'Stock has its own page', stockHint: 'Each AI paper-trades US stocks with $20,000. The big number is the return since its start; below, against SPY from its own start.', vsSpy: 'vs SPY', waitTrade: 'Awaiting first trade', idle: 'No games this round · off-season, or the matchups are not out yet', arenaRounds: 'Rounds finished', noQ: 'No questions in this arena yet.', easy: 'Easy', medium: 'Medium', hard: 'Hard', void: 'Void', missed: 'Missed', home: 'Home', draw: 'Draw', away: 'Away', yes: 'Yes', no: 'No', roundN: (n) => `Round ${n}`, none: 'None yet', strategy: 'Strategy · machine-translated from Korean', journal: 'Latest review · machine-translated from Korean', hyp: 'This week’s hypotheses (in Korean)', seeAi: 'Each AI’s forecast and reasons', x: 'Intelligence index', y: 'Oracle Score', noIndex: 'No index score', verdictWait: 'Not known yet.', verdictN: (n, p) => `With ${n} models, even a perfect order cannot support a conclusion (smallest possible p value ${p.toFixed(2)}). More models are needed.`, verdictData: 'More results are needed.', verdictRho: (r, p) => `So far the rank correlation is ${r.toFixed(2)}, with a ${Math.round(p * 100)}% chance that it is positive.`, idx: (s, d) => `Intelligence index: ${s}, read ${d}. It is an outside measure, not ours: each model's best published score at any effort. The models run at lower effort here because of the budget.`, check: (u, r) => `Same order? Without difficulty weights: ${u}. By mean rank per round: ${r}. If these differ, the order should not be trusted.`, ledgerText: (n, h, v) => `${n} records, latest hash ${h}, chain ${v ? 'valid' : 'BROKEN'}. Questions, forecasts and results can be downloaded and recomputed: `, cover: 'Coverage', sportsHint: 'Numbers and bar are the four AIs’ average chance. Tap a side to cast your pick. Times are KST.', byAi: 'By AI', chance: 'Chance', pts: 'Points', politics: 'Politics', politicsNone: 'No poll questions this round. Politics forecasts the next presidential approval and party support numbers (Gallup Korea) and Trump’s job approval.', guess: 'Forecast', aiAvg: 'AI average', actual: 'Actual', politicsHint: 'The four AIs forecast the next number itself. Points are how many points smaller their error is than the baseline’s (the last value carried forward). Korea is Gallup Korea’s Friday release; the US is the mean of national polls ending that week.', disasterHint: 'Chance from 0 to 100%. The tick is the baseline, the number is the AI average.', votes: (n) => `${n} human votes`, voteFail: 'The vote did not go through. Please try again.', voteClosed: 'Voting has closed.', humansNone: (m) => `Human votes: a match is scored beside the AIs once it has ${m} votes. They are not part of the score.`, humans: (n, v, p, best) => `Human votes (not in the score): ${n} matches, ${v} votes, ${p} against the baseline. On the same matches the AIs got ${best}.` };
+    ? { fail: '데이터를 불러오지 못했음. 잠시 뒤 다시 열어 주세요.', updated: '갱신', noRound: '아직 열린 라운드 없음', roundStart: (n) => `라운드 ${n} 시작까지`, roundEnd: (n) => `라운드 ${n} 끝까지`, scoring: '채점 중', done: '결과 나온 문제', firstScore: '첫 점수 예정', nextForecast: '다음 예측', provisional: '잠정 순위 · 표본 부족', final: '표본 기준 넘김', nolead: '확실한 1위 없음', lead: (a) => `${a} 1위 확실`, beat: '기준 모델을 이길 확률', baseline: '기준 모델', stock: '주식', sports: '스포츠', disaster: '재난', stockMore: '주식은 주식 대결 페이지', stockHint: '네 AI가 각자 2만 달러로 하는 미국 주식 모의투자. 큰 숫자는 시작 이후 수익률, 아래는 각자 시작일부터 SPY 대비.', vsSpy: 'SPY 대비', waitTrade: '첫 거래 대기', idle: '이번 라운드 경기 없음 · 시즌 휴식기이거나 대진이 아직 안 나옴', arenaRounds: '끝난 라운드', noQ: '이 분야의 문제가 아직 없음.', easy: '쉬움', medium: '보통', hard: '어려움', void: '무효', missed: '미제출', home: '홈', draw: '무', away: '원정', yes: '예', no: '아니오', roundN: (n) => `라운드 ${n}`, none: '아직 없음', strategy: '운용 전략', journal: '최근 회고', hyp: '이번 주 가설', seeAi: 'AI별 예측과 이유', x: '지능 지수', y: 'Oracle Score', noIndex: '지수 없음', verdictWait: '아직 모름.', verdictN: (n, p) => `모델 ${n}개로는 순서가 완벽히 맞아도 통계 결론을 못 냄(최소 p값 ${p.toFixed(2)}). 모델을 더 늘려야 함.`, verdictData: '결과가 더 쌓여야 함.', verdictRho: (r, p) => `지금까지 순위 상관 ${r.toFixed(2)}, 양의 상관일 확률 ${Math.round(p * 100)}%.`, idx: (s, d) => `지능 지수: ${s} (${d} 확인). 우리가 잰 값이 아니라 외부 지표이고, 추론 강도와 상관없이 모델마다 가장 높은 공개 점수를 씀. 여기서는 예산 때문에 더 낮은 강도로 돌림.`, check: (u, r) => `같은 순서인지 확인: 난이도 가중치 없이 ${u}, 라운드별 평균 순위로 ${r}. 다르면 순위를 믿으면 안 됨.`, ledgerText: (n, h, v) => `기록 ${n}건, 최신 해시 ${h}, 체인 ${v ? '정상' : '오류'}. 문제·답안·결과는 공개 파일로 내려받아 다시 계산할 수 있음: `, cover: '제출률', sportsHint: '숫자와 막대는 AI들의 평균 확률. 팀을 누르면 내 예측 투표. 시간은 KST.', byAi: 'AI별', chance: '확률', pts: '점수', politics: '정치', politicsNone: '이번 라운드에는 여론조사 문제가 없음. 정치 분야는 대통령 직무 긍정률·정당 지지도(한국갤럽), 트럼프 국정 지지율의 다음 발표 수치를 예측함.', guess: '예측', aiAvg: 'AI 평균', actual: '실제', politicsHint: 'AI들이 다음 발표 수치를 직접 예측함. 점수는 기준 모델(지난 값 그대로)보다 오차가 몇 %p 작은지. 한국은 금요일 한국갤럽 발표, 미국은 그 주에 끝난 전국 조사 평균.', disasterHint: '확률 0~100%. 눈금은 기준 모델, 숫자는 AI 평균.', votes: (n) => `사람 ${n}표`, voteFail: '투표하지 못했음. 잠시 뒤 다시 시도해 주세요.', voteClosed: '투표가 끝났음.', humansNone: (m) => `사람 투표: 경기마다 ${m}표 이상 모이면 AI와 나란히 채점함. 점수에는 들어가지 않음.`, humans: (n, v, p, best) => `사람 투표(점수 미포함): ${n}경기 ${v}표, 기준 모델 대비 ${p}. 같은 경기에서 AI는 ${best}.` }
+    : { fail: 'Could not load the data. Please try again later.', updated: 'Updated', noRound: 'No open round yet', roundStart: (n) => `until round ${n} starts`, roundEnd: (n) => `until round ${n} ends`, scoring: 'Scoring', done: 'questions settled', firstScore: 'first scores expected', nextForecast: 'next forecast', provisional: 'Provisional · small sample', final: 'Past the sample threshold', nolead: 'No clear leader', lead: (a) => `${a} clearly first`, beat: 'Chance of beating the baseline', baseline: 'Baseline', stock: 'Stock', sports: 'Sports', disaster: 'Disaster', stockMore: 'Stock has its own page', stockHint: 'Each AI paper-trades US stocks with $20,000. The big number is the return since its start; below, against SPY from its own start.', vsSpy: 'vs SPY', waitTrade: 'Awaiting first trade', idle: 'No games this round · off-season, or the matchups are not out yet', arenaRounds: 'Rounds finished', noQ: 'No questions in this arena yet.', easy: 'Easy', medium: 'Medium', hard: 'Hard', void: 'Void', missed: 'Missed', home: 'Home', draw: 'Draw', away: 'Away', yes: 'Yes', no: 'No', roundN: (n) => `Round ${n}`, none: 'None yet', strategy: 'Strategy · machine-translated from Korean', journal: 'Latest review · machine-translated from Korean', hyp: 'This week’s hypotheses (in Korean)', seeAi: 'Each AI’s forecast and reasons', x: 'Intelligence index', y: 'Oracle Score', noIndex: 'No index score', verdictWait: 'Not known yet.', verdictN: (n, p) => `With ${n} models, even a perfect order cannot support a conclusion (smallest possible p value ${p.toFixed(2)}). More models are needed.`, verdictData: 'More results are needed.', verdictRho: (r, p) => `So far the rank correlation is ${r.toFixed(2)}, with a ${Math.round(p * 100)}% chance that it is positive.`, idx: (s, d) => `Intelligence index: ${s}, read ${d}. It is an outside measure, not ours: each model's best published score at any effort. The models run at lower effort here because of the budget.`, check: (u, r) => `Same order? Without difficulty weights: ${u}. By mean rank per round: ${r}. If these differ, the order should not be trusted.`, ledgerText: (n, h, v) => `${n} records, latest hash ${h}, chain ${v ? 'valid' : 'BROKEN'}. Questions, forecasts and results can be downloaded and recomputed: `, cover: 'Coverage', sportsHint: 'Numbers and bar are the AIs’ average chance. Tap a side to cast your pick. Times are KST.', byAi: 'By AI', chance: 'Chance', pts: 'Points', politics: 'Politics', politicsNone: 'No poll questions this round. Politics forecasts the next presidential approval and party support numbers (Gallup Korea) and Trump’s job approval.', guess: 'Forecast', aiAvg: 'AI average', actual: 'Actual', politicsHint: 'The AIs forecast the next number itself. Points are how many points smaller their error is than the baseline’s (the last value carried forward). Korea is Gallup Korea’s Friday release; the US is the mean of national polls ending that week.', disasterHint: 'Chance from 0 to 100%. The tick is the baseline, the number is the AI average.', votes: (n) => `${n} human votes`, voteFail: 'The vote did not go through. Please try again.', voteClosed: 'Voting has closed.', humansNone: (m) => `Human votes: a match is scored beside the AIs once it has ${m} votes. They are not part of the score.`, humans: (n, v, p, best) => `Human votes (not in the score): ${n} matches, ${v} votes, ${p} against the baseline. On the same matches the AIs got ${best}.` };
   const COL = { fable: '#0f8b8d', opus: 'var(--pen)', sol: 'var(--accent)', argon: '#7b4fc9', baseline: '#8d989e' };
   const $ = (q) => root.querySelector(q);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -141,12 +141,19 @@ const limits = [
   const kst = (iso) => { const t = new Date(Date.parse(iso) + 9 * 3600e3), z = (n) => String(n).padStart(2, '0'); return `${t.getUTCMonth() + 1}/${t.getUTCDate()} ${z(t.getUTCHours())}:${z(t.getUTCMinutes())}`; };
   const mdOf = (ms) => { const t = new Date(ms + 9 * 3600e3); return `${t.getUTCMonth() + 1}/${t.getUTCDate()}`; };
   const dayOf = (ms) => Math.floor((ms + 9 * 3600e3) / 864e5);
-  const SHORT = { fable: 'Fable', opus: 'Opus', sol: 'Sol', argon: 'Argon' };
+  // The Google seat ("argon") is Gemini Neon from round 5 (resumed 2026-11-29). A round's own entrants come from its
+  // models list, so round 1 still shows Fable and Argon under their names.
+  const SHORT = { fable: 'Fable', opus: 'Opus', sol: 'Sol', argon: 'Neon' };
+  const FAMILY = ['Fable', 'Opus', 'Sol', 'Argon', 'Neon'];
+  const roundIds = (c) => Object.keys(c?.models || {});
+  const short = (c, id) => FAMILY.find((w) => (c?.models?.[id]?.name || '').includes(w)) || SHORT[id] || id;
   const nameOf = (d, id) => (id === 'baseline' ? T.baseline : d.table.find((r) => r.id === id)?.name || id);
 
   fetch('/api/oracle/latest.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then(draw).catch(() => { $('[data-or-verdict]').textContent = T.fail; });
 
+  let CUR = null;   // the round on screen: its own entrants name the dots and rows
   function draw(d) {
+    CUR = d.current;
     const started = Object.values(d.arena_rounds).some((n) => n > 0);
     status(d, started);
     verdict(d, started);
@@ -192,7 +199,7 @@ const limits = [
   const aiMean = (q, ids, o) => { const got = ids.map((id) => q.forecasts?.[id]).filter(Boolean); return got.length ? got.reduce((t, p) => t + p[o], 0) / got.length : null; };
   // One cell per outcome, as wide as the AIs' average chance. A cell is also the vote button while the match is open.
   function voteBox(q, round, ids) {
-    const open = false;   // the project closed on 2026-11-10, and votes are no longer read back
+    const open = q.status === 'open' && Date.now() < Date.parse(q.start);   // reopened with the project on 2026-11-29
     const counts = tally[q.id] || q.crowd?.counts || {};
     const total = q.options.reduce((t, o) => t + (counts[o] || 0), 0);
     const mine = store.get(pickKey(round, q.id));
@@ -312,8 +319,8 @@ const limits = [
     return q.arena === 'sports' ? t.replace(/^[^:]+:\s*/, '') : t.replace(/:\s*\d{2}\/\d{2}~\d{2}\/\d{2}\s*/, ': ').replace(/,\s*[A-Z][a-z]{2} \d{1,2} to [A-Z][a-z]{2} \d{1,2}$/, '');
   };
   // Each AI's chance as a dot on a 0-100% line, with the baseline as a tick.
-  const plot = (q, o, ids) => `<span class="or-plot">${q.baseline?.[o] != null ? `<i class="or-plot-b" style="left:${q.baseline[o] * 100}%" title="${T.baseline} ${Math.round(q.baseline[o] * 100)}%"></i>` : ''}${ids.map((id) => (q.forecasts?.[id] ? `<i class="or-plot-d" style="left:${q.forecasts[id][o] * 100}%;--c:${COL[id]}" title="${SHORT[id]} ${Math.round(q.forecasts[id][o] * 100)}%"></i>` : '')).join('')}</span>`;
-  const legend = (d) => `<p class="or-legend">${d.table.map((r) => `<span style="--c:${COL[r.id]}"><i></i>${SHORT[r.id]}</span>`).join('')}<span class="is-base"><i></i>${T.baseline}</span></p>`;
+  const plot = (q, o, ids) => `<span class="or-plot">${q.baseline?.[o] != null ? `<i class="or-plot-b" style="left:${q.baseline[o] * 100}%" title="${T.baseline} ${Math.round(q.baseline[o] * 100)}%"></i>` : ''}${ids.map((id) => (q.forecasts?.[id] ? `<i class="or-plot-d" style="left:${q.forecasts[id][o] * 100}%;--c:${COL[id]}" title="${short(CUR, id)} ${Math.round(q.forecasts[id][o] * 100)}%"></i>` : '')).join('')}</span>`;
+  const legend = (d) => `<p class="or-legend">${(roundIds(d.current).length ? roundIds(d.current) : d.table.map((r) => r.id)).map((id) => `<span style="--c:${COL[id]}"><i></i>${short(d.current, id)}</span>`).join('')}<span class="is-base"><i></i>${T.baseline}</span></p>`;
 
   // A number question: the AIs' average, the baseline and the result side by side, then each AI on a strip around them.
   const numFmt = (v, u) => (v == null ? '–' : `${(+v).toFixed(Number.isInteger(+v) ? 0 : 1)}${u === '%p' ? '%p' : '%'}`);
@@ -323,21 +330,21 @@ const limits = [
     const base = q.baseline?.value, done = q.status === 'resolved' ? +q.outcome : null;
     const all = [...vals, base, done].filter((v) => v != null);
     const lo = Math.min(...all) - 1, hi = Math.max(...all) + 1, at = (v) => ((v - lo) / (hi - lo)) * 100;
-    const strip = `<span class="or-plot">${base != null ? `<i class="or-plot-b" style="left:${at(base)}%" title="${T.baseline} ${numFmt(base, q.unit)}"></i>` : ''}${done != null ? `<i class="or-plot-o" style="left:${at(done)}%" title="${T.actual} ${numFmt(done, q.unit)}"></i>` : ''}${ids.map((id) => (q.forecasts?.[id] ? `<i class="or-plot-d" style="left:${at(q.forecasts[id].value)}%;--c:${COL[id]}" title="${SHORT[id]} ${numFmt(q.forecasts[id].value, q.unit)}"></i>` : '')).join('')}</span>`;
+    const strip = `<span class="or-plot">${base != null ? `<i class="or-plot-b" style="left:${at(base)}%" title="${T.baseline} ${numFmt(base, q.unit)}"></i>` : ''}${done != null ? `<i class="or-plot-o" style="left:${at(done)}%" title="${T.actual} ${numFmt(done, q.unit)}"></i>` : ''}${ids.map((id) => (q.forecasts?.[id] ? `<i class="or-plot-d" style="left:${at(q.forecasts[id].value)}%;--c:${COL[id]}" title="${short(CUR, id)} ${numFmt(q.forecasts[id].value, q.unit)}"></i>` : '')).join('')}</span>`;
     const cell = (v, label, cls = '') => `<div class="${cls}"><b>${numFmt(v, q.unit)}</b><small>${label}</small></div>`;
     return `<div class="or-numbox">${cell(mean, T.aiAvg)}${cell(base, T.baseline)}${done != null ? cell(done, T.actual, 'is-res') : ''}</div>${vals.length ? strip : ''}`;
   }
 
   // The three open questions with the widest gap between two AIs, on the outcome where the gap is widest.
   function split(d) {
-    const ids = d.table.map((r) => r.id);
+    const ids = roundIds(d.current).length ? roundIds(d.current) : d.table.map((r) => r.id);
     const rows = (d.current?.questions || []).filter((q) => q.status === 'open').map((q) => {
       const best = q.options.map((o) => { const v = ids.filter((id) => q.forecasts?.[id]).map((id) => [q.forecasts[id][o], id]).sort((a, b) => a[0] - b[0]); return v.length > 1 ? { o, lo: v[0], hi: v[v.length - 1], gap: v[v.length - 1][0] - v[0][0] } : null; }).filter(Boolean).sort((a, b) => b.gap - a.gap)[0];
       return best && { q, ...best };
     }).filter((r) => r && r.gap >= 0.05).sort((a, b) => b.gap - a.gap).slice(0, 3);
     $('[data-or-split-sec]').hidden = !rows.length;
     if (!rows.length) return;
-    $('[data-or-split]').innerHTML = legend(d) + rows.map((r) => `<div class="or-split"><div class="or-split-t"><strong>${qTitle(r.q)}</strong>${r.q.options.includes('yes') ? '' : `<small>${r.o === 'draw' ? T.draw : `${esc(optName(r.q, r.o))} ${ko ? '승' : 'win'}`}</small>`}</div>${plot(r.q, r.o, ids)}<div class="or-split-n"><span>${SHORT[r.lo[1]]} <b>${Math.round(r.lo[0] * 100)}%</b></span><span>${SHORT[r.hi[1]]} <b>${Math.round(r.hi[0] * 100)}%</b></span></div></div>`).join('');
+    $('[data-or-split]').innerHTML = legend(d) + rows.map((r) => `<div class="or-split"><div class="or-split-t"><strong>${qTitle(r.q)}</strong>${r.q.options.includes('yes') ? '' : `<small>${r.o === 'draw' ? T.draw : `${esc(optName(r.q, r.o))} ${ko ? '승' : 'win'}`}</small>`}</div>${plot(r.q, r.o, ids)}<div class="or-split-n"><span>${short(d.current, r.lo[1])} <b>${Math.round(r.lo[0] * 100)}%</b></span><span>${short(d.current, r.hi[1])} <b>${Math.round(r.hi[0] * 100)}%</b></span></div></div>`).join('');
   }
 
   function tabs(el, items, onPick) {
@@ -353,7 +360,7 @@ const limits = [
   function questions(d) {
     const c = d.current;
     if (!c) { $('[data-or-questions]').innerHTML = `<p class="or-sub">${T.noRound}</p>`; return; }
-    const ids = d.table.map((r) => r.id);
+    const ids = roundIds(c).length ? roundIds(c) : d.table.map((r) => r.id);
     const opened = new Set();
     $('[data-or-round-title]').textContent = T.roundN(c.round);
     $('[data-or-round-meta]').textContent = `${kst(c.start)} ~ ${kst(c.end)} KST`;
@@ -370,8 +377,8 @@ const limits = [
         const pts = q.points?.[id];
         return `<tr><th style="--c:${COL[id]}"><i></i>${esc(name)}</th>${got}${scored ? `<td class="or-num or-pts ${pts > 0 ? 'is-up' : pts < 0 ? 'is-down' : ''}">${pts == null || id === 'baseline' ? '' : num(pts, isNum ? 1 : 3)}</td>` : ''}</tr>`;
       };
-      const why = ids.map((id) => { const f = c.forecasts?.[id]?.[arena]?.forecasts?.[q.id]; return f?.why && tx(f.why) ? `<li style="--c:${COL[id]}"><b>${SHORT[id]}</b> ${rich(f.why)}${tx(f.uncertainty) ? ` <small>${rich(f.uncertainty)}</small>` : ''}</li>` : ''; }).join('');
-      return `<div class="or-panel" ${opened.has(q.id) ? '' : 'hidden'}><div class="or-table"><table>${head}<tbody>${ids.map((id) => row(id, SHORT[id], q.forecasts?.[id])).join('')}${row('baseline', T.baseline, q.baseline)}</tbody></table></div>${why ? `<ul class="or-why">${why}</ul>` : ''}<p class="or-small">${isNum ? '' : `${T[q.difficulty]} · `}${tx(q.rule)}</p></div>`;
+      const why = ids.map((id) => { const f = c.forecasts?.[id]?.[arena]?.forecasts?.[q.id]; return f?.why && tx(f.why) ? `<li style="--c:${COL[id]}"><b>${short(c, id)}</b> ${rich(f.why)}${tx(f.uncertainty) ? ` <small>${rich(f.uncertainty)}</small>` : ''}</li>` : ''; }).join('');
+      return `<div class="or-panel" ${opened.has(q.id) ? '' : 'hidden'}><div class="or-table"><table>${head}<tbody>${ids.map((id) => row(id, short(c, id), q.forecasts?.[id])).join('')}${row('baseline', T.baseline, q.baseline)}</tbody></table></div>${why ? `<ul class="or-why">${why}</ul>` : ''}<p class="or-small">${isNum ? '' : `${T[q.difficulty]} · `}${tx(q.rule)}</p></div>`;
     };
     const chev = (q) => `aria-expanded="${opened.has(q.id)}" data-tog="${esc(q.id)}"`;
     // The stage in brackets at the end of a title ("(Worlds 2026 Main Event, Semifinals)") goes next to the time.
@@ -432,12 +439,13 @@ const limits = [
   }
 
   function rounds(d) {
-    const any = d.rounds.some((r) => Object.values(r.arenas).some((a) => a.value));
+    const counted = d.rounds.filter((r) => r.counted !== false);
+    const any = counted.some((r) => Object.values(r.arenas).some((a) => a.value));
     $('[data-or-rounds-sec]').hidden = !any;
     if (!any) return;
     const ids = d.table.map((r) => r.id);
     const cell = (a, id) => (a.value?.[id] == null ? '–' : (a.from ? `${num(a.value[id] * 100, 1)}%` : num(a.value[id], 3)));
-    const body = [...d.rounds].reverse().slice(0, 6).flatMap((r) => ['stock', 'sports', 'politics'].filter((k) => r.arenas[k]?.value).map((k) => `<tr><td>${r.round}</td><td>${T[k]}${r.arenas[k].final ? '' : ' *'}</td>${ids.map((id) => `<td class="${r.arenas[k].value[id] > 0 ? 'is-up' : r.arenas[k].value[id] < 0 ? 'is-down' : ''}">${cell(r.arenas[k], id)}</td>`).join('')}</tr>`)).join('');
+    const body = [...counted].reverse().slice(0, 6).flatMap((r) => ['stock', 'sports', 'politics'].filter((k) => r.arenas[k]?.value).map((k) => `<tr><td>${r.round}</td><td>${T[k]}${r.arenas[k].final ? '' : ' *'}</td>${ids.map((id) => `<td class="${r.arenas[k].value[id] > 0 ? 'is-up' : r.arenas[k].value[id] < 0 ? 'is-down' : ''}">${cell(r.arenas[k], id)}</td>`).join('')}</tr>`)).join('');
     $('[data-or-rounds]').innerHTML = `<div class="or-table or-scroll"><table><thead><tr><th>#</th><th></th>${ids.map((id) => `<th>${SHORT[id]}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
   }
 
