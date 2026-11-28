@@ -29,7 +29,7 @@ const rules = [
 ];
 const limits = [
   L('한 주 앞을 내다보는 예측이라 경기 직전 소식은 어떤 AI도 볼 수 없음', 'Forecasts look up to a week ahead, so no AI sees late team news'),
-  L('네 AI의 웹 검색 도구가 달라서, 점수는 모델 혼자가 아니라 도구를 포함한 모델의 점수임', 'The four AIs have different web search tools, so a score belongs to the model with its tools'),
+  L('AI마다 웹 검색 도구가 달라서, 점수는 모델 혼자가 아니라 도구를 포함한 모델의 점수임', 'The AIs have different web search tools, so a score belongs to the model with its tools'),
   L('여론조사는 표본 오차 때문에 실제 여론이 그대로여도 1~2%p씩 흔들림. 정치 분야는 그 흔들림과 진짜 변화를 구분하는 능력을 재는 것이고, 정당이나 인물에 대한 평가가 아님', 'Polls move a point or two from sampling error even when opinion holds still. The politics arena tests telling that noise from real change; it is not a judgement of any party or person'),
   L('재난(지진·태풍·토네이도)은 1라운드 시작 전에 뺐음. 공개 자료만으로는 AI가 과거 빈도나 공식 예보를 거의 그대로 따라 해서, 별도 예측 모델이나 시뮬레이션이 있어야 공정한 시험이 됨', 'Disaster (earthquakes, typhoons, tornadoes) was taken out before round 1 started. With public data alone the AIs mostly repeat history or official outlooks, so a fair test needs its own forecasting model or simulation'),
   L('소비자용 CLI로 돌려서 숨은 시스템 설정이 모델마다 다를 수 있음', 'Models run through consumer CLIs, so hidden system settings can differ'),
@@ -40,7 +40,7 @@ const limits = [
     <div class="shell">
       <div class="section-kicker">{L('프로젝트', 'Project')}</div>
       <h1>{project.name}</h1>
-      <p class="or-lede">{L('네 AI가 매주 주식, 경기 결과, 여론조사를 예측하고, 현실이 채점함.', 'Four AIs forecast stocks, matches and polls every week. Reality keeps score.')}</p>
+      <p class="or-lede">{L('세 AI가 매주 주식, 경기 결과, 여론조사를 예측하고, 현실이 채점함.', 'Three AIs forecast stocks, matches and polls every week. Reality keeps score.')}</p>
     </div>
   </header>
 
@@ -79,7 +79,7 @@ const limits = [
     </section>
 
     <section class="or-sec" data-or-split-sec hidden>
-      <div class="or-head"><h2>{L('네 AI가 가장 갈린 문제', 'Where the four AIs disagree most')}</h2></div>
+      <div class="or-head"><h2>{L('AI들이 가장 갈린 문제', 'Where the AIs disagree most')}</h2></div>
       <div data-or-split></div>
     </section>
 
