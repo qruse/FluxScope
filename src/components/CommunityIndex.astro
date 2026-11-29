@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LabMark from './LabMark.astro';
+import type { Lang } from '../i18n/ui';
+
+// The community board. Anyone writes without an account: a nickname and a password that deletes the post later,
+// like the guest comments. The Worker fills the list from D1 (data-community-*); public/community.js posts and
+// deletes. A post page (/community/<id>/) is rendered by the Worker inside this page's layout; both load
+// /community.css (public/), which stays out of the site CSS bundle because that is at its budget.
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const isKo = lang === 'ko';
+const L = (ko: string, en: string) => (isKo ? ko : en);
+const description = L(
+  '로그인 없이 누구나 글을 쓰는 게시판. AI, 보안, 프로젝트 얘기 무엇이든 남겨 주세요.',
+  'A board anyone can write on, no account needed. AI, security, the projects here, anything goes.',
+);
+---
+<BaseLayout lang={lang} title={L('커뮤니티', 'Community')} description={description}>
+  <link rel="stylesheet" href="/community.css" />
+  <header class="page-top"><div class="shell"><div class="section-kicker"><LabMark id="community" />Community</div><h1>{L('커뮤니티', 'Community')}<span class="brand-dot" aria-hidden="true"></span></h1><p>{description}</p></div></header>
+  <section class="listing community" data-community data-lang={lang}>
+    <div class="shell community-shell">
+      <details class="community-write">
+        <summary>{L('글쓰기', 'Write a post')}</summary>
+        <form class="comment-form community-form" data-community-form>
+          <div class="comment-fields">
+            <input name="nickname" placeholder={L('닉네임', 'Nickname')} aria-label={L('닉네임', 'Nickname')} maxlength="20" autocomplete="nickname" required />
+            <input name="password" type="password" placeholder={L('비밀번호 (삭제할 때 필요)', 'Password (to delete it later)')} aria-label={L('비밀번호', 'Password')} maxlength="64" autocomplete="new-password" required />
+          </div>
+          <input name="title" placeholder={L('제목', 'Title')} aria-label={L('제목', 'Title')} maxlength="80" required />
+          <textarea name="body" rows="8" placeholder={L('내용 (링크는 3개까지)', 'Your post (up to three links)')} aria-label={L('내용', 'Post')} maxlength="5000" required></textarea>
+          <input name="website" tabindex="-1" autocomplete="off" class="comment-trap" aria-hidden="true" />
+          <p class="community-rules">{L('욕설·광고·개인정보는 운영자가 지움 · 글 작성 시 IP는 도배 방지용 해시로만 30일 보관', 'Abuse, ads and personal data are removed · Your IP is kept only as an anti-spam hash for 30 days')}</p>
+          <div class="comment-actions"><button type="submit" class="comment-submit">{L('등록', 'Post')}</button></div>
+          <p class="comment-status" role="status" aria-live="polite"></p>
+        </form>
+      </details>
+      <p class="community-total" data-community-shown hidden>{L('전체 글', 'Posts')} <strong data-community-total></strong></p>
+      <!-- Filled by the Worker with the newest posts from D1. -->
+      <ol class="community-list" data-community-list></ol>
+      <p class="comments-empty" data-community-empty>{L('아직 글이 없음. 첫 글을 남겨 주세요', 'No posts yet. Be the first to write one')}</p>
+      <p class="community-pager"><a class="quiet-link" data-community-more href="#">{L('이전 글 더 보기 →', 'Older posts →')}</a></p>
+    </div>
+  </section>
+  <script src="/community.js" defer is:inline></script>
+</BaseLayout>

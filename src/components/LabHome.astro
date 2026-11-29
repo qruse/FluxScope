@@ -22,6 +22,7 @@ const blog = {
 };
 const portfolioSection = labSections.find((section) => section.id === 'portfolio')!;
 const columnSection = labSections.find((section) => section.id === 'column')!;
+const communitySection = labSections.find((section) => section.id === 'community')!;
 const stories = (await getStories((entry) => entry.data.lang === lang)).sort((a, b) => a.data.part - b.data.part);
 // Sections 01 to 05 each list their five newest entries (user instruction, 2026-11-05); the full lists are on their own pages.
 const homeLimit = 5;
@@ -145,10 +146,26 @@ const casesHref = casesPath(lang);
         <p class="lab-more"><a class="quiet-link" href={blog.href}>{isKo ? '뉴스 전체 보기 →' : 'See all news →'}</a></p>
       </section>
     </article>
-    <!-- 05: the YouTube channel, off-site, so it is not a lab section; it borrows the projects' face,
+    <!-- 05: the community board, where anyone writes without an account. The Worker fills the count and the
+         newest posts from D1. -->
+    <article class="lab-entry" id="community" data-face="1">
+      <LabMark id="community" class="lab-entry-num" />
+      <div class="lab-entry-copy">
+        <h3><a class="pen-under" href={labSectionPath(communitySection, lang)}>{isKo ? '커뮤니티' : 'Community'}</a></h3>
+        <p>{isKo ? '로그인 없이 누구나 글을 쓰는 게시판. AI, 보안, 프로젝트 얘기 무엇이든.' : 'A board anyone can write on, no account needed. AI, security, the projects here, anything goes.'}</p>
+        <p class="lab-stat" data-community-shown hidden><strong data-community-total></strong><span>{isKo ? '개의 글 · 닉네임만 있으면 됨' : 'posts · a nickname is all it takes'}</span></p>
+        <a class="lab-cta" href={labSectionPath(communitySection, lang)}>{isKo ? '글 쓰러 가기' : 'Write a post'}<span aria-hidden="true">→</span></a>
+      </div>
+      <section class="lab-latest" data-community-shown hidden aria-labelledby="lab-community-title">
+        <h4 class="lab-latest-title" id="lab-community-title">{isKo ? '최신 글' : 'Latest posts'}</h4>
+        <ol class="latest-list" data-community-latest data-limit="5"></ol>
+        <p class="lab-more"><a class="quiet-link" href={labSectionPath(communitySection, lang)}>{isKo ? '커뮤니티 전체 보기 →' : 'See the whole board →'}</a></p>
+      </section>
+    </article>
+    <!-- 06: the YouTube channel, off-site, so it is not a lab section; it borrows the projects' face,
          since every video is about one of the projects. -->
     <article class="lab-entry" id="youtube" data-face="0">
-      <span class="lab-mark lab-entry-num">05<LabFace face={0} /></span>
+      <span class="lab-mark lab-entry-num">06<LabFace face={0} /></span>
       <div class="lab-entry-copy">
         <h3><a class="pen-under" href={youtubeChannel} rel="noopener">{isKo ? '유튜브 채널' : 'YouTube Channel'}</a></h3>
         <p>{isKo ? '직접 만든 프로젝트만 롱폼과 쇼츠로 올리는 채널.' : 'A channel of long videos and Shorts, only about projects built here.'}</p>
@@ -185,10 +202,10 @@ const casesHref = casesPath(lang);
         </ol>
       </a>
     </article>
-    <!-- 07: the portfolio's case studies, numbered after the portfolio. It belongs to the portfolio, so it
+    <!-- 08: the portfolio's case studies, numbered after the portfolio. It belongs to the portfolio, so it
          keeps the portfolio's tetrahedron face. -->
     <article class="lab-entry" id="case-studies" data-face="3">
-      <span class="lab-mark lab-entry-num">07<LabFace face={3} /></span>
+      <span class="lab-mark lab-entry-num">08<LabFace face={3} /></span>
       <div class="lab-entry-copy">
         <h3><a class="pen-under" href={casesHref}>{cv.casesTitle}</a></h3>
         <p>{isKo ? '현장 데이터를 담당자와 농가가 매일 쓰는 서비스로 만든 프로젝트를, 부딪힌 문제와 푼 방법 순서로 정리함.' : 'Projects that turned field data into services people use every day, told through the problems they hit and how they were solved.'}</p>

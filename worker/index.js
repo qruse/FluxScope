@@ -55,23 +55,72 @@ function latestRow(post, lang, thumbs = false) {
   return `<li><a class="latest-row" href="${escape(pathFor(post))}">${thumb}<time datetime="${escape(post.published_at)}">${parts.year}.${parts.month}.${parts.day}</time><span class="latest-cat">${escape(categoryNames[lang][category])}</span><span class="latest-title">${escape(post.title)}</span></a></li>`;
 }
 
-async function listingPage(request, env, lang) {
+async function listingPage(request, env, lang, url) {
   const asset = await env.ASSETS.fetch(request);
   if (request.method !== 'GET' || !asset.ok || !env.DB) return asset;
+  // The community board and the lab home show community posts; ?before=<id> pages back through the board.
+  const board = /^\/(?:en\/)?community\/$/.test(url.pathname);
+  const withCommunity = board || /^\/(?:en\/)?$/.test(url.pathname);
+  const before = board ? Number(url.searchParams.get('before')) || 0 : 0;
+  const pageSize = 30;
   let results;
+  let communityPosts = [];
+  let communityTotal = 0;
   try {
     ({ results } = await env.DB.prepare('SELECT lang, slug, kind, category, title, description, image_url, image_alt, published_at FROM posts WHERE lang = ? ORDER BY published_at DESC LIMIT 200').bind(lang).all());
+    if (withCommunity) {
+      const [list, total] = await Promise.all([
+        env.DB.prepare(`${communityListSql}${before > 0 ? ' WHERE p.id < ?' : ''} ORDER BY p.id DESC LIMIT ?`).bind(...(before > 0 ? [before, pageSize + 1] : [pageSize + 1])).all(),
+        env.DB.prepare('SELECT COUNT(*) AS n FROM community_posts').first(),
+      ]);
+      communityPosts = list.results;
+      communityTotal = total?.n || 0;
+    }
   } catch (error) {
     console.error('Could not load dynamic listings', error);
     return asset;
   }
-  if (!results.length) return asset;
+  if (!results.length && !communityPosts.length) return asset;
+  const more = communityPosts.length > pageSize;
+  if (more) communityPosts = communityPosts.slice(0, pageSize);
   // News and columns are listed apart; a slot that wants columns says data-kind="column".
   const columns = results.filter((post) => post.kind === 'column');
   const news = results.filter((post) => post.kind !== 'column');
   const pool = (element) => element.getAttribute('data-kind') === 'column' ? columns : news;
   const byCategory = new Map([...categories].map((category) => [category, news.filter((post) => normalizeCategory(post.category) === category)]));
   const rewritten = new HTMLRewriter()
+    .on('[data-community-list]', {
+      element(element) {
+        if (communityPosts.length) element.setInnerContent(communityPosts.map((post) => communityItem(post, lang)).join(''), { html: true });
+      },
+    })
+    .on('[data-community-more]', {
+      element(element) {
+        if (more) element.setAttribute('href', `${lang === 'en' ? '/en' : ''}/community/?before=${communityPosts.at(-1).id}`);
+        else element.remove();
+      },
+    })
+    .on('[data-community-latest]', {
+      element(element) {
+        const limit = Number(element.getAttribute('data-limit')) || 5;
+        element.setInnerContent(communityPosts.slice(0, limit).map((post) => communityLatestRow(post, lang)).join(''), { html: true });
+      },
+    })
+    .on('[data-community-total]', {
+      element(element) {
+        element.setInnerContent(String(communityTotal));
+      },
+    })
+    .on('[data-community-shown]', {
+      element(element) {
+        if (communityPosts.length) element.removeAttribute('hidden');
+      },
+    })
+    .on('[data-community-empty]', {
+      element(element) {
+        if (communityPosts.length) element.remove();
+      },
+    })
     .on('[data-dynamic-column]', {
       element(element) {
         element.setInnerContent(columns.map((post) => listingCard(post, lang)).join(''), { html: true });
@@ -163,7 +212,7 @@ function ensureSchema(db) {
       kind TEXT NOT NULL DEFAULT 'news',
       PRIMARY KEY (lang, slug)
     )`).run().then(() => db.prepare('CREATE INDEX IF NOT EXISTS posts_published ON posts(lang, published_at DESC)').run())
-      .then(() => db.batch(commentSchema.map((sql) => db.prepare(sql)))).catch((error) => {
+      .then(() => db.batch([...commentSchema, ...communitySchema].map((sql) => db.prepare(sql)))).catch((error) => {
       schemaReady = undefined;
       throw error;
     });
@@ -240,7 +289,9 @@ const commentSchema = [
 
 // Guest comments: nickname + password per comment, one reply level, @mention of the replied-to nickname.
 // Blog articles and lab project pages (/projects/<id>/) take comments; group 2 marks a D1 post.
-const commentPage = /^\/(en\/)?(?:blog\/(?:(posts)|ai|mobility|it-devices)|projects)\/([a-z0-9]+(?:-[a-z0-9]+)*)\/$/;
+const articleCommentPage = /^\/(en\/)?(?:blog\/(?:(posts)|ai|mobility|it-devices)|projects)\/([a-z0-9]+(?:-[a-z0-9]+)*)\/$/;
+// Community posts (/community/<id>/) take comments too; both language pages share the Korean path as the key.
+const commentPage = { test: (page) => articleCommentPage.test(page) || communityPage.test(page) };
 const reservedNicknames = /^(?:hsl|admin|administrator|관리자|운영자)$/i;
 const commentError = (code, status) => json({ error: code }, status);
 const toBase64 = (buffer) => btoa(String.fromCharCode(...new Uint8Array(buffer)));
@@ -266,7 +317,9 @@ async function readJson(request, limit) {
 }
 
 async function commentPageExists(env, request, page) {
-  const match = page.match(commentPage);
+  const post = page.match(communityPage);
+  if (post) return Boolean(await env.DB.prepare('SELECT 1 FROM community_posts WHERE id = ?').bind(Number(post[1])).first());
+  const match = page.match(articleCommentPage);
   if (!match) return false;
   if (match[2]) return Boolean(await env.DB.prepare('SELECT 1 FROM posts WHERE lang = ? AND slug = ?').bind(match[1] ? 'en' : 'ko', match[3]).first());
   const asset = await env.ASSETS.fetch(new Request(new URL(page, request.url)));
@@ -352,8 +405,154 @@ async function comments(request, env, url) {
   return commentError('method_not_allowed', 405);
 }
 
+// Community board (/community/): anyone writes a post without an account, with a nickname and a password that
+// deletes it later, like a guest comment. One board for both languages; /en/community/ shows the same posts in
+// English page chrome. Comments under a post reuse the guest comments with page `/community/<id>/`.
+// Posts from the Shieldbug app arrive through the same API with source "shieldbug".
+const communityPage = /^\/community\/([1-9]\d{0,9})\/$/;
+const communitySchema = [
+  `CREATE TABLE IF NOT EXISTS community_posts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nickname TEXT NOT NULL,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    source TEXT NOT NULL DEFAULT 'web',
+    password_hash TEXT NOT NULL,
+    password_salt TEXT NOT NULL,
+    ip_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  )`,
+  'CREATE INDEX IF NOT EXISTS community_ip ON community_posts(ip_hash, created_at)',
+];
+const communityPath = (id, lang = 'ko') => `${lang === 'en' ? '/en' : ''}/community/${id}/`;
+const cleanText = (value) => String(value || '').normalize('NFC').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '');
+const cleanLine = (value) => cleanText(value).replace(/\s+/g, ' ').trim();
+const communityRow = (row) => ({
+  id: row.id, nickname: row.nickname, title: row.title, body: row.body, source: row.source,
+  createdAt: row.created_at, comments: row.comments || 0, url: communityPath(row.id),
+});
+// Post bodies are plain text: escaped, blank lines make paragraphs, and http(s) links become nofollow links.
+function communityBody(text) {
+  const link = (line) => escape(line).replace(/https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/g, (href) => `<a href="${href}" rel="nofollow ugc noopener" target="_blank">${href}</a>`);
+  return text.split(/\n{2,}/).map((para) => `<p>${para.split('\n').map(link).join('<br>')}</p>`).join('');
+}
+const communityListSql = `SELECT p.id, p.nickname, p.title, p.body, p.source, p.created_at,
+  (SELECT COUNT(*) FROM comments c WHERE c.page = '/community/' || p.id || '/' AND c.deleted = 0) AS comments
+  FROM community_posts p`;
+
+async function community(request, env, url) {
+  if (request.method === 'GET') {
+    const id = url.searchParams.get('id');
+    if (id !== null) {
+      const row = /^[1-9]\d{0,9}$/.test(id) ? await env.DB.prepare(`${communityListSql} WHERE p.id = ?`).bind(Number(id)).first() : null;
+      return row ? json({ post: communityRow(row) }) : commentError('not_found', 404);
+    }
+    const limit = Math.min(Math.max(Number(url.searchParams.get('limit')) || 30, 1), 50);
+    const before = Number(url.searchParams.get('before')) || 0;
+    const { results } = await env.DB.prepare(`${communityListSql}${before > 0 ? ' WHERE p.id < ?' : ''} ORDER BY p.id DESC LIMIT ?`).bind(...(before > 0 ? [before, limit] : [limit])).all();
+    const total = await env.DB.prepare('SELECT COUNT(*) AS n FROM community_posts').first();
+    return json({ posts: results.map(communityRow), total: total?.n || 0 });
+  }
+  const admin = authorized(request, env.PUBLISH_TOKEN);
+  const payload = await readJson(request, 24000);
+  if (!payload || typeof payload !== 'object') return commentError('invalid_request', 400);
+  if (request.method === 'POST') {
+    if (payload.website || (!admin && botAgent.test(request.headers.get('User-Agent') || ''))) return commentError('invalid_request', 400);
+    const nickname = cleanLine(payload.nickname);
+    const title = cleanLine(payload.title);
+    const password = String(payload.password || '');
+    const body = cleanText(payload.body).replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    const source = payload.source === 'shieldbug' ? 'shieldbug' : 'web';
+    if ([...nickname].length < 2 || [...nickname].length > 20 || /[<>@]/.test(nickname)) return commentError('invalid_nickname', 400);
+    if (!admin && reservedNicknames.test(nickname)) return commentError('reserved_nickname', 400);
+    if (password.length < 4 || password.length > 64) return commentError('invalid_password', 400);
+    if ([...title].length < 2 || [...title].length > 80) return commentError('invalid_title', 400);
+    if (!body || [...body].length > 5000) return commentError('invalid_body', 400);
+    // Link spam is the usual way an open board dies: three links per post is plenty for sharing a source.
+    if ((body.match(/https?:\/\//g) || []).length > 3) return commentError('too_many_links', 400);
+    const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+    const ipHash = toBase64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`fluxscope-community:${ip}`))).slice(0, 24);
+    const now = Date.now();
+    const recent = await env.DB.prepare('SELECT SUM(created_at > ?) AS minute, COUNT(*) AS day FROM community_posts WHERE ip_hash = ? AND created_at > ?')
+      .bind(new Date(now - 60000).toISOString(), ipHash, new Date(now - 86400000).toISOString()).first();
+    if (!admin && ((recent?.minute || 0) >= 1 || (recent?.day || 0) >= 10)) return commentError('rate_limited', 429);
+    // The same text twice in a row is a double click or a bot.
+    const last = await env.DB.prepare('SELECT title, body FROM community_posts ORDER BY id DESC LIMIT 1').first();
+    if (last && last.title === title && last.body === body) return commentError('duplicate', 409);
+    await env.DB.prepare("UPDATE community_posts SET ip_hash = '' WHERE ip_hash != '' AND created_at < ?").bind(new Date(now - 30 * 86400000).toISOString()).run();
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const createdAt = new Date(now).toISOString();
+    const result = await env.DB.prepare('INSERT INTO community_posts (nickname, title, body, source, password_hash, password_salt, ip_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(nickname, title, body, source, await hashPassword(password, salt), toBase64(salt), ipHash, createdAt).run();
+    return json({ post: communityRow({ id: result.meta.last_row_id, nickname, title, body, source, created_at: createdAt }) }, 201);
+  }
+  if (request.method === 'DELETE') {
+    const id = Number(payload.id);
+    const row = Number.isInteger(id) && id > 0 ? await env.DB.prepare('SELECT id, password_hash, password_salt FROM community_posts WHERE id = ?').bind(id).first() : null;
+    if (!row) return commentError('not_found', 404);
+    if (!admin) {
+      const password = String(payload.password || '');
+      const ok = password && password.length <= 64 && sameString(await hashPassword(password, fromBase64(row.password_salt)), row.password_hash);
+      if (!ok) return commentError('wrong_credentials', 403);
+    }
+    // The post goes with its comments.
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM comments WHERE page = ?').bind(`/community/${id}/`),
+      env.DB.prepare('DELETE FROM community_posts WHERE id = ?').bind(id),
+    ]);
+    return json({ deleted: true });
+  }
+  return commentError('method_not_allowed', 405);
+}
+
+function communityItem(post, lang) {
+  const date = new Date(post.created_at).toLocaleDateString(lang === 'ko' ? 'ko-KR' : 'en-US', { timeZone: 'Asia/Seoul', month: 'short', day: 'numeric' });
+  const excerpt = post.body.replace(/\s+/g, ' ').slice(0, 140);
+  const badge = post.source === 'shieldbug' ? '<span class="community-badge">Shieldbug</span>' : '';
+  return `<li><a class="community-row" href="${communityPath(post.id, lang)}"><span class="community-title">${badge}${escape(post.title)}${post.comments ? `<span class="community-count">[${post.comments}]</span>` : ''}</span><span class="community-excerpt">${escape(excerpt)}</span><span class="community-meta"><strong>${escape(post.nickname)}</strong><time datetime="${escape(post.created_at)}">${escape(date)}</time></span></a></li>`;
+}
+function communityLatestRow(post, lang) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' }).formatToParts(new Date(post.created_at)).map((part) => [part.type, part.value]));
+  return `<li><a class="latest-row" href="${communityPath(post.id, lang)}"><time datetime="${escape(post.created_at)}">${parts.year}.${parts.month}.${parts.day}</time><span class="latest-cat">${escape(post.nickname)}</span><span class="latest-title">${escape(post.title)}${post.comments ? ` [${post.comments}]` : ''}</span></a></li>`;
+}
+
+async function communityPost(id, lang, env, request) {
+  const post = await env.DB.prepare(`${communityListSql} WHERE p.id = ?`).bind(id).first();
+  if (!post) return notFound(env, request);
+  const ko = lang === 'ko';
+  const shell = await env.ASSETS.fetch(new Request(new URL(`${ko ? '' : '/en'}/community/`, request.url)));
+  if (!shell.ok) return new Response('Template unavailable', { status: 503 });
+  // Both language pages show the same post, so the Korean URL is canonical for both.
+  const canonical = `${origin}${communityPath(id)}`;
+  const description = post.body.replace(/\s+/g, ' ').slice(0, 150);
+  const title = `${post.title} | ${ko ? '커뮤니티' : 'Community'} | HSL Lab`;
+  const date = new Date(post.created_at).toLocaleString(ko ? 'ko-KR' : 'en-US', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const list = `${ko ? '' : '/en'}/community/`;
+  const html = `<link rel="stylesheet" href="/community.css"><article class="community-post"><header class="article-header article-shell"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="${list}">${ko ? '커뮤니티' : 'Community'}</a><span>/</span><span aria-current="page">${ko ? '글' : 'Post'}</span></nav><h1>${post.source === 'shieldbug' ? '<span class="community-badge">Shieldbug</span>' : ''}${escape(post.title)}</h1><div class="article-meta"><span>${ko ? '작성자' : 'By'}: <strong>${escape(post.nickname)}</strong></span><span><time datetime="${escape(post.created_at)}">${escape(date)}</time></span></div></header><div class="article-body article-shell community-body">${communityBody(post.body)}</div><div class="article-shell community-tools"><a class="quiet-link" href="${list}">${ko ? '← 목록으로' : '← Back to the list'}</a><span class="sp"></span><button type="button" class="comment-link" data-community-delete="${id}">${ko ? '글 삭제' : 'Delete post'}</button></div></article><section class="comments article-shell" id="comments" data-comments data-lang="${lang}" data-page="/community/${id}/"></section><script src="/comments.js" defer></script><script src="/community.js" defer></script>`;
+  const jsonLd = {
+    '@context': 'https://schema.org', '@type': 'DiscussionForumPosting', headline: post.title, text: post.body.slice(0, 5000),
+    datePublished: post.created_at, url: canonical, author: { '@type': 'Person', name: post.nickname },
+    commentCount: post.comments || 0,
+  };
+  const head = `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`;
+  return new HTMLRewriter().on('head', new AppendHead(head)).on('main#content', new ReplaceMain(html)).on('title', new ReplaceText(title))
+    .on('meta[name="description"]', new SetAttribute('content', description))
+    .on('link[rel="canonical"]', new SetAttribute('href', canonical))
+    .on('link[hreflang="ko"]', new SetAttribute('href', canonical))
+    .on('link[hreflang="en"]', new SetAttribute('href', `${origin}${communityPath(id, 'en')}`))
+    .on('link[hreflang="x-default"]', new SetAttribute('href', canonical))
+    .on('meta[property="og:title"]', new SetAttribute('content', title))
+    .on('meta[property="og:description"]', new SetAttribute('content', description))
+    .on('meta[property="og:url"]', new SetAttribute('content', canonical))
+    .on('meta[name="twitter:title"]', new SetAttribute('content', title))
+    .on('meta[name="twitter:description"]', new SetAttribute('content', description))
+    .on('.lang-switcher a[hreflang="ko"]', new SetAttribute('href', communityPath(id, 'ko')))
+    .on('.lang-switcher a[hreflang="en"]', new SetAttribute('href', communityPath(id, 'en')))
+    .transform(new Response(shell.body, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }));
+}
+
 // Cookie-free visit counts: page path and daily total only, no IP or device data.
-const countedPage = /^\/(?:en\/)?(?:blog\/(?:(?:ai|mobility|it-devices|posts|about)\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)?)?|(?:projects|stories|portfolio)\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)?|privacy\/|contact\/)?$/;
+const countedPage = /^\/(?:en\/)?(?:blog\/(?:(?:ai|mobility|it-devices|posts|about)\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)?)?|(?:projects|stories|portfolio|community)\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)?|privacy\/|contact\/)?$/;
 const botAgent = /bot|crawl|spider|slurp|headless|lighthouse|preview|monitor|curl|wget|python|java\//i;
 
 async function views(request, env, url) {
@@ -669,6 +868,7 @@ async function api(request, env, url, ctx) {
   if (/^\/api\/(weather|duel|mafia|oracle|usage)\//.test(url.pathname)) return projectData(request, env, url);
   if (!env.DB) return json({ error: 'Database binding is unavailable' }, 503);
   if (url.pathname === '/api/comments') return comments(request, env, url);
+  if (url.pathname === '/api/community') return community(request, env, url);
   if (url.pathname === '/api/views') return views(request, env, url);
   if (url.pathname === '/api/indexnow' && request.method === 'POST') {
     if (!authorized(request, env.PUBLISH_TOKEN)) return json({ error: 'Unauthorized' }, 401);
@@ -1172,8 +1372,10 @@ async function handle(request, env, ctx) {
       const moved = movedBlogPath(url.pathname);
       if (moved) return Response.redirect(`${origin}${moved}${url.search}`, 301);
       // The lab home, the news home and category pages, and the columns page list the newest D1 posts.
-      const listingRoute = url.pathname.match(/^\/(en\/)?(?:blog\/(?:(ai|mobility|it-devices)\/)?|column\/)?$/);
-      if (listingRoute) return listingPage(request, env, listingRoute[1] ? 'en' : 'ko');
+      const listingRoute = url.pathname.match(/^\/(en\/)?(?:blog\/(?:(ai|mobility|it-devices)\/)?|column\/|community\/)?$/);
+      if (listingRoute) return listingPage(request, env, listingRoute[1] ? 'en' : 'ko', url);
+      const communityRoute = url.pathname.match(/^\/(en\/)?community\/([1-9]\d{0,9})\/$/);
+      if (communityRoute) return communityPost(Number(communityRoute[2]), communityRoute[1] ? 'en' : 'ko', env, request);
       const preview = url.pathname.match(/^\/(en\/)?blog\/preview\/([a-f0-9]{32})\/$/);
       if (preview) {
         const row = await env.DB.prepare('SELECT *, created_at AS published_at, created_at AS updated_at FROM previews WHERE token = ? AND lang = ?').bind(preview[2], preview[1] ? 'en' : 'ko').first();
