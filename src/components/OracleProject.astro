@@ -45,10 +45,10 @@ const limits = [
   </header>
 
   <div class="shell or-body" data-or data-lang={lang} data-duel={projectPath('ai-duel', lang)}>
-    <section class="or-q" aria-label={L('재개 안내', 'Resumed')}>
-      <p class="or-q-label">{L('재개', 'Resumed')}</p>
-      <p>{L('11월 10일 1라운드 도중 멈췄던 프로젝트를 5라운드(12월 5일 토요일)부터 다시 시작함. 참가는 Claude Opus, GPT Sol (6.2), Gemini Neon (4) 셋이고 2~4라운드는 쉼.', 'The project stopped during round 1 on November 10 and restarts from round 5 (Saturday, December 5). The entrants are Claude Opus, GPT Sol (6.2) and Gemini Neon (4); rounds 2 to 4 were not run.')}</p>
-      <p>{L('1라운드는 참가자가 달라서(Fable 5.1, GPT-6.1 Sol, Gemini 4 Argon) 기록으로만 남기고, 점수와 지능 비교는 5라운드부터 셈. 주식 분야는 주식 대결의 같은 자리를 그대로 씀. ', 'Round 1 had different entrants (Fable 5.1, GPT-6.1 Sol, Gemini 4 Argon), so it stays as a record and the score and the intelligence comparison count from round 5. The stock arena reads the same seats of the stock duel. ')}<a href={projectPath('ai-duel', lang)}>{L('주식 대결 보기 →', 'See the stock duel →')}</a></p>
+    <section class="or-q" aria-label={L('새로 시작', 'A fresh start')}>
+      <p class="or-q-label">{L('새로 시작', 'A fresh start')}</p>
+      <p>{L('11월 29일 새로 시작함. 참가는 Claude Opus, GPT Sol (6.2), Gemini Neon (4) 셋. 이번 주 1라운드는 11월 29일 15시(KST)에 답안을 잠갔고, 2라운드부터는 매주 토요일 9시에 잠금. 11월 5~10일 기록은 시험 운영이라 지움.', 'A fresh start on November 29 with three entrants: Claude Opus, GPT Sol (6.2) and Gemini Neon (4). This week’s round 1 locked at 15:00 KST on November 29; from round 2 every round locks on Saturday at 09:00 KST. The November 5–10 runs were tests and are deleted.')}</p>
+      <p>{L('AI들은 매주 지난 예측을 결과와 비교해 스스로 전략을 고침: 기준에서 얼마나 벗어났을 때 이득이었는지 같은 행동–결과 기록을 받고, 운과 구분되는 신호가 있을 때만 규칙을 바꿈. 주식 분야는 주식 대결의 같은 자리를 그대로 씀. ', 'Each week the AIs compare their past forecasts with the results and revise their own strategy: they get an action–outcome record (such as whether departing further from the baseline paid off) and change a rule only when the signal stands out from luck. The stock arena reads the same seats of the stock duel. ')}<a href={projectPath('ai-duel', lang)}>{L('주식 대결 보기 →', 'See the stock duel →')}</a></p>
     </section>
 
     <section class="or-q" aria-label={L('핵심 질문', 'The core question')}>
@@ -323,6 +323,23 @@ const limits = [
   const legend = (d) => `<p class="or-legend">${(roundIds(d.current).length ? roundIds(d.current) : d.table.map((r) => r.id)).map((id) => `<span style="--c:${COL[id]}"><i></i>${short(d.current, id)}</span>`).join('')}<span class="is-base"><i></i>${T.baseline}</span></p>`;
 
   // A number question: the AIs' average, the baseline and the result side by side, then each AI on a strip around them.
+  // Each AI's pick at a glance (user 11/29): its most likely outcome and that chance, or its number; a tick once settled.
+  const picks = (q, ids) => {
+    const got = ids.filter((id) => q.forecasts?.[id]);
+    if (!got.length) return '';
+    return `<ul class="or-picks">${got.map((id) => {
+      const f = q.forecasts[id];
+      let label, hit = null;
+      if (q.kind === 'number') label = numFmt(f.value, q.unit);
+      else {
+        const o = q.options.reduce((a, b) => (f[b] > f[a] ? b : a));
+        const name = o === 'draw' || q.options.includes('yes') ? esc(optName(q, o)) : `${esc(optName(q, o))} ${ko ? '승' : 'win'}`;
+        label = `${name} <small>${Math.round(f[o] * 100)}%</small>`;
+        if (q.status === 'resolved') hit = o === q.outcome;
+      }
+      return `<li style="--c:${COL[id]}" class="${hit === true ? 'is-hit' : hit === false ? 'is-miss' : ''}"><i></i><b>${short(CUR, id)}</b><span>${label}</span>${hit === true ? '<em aria-label="hit">✓</em>' : ''}</li>`;
+    }).join('')}</ul>`;
+  };
   const numFmt = (v, u) => (v == null ? '–' : `${(+v).toFixed(Number.isInteger(+v) ? 0 : 1)}${u === '%p' ? '%p' : '%'}`);
   function numBox(q, ids) {
     const vals = ids.map((id) => q.forecasts?.[id]?.value).filter((v) => v != null);
@@ -383,8 +400,8 @@ const limits = [
     const chev = (q) => `aria-expanded="${opened.has(q.id)}" data-tog="${esc(q.id)}"`;
     // The stage in brackets at the end of a title ("(Worlds 2026 Main Event, Semifinals)") goes next to the time.
     const stageOf = (q) => tx(q.title).match(/\(([^()]+)\)\s*$/)?.[1] || '';
-    const sportsItem = (q) => `<div class="or-item or-match"><div class="or-match-top"><small class="or-when">${kst(q.start)}${stageOf(q) ? ` · ${stageOf(q)}` : ''}</small>${q.status === 'void' ? `<em>${T.void}</em>` : ''}<button type="button" class="or-tog" ${chev(q)}>${esc(T.byAi)}<i class="or-chev"></i></button></div>${voteBox(q, c.round, ids)}${panel(q, 'sports')}</div>`;
-    const pollItem = (q) => `<div class="or-item or-match"><div class="or-match-top"><strong class="or-qt">${qTitle(q)}</strong>${q.status === 'void' ? `<em>${T.void}</em>` : ''}<button type="button" class="or-tog" ${chev(q)}>${esc(T.byAi)}<i class="or-chev"></i></button></div>${q.kind === 'number' ? numBox(q, ids) : voteBox(q, c.round, ids)}${panel(q, 'politics')}</div>`;
+    const sportsItem = (q) => `<div class="or-item or-match"><div class="or-match-top"><small class="or-when">${kst(q.start)}${stageOf(q) ? ` · ${stageOf(q)}` : ''}</small>${q.status === 'void' ? `<em>${T.void}</em>` : ''}<button type="button" class="or-tog" ${chev(q)}>${esc(T.byAi)}<i class="or-chev"></i></button></div>${picks(q, ids)}${voteBox(q, c.round, ids)}${panel(q, 'sports')}</div>`;
+    const pollItem = (q) => `<div class="or-item or-match"><div class="or-match-top"><strong class="or-qt">${qTitle(q)}</strong>${q.status === 'void' ? `<em>${T.void}</em>` : ''}<button type="button" class="or-tog" ${chev(q)}>${esc(T.byAi)}<i class="or-chev"></i></button></div>${picks(q, ids)}${q.kind === 'number' ? numBox(q, ids) : voteBox(q, c.round, ids)}${panel(q, 'politics')}</div>`;
     const chanceItem = (q) => {
       const m = aiMean(q, ids, 'yes');
       const done = q.status === 'resolved' ? `<em class="is-done">✓ ${esc(optName(q, q.outcome))}</em>` : q.status === 'void' ? `<em>${T.void}</em>` : '';
@@ -583,6 +600,14 @@ const limits = [
 .or-item { border-bottom: 1px solid var(--line); }
 .or-match { padding: .75rem 0; }
 .or-match-top { display: flex; align-items: center; gap: .6rem; margin-bottom: .35rem; }
+.or-picks { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0 0 .55rem; padding: 0; list-style: none; }
+.or-picks li { display: inline-flex; align-items: center; gap: .35rem; padding: .22rem .6rem; border: 1.5px solid var(--line); border-radius: 999px; font-size: .8rem; line-height: 1.3; }
+.or-picks li i { width: .55rem; height: .55rem; border-radius: 50%; background: var(--c); flex: none; }
+.or-picks li b { font-weight: 850; }
+.or-picks li small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.or-picks li em { color: var(--c); font-style: normal; font-weight: 900; }
+.or-picks li.is-hit { border-color: var(--c); }
+.or-picks li.is-miss { opacity: .55; }
 .or-when { color: var(--muted); font-size: .74rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 .or-item em { color: var(--muted); font-size: .76rem; font-style: normal; font-weight: 750; }
 .or-item em.is-done { margin-left: .5rem; color: var(--ink); white-space: nowrap; }
