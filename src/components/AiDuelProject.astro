@@ -23,7 +23,7 @@ const rules = [
   [L('수수료', 'Fees'), L('매매마다 0.1%', '0.1% per trade')],
   [L('리듬', 'Rhythm'), L('토요일 회의, 매일 아침 평가', 'Saturday meeting, marked daily')],
   [L('추론 강도', 'Reasoning effort'), L('모두 high', 'All on high')],
-  [L('합류', 'Joined later'), L('Fable은 11월 첫 체결부터 참가. 순위는 각자 시작일 이후 S&P 500 대비 수익률로 매김', 'Fable joined with its first fill in November. Ranks use each AI’s return against the S&P 500 since its own start')],
+  [L('시작', 'Start'), L('11월 29일 세 AI가 새로 시작, 첫 체결은 11월 30일(미국) 종가. HSLab AI Oracle Arena의 주식 분야로 같이 채점됨', 'The three AIs started fresh on November 29, first fill at the US close on November 30. Scored as the stock arena of the HSLab AI Oracle Arena too')],
 ];
 ---
 <BaseLayout lang={lang} title={isKo ? project.nameKo : project.name} description={isKo ? project.summaryKo : project.summary}>
@@ -73,7 +73,7 @@ const rules = [
         <h2>{L('규칙', 'Rules')}</h2>
         <dl class="du-rules">{rules.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         <p class="du-goal"><b>{L('목표', 'Goal')}</b>{L('S&P 500(SPY)·나스닥100(QQQ)을 이기는 것과 상대 AI들을 이기는 것, 둘 다 주목표. 서로의 수익률과 최대 낙폭은 매주 공개되고 보유 종목은 비공개.', 'Beat the S&P 500 (SPY) and the Nasdaq-100 (QQQ), and beat the other AIs; both are primary. Each sees the others’ returns and max drawdowns every week, not their holdings.')}</p>
-        <p class="du-goal is-note"><b>{L('모델 버전', 'Model versions')}</b>{L('각 자리는 새 버전이 나오면 그 버전으로 바꿔 포트폴리오를 이어 감. 괄호 안 숫자가 지금 버전. 구글 자리는 11/19부터 Gemini Argon 대신 Gemini Neon이 맡음.', 'Each seat moves to a new model version when one comes out and keeps the same portfolio. The number in brackets is the current version. Since Nov 19 the Google seat is played by Gemini Neon instead of Gemini Argon.')}</p>
+        <p class="du-goal is-note"><b>{L('모델 버전', 'Model versions')}</b>{L('각 자리는 새 버전이 나오면 그 버전으로 바꿔 포트폴리오를 이어 감. 괄호 안 숫자가 지금 버전. 10월 18일~11월 27일 기록(Fable·Argon 포함)은 시험 운영이라 내리고 11월 29일 새로 시작함.', 'Each seat moves to a new model version when one comes out and keeps the same portfolio. The number in brackets is the current version. The October 18 to November 27 runs (with Fable and Argon) were a trial and are taken down; a fresh start on November 29.')}</p>
       </div>
       {stories.length > 0 && (
         <div>
@@ -82,7 +82,7 @@ const rules = [
         </div>
       )}
     </section>
-    <p class="du-note"><a href={projectPath('ai-oracle-benchmark', lang)}>{L('Opus·GPT Sol·Gemini Neon 자리는 HSLab AI Oracle Arena의 주식 분야로도 채점됨 →', 'The Opus, GPT Sol and Gemini Neon seats are also scored as the stock arena of the HSLab AI Oracle Arena →')}</a></p>
+    <p class="du-note"><a href={projectPath('ai-oracle-benchmark', lang)}>{L('이 대결은 HSLab AI Oracle Arena의 주식 분야로도 채점됨 →', 'This duel is also scored as the stock arena of the HSLab AI Oracle Arena →')}</a></p>
     <p class="du-note">{L('모의투자이며 실제 주문은 나가지 않음. 시세는 토스증권 Open API(정규장 일봉 종가). SPY·QQQ는 지수를 따라가는 ETF로 비교 기준이며, AI도 살 수 있음. 투자 권유가 아님.', 'Paper trading only; no real orders. Prices are regular-session daily closes from the Toss Securities Open API. SPY and QQQ are index-tracking ETFs used as benchmarks; the AIs may buy them too. Not investment advice.')}</p>
     <section class="comments" id="comments" data-comments data-lang={lang} data-page={projectPath('ai-duel', lang)}
       data-intro={L('훈수 환영', 'Backseat trading welcome')}></section>
