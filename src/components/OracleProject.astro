@@ -407,7 +407,7 @@ const limits = [
     const final = (q) => (q.status === 'resolved' ? `<em class="or-final">${T.final}${q.detail && /^\d+-\d+$/.test(q.detail) ? ` ${esc(q.detail)}` : ''}</em>` : q.status === 'void' ? `<em>${T.void}</em>` : '');
     // AIs that do not all pick the same outcome: the interesting matches (user 11/30), marked on the card.
     const split = (q) => q.kind !== 'number' && new Set(ids.filter((id) => q.forecasts?.[id]).map((id) => q.options.reduce((a, b) => (q.forecasts[id][b] > q.forecasts[id][a] ? b : a)))).size > 1;
-    const splitTag = (q) => (split(q) ? `<em class="or-split">${T.split}</em>` : '');
+    const splitTag = (q) => (split(q) ? `<em class="or-diverge">${T.split}</em>` : '');
     const sportsItem = (q) => `<div class="or-item or-match${split(q) ? ' is-split' : ''}"><div class="or-match-top"><small class="or-when">${kst(q.start)}${stageOf(q) ? ` · ${stageOf(q)}` : ''}</small>${final(q)}${splitTag(q)}<button type="button" class="or-tog" ${chev(q)}>${esc(T.byAi)}<i class="or-chev"></i></button></div>${voteBox(q, c.round, ids)}${panel(q, 'sports')}</div>`;
     const pollItem = (q) => `<div class="or-item or-match${split(q) ? ' is-split' : ''}"><div class="or-match-top"><strong class="or-qt">${qTitle(q)}</strong>${final(q)}${splitTag(q)}<button type="button" class="or-tog" ${chev(q)}>${esc(T.byAi)}<i class="or-chev"></i></button></div>${q.kind === 'number' ? picks(q, ids) + numBox(q, ids) : voteBox(q, c.round, ids)}${panel(q, 'politics')}</div>`;
     const chanceItem = (q) => {
@@ -653,7 +653,7 @@ const limits = [
 .or-match.is-split { position: relative; isolation: isolate; }
 .or-match.is-split::before { content: ""; position: absolute; inset: .35rem -.6rem; z-index: -1; border-radius: 8px; background: color-mix(in srgb, var(--accent) 9%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
 .or-match.is-split .or-opts .or-tags i { border-width: 1.5px; }
-.or-item em.or-split { padding: .05rem .45rem; border: 1.5px solid var(--accent); border-radius: 4px; color: var(--accent); white-space: nowrap; }
+.or-item em.or-diverge { flex: none; padding: .05rem .45rem; border: 1.5px solid var(--accent); border-radius: 4px; color: var(--accent); white-space: nowrap; }
 .or-item em.or-final { padding: .05rem .45rem; border: 1px solid var(--ink); border-radius: 4px; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .or-pbar { display: flex; gap: 2px; height: 5px; margin-top: 5px; }
 .or-pbar i { display: block; border-radius: 2px; background: var(--ink); }
