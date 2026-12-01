@@ -29,17 +29,20 @@ const homeLimit = 5;
 const latestProjects = [...topProjects].sort((a, b) => b.addedAt.localeCompare(a.addedAt)).slice(0, homeLimit);
 const latestStories = [...stories].sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime() || b.data.part - a.data.part).slice(0, homeLimit);
 const projectName = (id: string) => { const p = projects.find((x) => x.id === id); return isKo ? p?.nameKo : p?.name; };
-// The channel's five newest uploads, newest first, updated by hand from its feed. The first three are pinned up with a frame.
-// Long videos open as /watch, Shorts as /shorts; the three newest Shorts are pinned up with their thumbnails (11/29).
-const columnVideo = (part?: number) => ({ tag: isKo ? '칼럼' : 'Column', title: (isKo ? '중국과 미국 AI 격차 심화: Anthropic과 OpenAI의 전략을 알아보자' : "The widening US–China AI gap: Anthropic's and OpenAI's strategies") + (part ? ` (${part})` : '') });
-const parkingShort = (part: number) => ({ tag: isKo ? '주차' : 'Parking', title: isKo ? `AI로 주차 연습하기 (${part})` : `Practicing parking with AI (${part})` });
-const pinnedVideos = [
-  { id: 'OPBMSJKr-wc', img: 'short-column-2', ...columnVideo(2), alt: isKo ? '칼럼 쇼츠 2편: 중국 AI 기업 3곳이 Claude 대화 1,600만 건을 빼 갔다' : 'Column Short part 2: three Chinese AI companies pulled 16 million Claude conversations' },
-  { id: 'GR_W1v1y_K0', img: 'short-column-1', ...columnVideo(1), alt: isKo ? '칼럼 쇼츠 1편: 미·중 AI 점수 차 3점에서 19점으로' : 'Column Short part 1: the US–China AI score gap, from 3 points to 19' },
-  { id: '1RybW9MnCT4', img: 'short-parking-8', ...parkingShort(8), alt: isKo ? '주차 쇼츠 8편: 붐비는 마트 주차장에서 후진 주차하는 Peppo' : 'Parking Short part 8: Peppo backing into a spot at a busy supermarket' },
+// The channel's long videos only, newest first, updated by hand from its Videos tab (user, 12/1: Shorts are not shown).
+// The three newest are pinned up with their YouTube thumbnails (public/images/youtube/long-<id>.webp, 640x360).
+const column = isKo ? '칼럼' : 'Column';
+const island = isKo ? '무인도' : 'Island';
+const videos = [
+  { id: 'VTKwW0rsIKs', tag: column, title: isKo ? 'Anthropic, AI 사보타주 논란? 클로드가 다른 AI를 학습하는걸 방해한다고?' : "Anthropic AI Sabotage Row? Is Claude Blocking Other AIs' Training?", alt: isKo ? '썸네일: 클로드가 다른 AI의 학습을 공격한다!? 사보타주 논란 정리' : 'Thumbnail: is Claude attacking other AIs’ training? The sabotage row explained' },
+  { id: 'aPgmmxWk7y4', tag: column, title: isKo ? 'SpaceX의 우주 데이터센터의 진짜 목적은?' : "What is SpaceX's space data center really for?", alt: isKo ? '썸네일: 일론 머스크가 우주에 데이터센터를 만드는 진짜 이유' : 'Thumbnail: the real reason Elon Musk is building data centers in space' },
+  { id: 'bYC6t7F4TiI', tag: column, title: isKo ? '중국과 미국 AI 격차 심화: Anthropic과 OpenAI의 전략을 알아보자' : "The widening US–China AI gap: Anthropic's and OpenAI's strategies", alt: isKo ? '썸네일: 앞으로 중국 AI가 크게 밀릴 거라고? 19점 차' : 'Thumbnail: will Chinese AI fall far behind? A 19-point gap' },
+  { id: 'A5k7VSaIRkU', tag: isKo ? '주차' : 'Parking', title: isKo ? 'AI로 주차 연습하기' : 'Practicing parking with AI' },
+  { id: '6C8G6IZaYzM', tag: island, title: isKo ? 'AI가 무인도에서 살아남을 수 있을까? 2' : 'Can an AI survive on a desert island? 2' },
+  { id: 'RBsO2v9PNL4', tag: island, title: isKo ? 'AI가 무인도에서 살아남을 수 있을까?' : 'Can an AI survive on a desert island?' },
 ];
-const videos = [pinnedVideos[0], { id: 'bYC6t7F4TiI', long: true, ...columnVideo() }, pinnedVideos[1], pinnedVideos[2], { id: 'CneZChew3_s', ...parkingShort(7) }];
-const videoUrl = (s: { id: string; long?: boolean }) => (s.long ? `https://www.youtube.com/watch?v=${s.id}` : `https://www.youtube.com/shorts/${s.id}`);
+const pinnedVideos = videos.slice(0, 3).reverse(); // the last pin sits on top, so the newest goes last
+const videoUrl = (s: { id: string }) => `https://www.youtube.com/watch?v=${s.id}`;
 const cv = portfolio(lang);
 const casesHref = casesPath(lang);
 ---
@@ -168,17 +171,17 @@ const casesHref = casesPath(lang);
       <span class="lab-mark lab-entry-num">06<LabFace face={0} /></span>
       <div class="lab-entry-copy">
         <h3><a class="pen-under" href={youtubeChannel} rel="noopener">{isKo ? '유튜브 채널' : 'YouTube Channel'}</a></h3>
-        <p>{isKo ? '직접 만든 프로젝트만 롱폼과 쇼츠로 올리는 채널.' : 'A channel of long videos and Shorts, only about projects built here.'}</p>
+        <p>{isKo ? '직접 만든 프로젝트와 칼럼을 영상으로 올리는 채널.' : 'A channel of videos about projects built here and the columns.'}</p>
         <ol class="lab-parts">
           {videos.map((s) => <li><a href={videoUrl(s)} rel="noopener"><span>{s.tag}</span>{s.title}</a></li>)}
         </ol>
         <a class="lab-cta" href={youtubeChannel} rel="noopener">{isKo ? '채널 보기' : 'Open the channel'}<span aria-hidden="true">→</span></a>
       </div>
-      <!-- A frame from each Short, pinned up like the story charts; each one opens its Short. -->
-      <div class="lab-pins lab-shorts">
+      <!-- The three newest long videos' thumbnails, pinned up like the story charts; each one opens its video. -->
+      <div class="lab-pins">
         {pinnedVideos.map((s) => (
-          <a class="taped lab-pin" href={`https://www.youtube.com/shorts/${s.id}`} rel="noopener">
-            <img src={`/images/youtube/${s.img}.webp`} width="360" height="640" loading="lazy" decoding="async" alt={s.alt} />
+          <a class="taped lab-pin" href={videoUrl(s)} rel="noopener">
+            <img src={`/images/youtube/long-${s.id}.webp`} width="640" height="360" loading="lazy" decoding="async" alt={s.alt} />
           </a>
         ))}
       </div>
@@ -526,11 +529,6 @@ const casesHref = casesPath(lang);
 .lab-pin:nth-child(2) { left: 22%; top: 0; --tilt: 1.5deg; z-index: 1; }
 .lab-pin:nth-child(3) { right: 0; top: 24%; --tilt: 6deg; --tape-tilt: -5deg; z-index: 2; }
 a.lab-pin:hover { z-index: 3; transform: rotate(0) translateY(-6px) scale(1.06); }
-.lab-shorts { aspect-ratio: 470 / 400; }
-.lab-shorts .lab-pin { width: 36%; }
-.lab-shorts .lab-pin:nth-child(1) { top: 6%; }
-.lab-shorts .lab-pin:nth-child(2) { left: 32%; }
-.lab-shorts .lab-pin:nth-child(3) { top: 10%; }
 .lab-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 1.5rem 0 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 82%, transparent); }
 .lab-figures div { padding: .95rem .8rem .85rem; }
 .lab-figures div + div { border-left: 1px solid var(--line); }
