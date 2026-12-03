@@ -197,7 +197,8 @@ let schemaReady;
 
 function ensureSchema(db) {
   if (!schemaReady) {
-    schemaReady = db.prepare(`CREATE TABLE IF NOT EXISTS posts (
+    // One batch = one round trip; the first request of every new isolate waits for it.
+    schemaReady = db.batch([`CREATE TABLE IF NOT EXISTS posts (
       lang TEXT NOT NULL CHECK (lang IN ('ko', 'en')),
       slug TEXT NOT NULL,
       category TEXT NOT NULL,
@@ -211,8 +212,8 @@ function ensureSchema(db) {
       updated_at TEXT NOT NULL,
       kind TEXT NOT NULL DEFAULT 'news',
       PRIMARY KEY (lang, slug)
-    )`).run().then(() => db.prepare('CREATE INDEX IF NOT EXISTS posts_published ON posts(lang, published_at DESC)').run())
-      .then(() => db.batch([...commentSchema, ...communitySchema].map((sql) => db.prepare(sql)))).catch((error) => {
+    )`, 'CREATE INDEX IF NOT EXISTS posts_published ON posts(lang, published_at DESC)', ...commentSchema, ...communitySchema]
+      .map((sql) => db.prepare(sql))).catch((error) => {
       schemaReady = undefined;
       throw error;
     });
@@ -258,9 +259,6 @@ const commentSchema = [
     PRIMARY KEY (token, lang)
   )`,
   'CREATE INDEX IF NOT EXISTS previews_slug ON previews(slug)',
-  // Comments written before the blog moved under /blog/ (or by an old Worker during a deploy) follow their article.
-  `UPDATE comments SET page = CASE WHEN page LIKE '/en/%' THEN '/en/blog/' || substr(page, 5) ELSE '/blog/' || substr(page, 2) END
-    WHERE page NOT LIKE '/blog/%' AND page NOT LIKE '/en/blog/%'`,
   // Visitor votes on /projects/ai-mafia/: one per visitor (hashed IP) per game day, changeable until the vote closes.
   `CREATE TABLE IF NOT EXISTS mafia_votes (
     game INTEGER NOT NULL,
@@ -612,7 +610,10 @@ function imageMatchesType(bytes, type) {
   return false;
 }
 
-async function images(request, env, url) {
+// An uploaded image never changes under its name, so browsers keep it for a year. The edge copy lasts a day: a deleted image
+// is purged only in the data center that handled the DELETE and expires elsewhere within that day.
+const imageCacheControl = 'public, max-age=31536000, immutable';
+async function images(request, env, url, ctx) {
   if (!env.IMAGES) return json({ error: 'Image storage is unavailable' }, 503);
   if (url.pathname === '/api/images' && request.method === 'POST') {
     if (!authorized(request, env.PUBLISH_TOKEN)) return json({ error: 'Unauthorized' }, 401);
@@ -642,22 +643,39 @@ async function images(request, env, url) {
   }
   const match = url.pathname.match(/^\/media\/([a-f0-9-]{36}\.(?:png|jpg|webp|gif|avif))$/);
   if (!match) return json({ error: 'Not found' }, 404);
+  const cache = globalThis.caches?.default;
+  const key = new Request(`${url.origin}${url.pathname}`);
   if (request.method === 'DELETE') {
     if (!authorized(request, env.PUBLISH_TOKEN)) return json({ error: 'Unauthorized' }, 401);
     await env.IMAGES.delete(`images/${match[1]}`);
+    await cache?.delete(key);
     return json({ deleted: true });
   }
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
+  // HEAD and no-cache requests always ask R2, so a live check never trusts a cached copy.
+  const cacheable = cache && request.method === 'GET' && !/no-cache|max-age=0/i.test(`${request.headers.get('Cache-Control')} ${request.headers.get('Pragma')}`);
+  const hit = cacheable && await cache.match(key);
+  if (hit) {
+    const response = new Response(hit.body, hit);
+    response.headers.set('Cache-Control', imageCacheControl);
+    return response;
+  }
   const object = request.method === 'HEAD' ? await env.IMAGES.head(`images/${match[1]}`) : await env.IMAGES.get(`images/${match[1]}`);
   if (!object) return new Response('Not found', { status: 404 });
   const headers = new Headers({
     'Content-Type': object.httpMetadata?.contentType || 'application/octet-stream',
     'Content-Length': String(object.size),
-    'Cache-Control': 'public, max-age=31536000, immutable',
+    'Cache-Control': imageCacheControl,
     'X-Content-Type-Options': 'nosniff',
   });
   if (object.httpEtag) headers.set('ETag', object.httpEtag);
-  return new Response(request.method === 'HEAD' ? null : object.body, { headers });
+  const response = new Response(request.method === 'HEAD' ? null : object.body, { headers });
+  if (cacheable) {
+    const stored = new Response(response.clone().body, response);
+    stored.headers.set('Cache-Control', 'public, max-age=86400');
+    ctx?.waitUntil(cache.put(key, stored));
+  }
+  return response;
 }
 
 // Ownership verification files from search consoles (Naver Search Advisor, Google, Bing).
@@ -1334,6 +1352,7 @@ function movedBlogPath(pathname, fromLegacyHost = false) {
   return path.endsWith('/') || /\.[a-z0-9]+$/i.test(path) ? path : `${path}/`;
 }
 
+const staticSection = /^\/(?:en\/)?(?:projects|stories|portfolio)\//;
 async function handle(request, env, ctx) {
     const url = new URL(request.url);
     // One canonical host: hslblog.com, workers.dev and www redirect permanently, old blog paths to their /blog/ page; the API stays reachable on all of them.
@@ -1344,8 +1363,9 @@ async function handle(request, env, ctx) {
       return Response.redirect(`${origin}${(legacyHost && movedBlogPath(url.pathname, true)) || url.pathname}${url.search}`, 301);
     }
     try {
-      if (env.DB) await ensureSchema(env.DB);
-      if (url.pathname.startsWith('/media/')) return images(request, env, url);
+      // Images come from R2 and these sections are static files: neither waits for the D1 schema check.
+      if (url.pathname.startsWith('/media/')) return await images(request, env, url, ctx);
+      if (env.DB && !staticSection.test(url.pathname)) await ensureSchema(env.DB);
       if (url.pathname.startsWith('/api/')) return api(request, env, url, ctx);
       if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
       if (!env.DB) return env.ASSETS.fetch(request);
