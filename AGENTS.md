@@ -231,6 +231,7 @@ Landscape 3:2, 1536x1024.
 - Convert with Pillow: `Image.open(src).convert('RGB').resize((1536,1024)).save(out,'WEBP',quality=82,method=6)`; lower quality until ≤250 KiB target (500 KiB cap)
 - Never commit the `.webp`; `publish-post.mjs` uploads it to `/media/`. Record the final `/media/` URL, pixel size and file size in the review
 
+- **Update 2026-12-09 (user instruction "수기로쓴듯한 썸넬 좀 단조롭고 별론듯 … 좀 다른방식으로", then "좀더 한눈에 들어오게"):** from now on the thumbnail is a **flat vector-style illustration drawn by Claude with PIL** (solid color shapes, bold sans labels such as Segoe UI Black, 2x supersampling then LANCZOS downscale), not the notebook sketch. One central visual idea that reads at a glance, few elements, no scattered callouts; English labels only, no headline. Keep `visualTypes[0] = 'sketch'` for validation. The notebook prompt and bullets in this section stay only as the older reference style. Reference: `google-gemini-world-model` (2026-12-09)
 - Exactly **one rough paper-notebook sketch per topic**, always the thumbnail (`imageUrl`)
 - Use the same sketch for both languages. Never repeat it in the body
 - Prioritize a clever visual idea over information density. Preserve the deliberately rough human-drawn character: wobbly overshooting lines, imperfect perspective, scribbled hatching, retraced lines and uneven pressure; any lettering is hurried but legible. Roughness comes from the drawing, never blur or heavy distress
