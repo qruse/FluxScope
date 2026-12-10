@@ -26,6 +26,16 @@ const { lang } = Astro.props;
     <section class="us-tiles" data-us-tiles aria-label="가장 빠듯한 한도"></section>
     <section class="us-grid" data-us-grid></section>
     <p class="us-foot">토큰은 입력 + 캐시 + 출력 합계, 한국 시간 기준 하루. 한도는 각 서비스에서 10분마다 직접 읽고, 초기화 시각이 지난 칸은 0%로 봅니다.</p>
+
+    <section class="us-aa" data-us-aa hidden aria-labelledby="us-aa-h">
+      <div class="us-aa-head">
+        <h2 id="us-aa-h">어떤 일에 어떤 모델?</h2>
+        <span data-us-aa-meta></span>
+      </div>
+      <div class="us-aa-cards" data-us-aa-cards></div>
+      <div class="us-aa-wrap"><table class="us-aa-table" data-us-aa-table></table></div>
+      <p class="us-foot">점수는 <a href="https://artificialanalysis.ai/" rel="noopener">Artificial Analysis</a> 독립 평가, 각 모델이 가장 높게 나온 추론 강도 기준. 하루 한 번 새로 받아 오고, 셋 중 가장 좋은 칸을 진하게 표시합니다.</p>
+    </section>
   </div>
   <div class="us-tip" data-us-tip hidden></div>
 </BaseLayout>
@@ -81,7 +91,35 @@ const { lang } = Astro.props;
   .us-axis { display: flex; justify-content: space-between; color: var(--muted); font-size: .7rem; margin-top: .3rem; }
   .us-foot { color: var(--muted); font-size: .76rem; margin-top: 1.4rem; }
   .us-tip { position: fixed; z-index: 50; pointer-events: none; background: var(--ink); color: var(--bg); font-size: .76rem; padding: .4rem .55rem; border-radius: 8px; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); }
-  @media (max-width: 860px) { .us-tiles, .us-grid { grid-template-columns: 1fr; } }
+  .us-aa { margin-top: 2.6rem; }
+  .us-aa-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .us-aa-head h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.01em; }
+  .us-aa-head span { color: var(--muted); font-size: .8rem; }
+  .us-aa-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+  .us-aa-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1rem 1.1rem; position: relative; overflow: hidden; }
+  .us-aa-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--c); }
+  .us-aa-card h3 { margin: .1rem 0 .7rem; font-size: 1rem; display: flex; align-items: center; gap: .5rem; }
+  .us-aa-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin-bottom: .8rem; }
+  .us-aa-nums div { font-size: .72rem; color: var(--muted); }
+  .us-aa-nums b { display: block; font-size: 1.15rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .us-aa-good { font-size: .74rem; color: var(--muted); margin-bottom: .35rem; }
+  .us-chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .us-chip { font-size: .76rem; padding: .18rem .55rem; border-radius: 999px; border: 1px solid var(--c); color: var(--ink); background: color-mix(in srgb, var(--c) 14%, transparent); }
+  .us-chip.none { border-color: var(--line); background: none; color: var(--muted); }
+  .us-aa-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+  .us-aa-table { width: 100%; border-collapse: collapse; font-size: .84rem; min-width: 640px; }
+  .us-aa-table th, .us-aa-table td { padding: .55rem .8rem; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .us-aa-table tr:last-child td { border-bottom: 0; }
+  .us-aa-table thead th { font-size: .76rem; color: var(--muted); font-weight: 600; }
+  .us-aa-table td:first-child { width: 34%; }
+  .us-aa-table td:first-child small { display: block; color: var(--muted); font-size: .72rem; }
+  .us-aa-cell { display: flex; align-items: center; gap: .5rem; }
+  .us-aa-cell span { min-width: 4.2em; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .us-aa-cell.best span { color: var(--ink); font-weight: 700; }
+  .us-aa-cell i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); position: relative; overflow: hidden; }
+  .us-aa-cell i::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--c); opacity: .45; border-radius: 3px; }
+  .us-aa-cell.best i::after { opacity: 1; }
+  @media (max-width: 860px) { .us-tiles, .us-grid, .us-aa-cards { grid-template-columns: 1fr; } }
 </style>
 
 <script>
@@ -149,11 +187,75 @@ const { lang } = Astro.props;
     </article>`;
   }
 
+  // 'Which model for which job' (user 12/10): Artificial Analysis scores for Opus, Neon and Sol, uploaded by
+  // usage_dashboard/aa_models.py once a day. Each row's best of the three is bold, and the model card lists the rows it wins.
+  const AA_ROWS: { key: string; job: string; bench: string; fmt: 'pct' | 'idx' | 'elo' | 'usd' | 'min'; low?: boolean; inv?: boolean }[] = [
+    { key: 'intelligenceIndex', job: '종합 지능', bench: 'AA Intelligence Index', fmt: 'idx' },
+    { key: 'terminalBench41', job: '코딩·터미널 작업', bench: 'Terminal-Bench 4.1', fmt: 'pct' },
+    { key: 'frontierCode20', job: '실제 저장소 코딩', bench: 'FrontierCode-AA 2.0', fmt: 'pct' },
+    { key: 'automationBenchPartialScore', job: '업무 자동화(SaaS)', bench: 'AutomationBench-AA', fmt: 'pct' },
+    { key: 'briefcaseElo', job: '문서·지식 업무', bench: 'AA-Briefcase, Elo', fmt: 'elo' },
+    { key: 'gdpPdfAllPass', job: '전문 PDF 읽고 답하기', bench: 'GDP.pdf', fmt: 'pct' },
+    { key: 'terminalBenchScience', job: '과학 연구 에이전트', bench: 'Terminal-Bench-Science', fmt: 'pct' },
+    { key: 'critptAgenticHard', job: '물리 추론', bench: 'CritPt v2 Hard', fmt: 'pct' },
+    { key: 'hleDiamond', job: '어려운 추론·지식', bench: 'HLE-Diamond', fmt: 'pct' },
+    { key: 'omniscienceHallucinationRate', job: '모를 때 안 지어내기', bench: 'AA-Omniscience, 1 − 환각률', fmt: 'pct', inv: true },
+    { key: 'mlcrOverall', job: '긴 문서 추론', bench: 'MLCR-AA', fmt: 'pct' },
+    { key: 'harveyLab', job: '법률 업무', bench: 'Harvey LAB-AA', fmt: 'pct' },
+    { key: 'aa3dElo', job: '3D·인터랙티브 제작', bench: 'AA-3D, Elo', fmt: 'elo' },
+    { key: 'costPerTask', job: '작업당 비용', bench: 'Intelligence Index 한 문제', fmt: 'usd', low: true },
+    { key: 'intelligenceIndexTimePerTask', job: '작업당 시간', bench: 'Intelligence Index 한 문제', fmt: 'min', low: true },
+  ];
+  const aaVal = (m: any, r: typeof AA_ROWS[number]) => {
+    const v = m[r.key];
+    return typeof v === 'number' ? (r.inv ? 1 - v : v) : null;
+  };
+  const aaFmt = (v: number | null, f: string) => v == null ? '–' : f === 'pct' ? `${Math.round(v * 100)}%` : f === 'idx' ? v.toFixed(1)
+    : f === 'elo' ? String(Math.round(v)) : f === 'usd' ? `$${v.toFixed(2)}` : `${(v / 60).toFixed(1)}분`;
+  function drawAA(aa: any) {
+    const box = $('[data-us-aa]');
+    const ms = TOOLS.map((tl) => ({ tl, m: (aa?.models || []).find((x: any) => x.tool === tl.id) })).filter((x) => x.m);
+    if (ms.length < 2) { box.hidden = true; return; }
+    box.hidden = false;
+    $('[data-us-aa-meta]').textContent = `Artificial Analysis 기준 · ${ago(aa.checked)} 확인`;
+    const best = (r: typeof AA_ROWS[number]) => {
+      const vs = ms.map((x) => aaVal(x.m, r)).filter((v): v is number => v != null);
+      return vs.length ? (r.low ? Math.min(...vs) : Math.max(...vs)) : null;
+    };
+    const wins = new Map(ms.map((x) => [x.tl.id, [] as string[]]));
+    AA_ROWS.slice(1).forEach((r) => { const b = best(r); ms.forEach((x) => { if (b != null && aaVal(x.m, r) === b) wins.get(x.tl.id)!.push(r.job); }); });
+    $('[data-us-aa-cards]').innerHTML = ms.map(({ tl, m }) => {
+      const w = wins.get(tl.id)!;
+      return `<div class="us-aa-card" style="--c:${tl.color}">
+        <h3><span class="us-mark">${tl.mark}</span>${esc(m.name)}</h3>
+        <div class="us-aa-nums"><div>지능 지수<b>${aaFmt(m.intelligenceIndex, 'idx')}</b></div><div>작업당 비용<b>${aaFmt(m.costPerTask, 'usd')}</b></div><div>작업당 시간<b>${aaFmt(m.intelligenceIndexTimePerTask, 'min')}</b></div></div>
+        <div class="us-aa-good">셋 중 1등인 일</div>
+        <div class="us-chips">${w.length ? w.map((j) => `<span class="us-chip">${esc(j)}</span>`).join('') : '<span class="us-chip none">없음</span>'}</div>
+      </div>`;
+    }).join('');
+    const head = `<thead><tr><th>할 일 · 벤치마크</th>${ms.map(({ tl, m }) => `<th style="color:${tl.color}">${esc(m.name)}</th>`).join('')}</tr></thead>`;
+    const rows = AA_ROWS.map((r) => {
+      const b = best(r);
+      const vs = ms.map((x) => aaVal(x.m, r)).filter((v): v is number => v != null);
+      const hi = Math.max(...vs, 0) || 1;
+      const lo = Math.min(...vs);
+      const cells = ms.map(({ tl, m }) => {
+        const v = aaVal(m, r);
+        // bar length: share of the row's best; for lower-is-better rows the cheapest/fastest gets the full bar
+        const w = v == null ? 0 : r.low ? (lo / v) * 100 : r.fmt === 'elo' ? 100 - (hi - v) / 4 : (v / hi) * 100;
+        return `<td><div class="us-aa-cell${v != null && v === b ? ' best' : ''}" style="--c:${tl.color};--w:${Math.max(4, Math.min(100, w))}%"><span>${aaFmt(v, r.fmt)}</span><i></i></div></td>`;
+      }).join('');
+      return `<tr><td>${esc(r.job)}<small>${esc(r.bench)}${r.low ? ' · 낮을수록 좋음' : ''}</small></td>${cells}</tr>`;
+    }).join('');
+    $('[data-us-aa-table]').innerHTML = head + `<tbody>${rows}</tbody>`;
+  }
+
   let data: any = null, nextAt = 0, firstDraw = true;
   function draw() {
     if (!data) return;
     $('[data-us-tiles]').innerHTML = TOOLS.map((tl) => tile(tl, data.tools[tl.id] || {})).join('');
     $('[data-us-grid]').innerHTML = TOOLS.map((tl) => card(tl, data.tools[tl.id] || {})).join('');
+    drawAA(data.aa);
     const grow = () => {
       document.querySelectorAll<HTMLElement>('.us-bar i').forEach((e) => (e.style.width = e.dataset.w + '%'));
       document.querySelectorAll<HTMLElement>('.us-days i').forEach((e) => (e.style.height = e.dataset.h + '%'));
@@ -164,7 +266,7 @@ const { lang } = Astro.props;
     const live = $('[data-us-live]');
     if (!data) return;
     const age = Date.now() - new Date(data.updated).getTime();
-    live.classList.toggle('stale', age > 25 * 60e3);
+    live.classList.toggle('stale', age > 25 * 60e3);     // two missed 10-minute uploads
     $('[data-us-meta]').textContent = `${ago(data.updated)} 업데이트`;
     const frac = Math.max(0, Math.min(1, (nextAt - Date.now()) / (REFRESH * 1000)));
     ($('[data-us-tick]') as any).style.strokeDashoffset = String(50.27 * (1 - frac));
