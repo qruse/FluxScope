@@ -1,10 +1,10 @@
 ---
 // Portfolio: career, projects, research, awards and teaching, compiled from the owner's CVs.
 // The owner's name, photo and personal contact details stay off the page; the only contact is the public email.
-// Sections are numbered and ruled like the lab home entries; all styles are inline below.
+// Glass layout of the lab home (user, 2026-12-11: "포트폴리오쪽도 싹 고쳐", "안에 요소들도 지금 스타일대로"):
+// every block is a glass card, the contents bar is a floating pill, and figures count up. All styles are inline below.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LabMark from './LabMark.astro';
-import LabSketch from './LabSketch.astro';
 import { labSectionPath, labSections, projectPath, projects } from '../lib/site';
 import { casesPath, portfolio, portfolioEmail } from '../lib/portfolio';
 import type { Lang } from '../i18n/ui';
@@ -33,170 +33,153 @@ const num = (id: string) => String(sections.findIndex(([s]) => s === id) + 1).pa
 ---
 <BaseLayout lang={lang} title={L('포트폴리오', 'Portfolio')} description={L('2020년부터 해 온 데이터·AI 프로젝트, 논문, 수상, 강의를 한 페이지에 정리함.', 'Data and AI projects, papers, awards and teaching since 2020, on one page.')}>
   <header class="pf-hero"><div class="shell pf-hero-grid">
-    <div>
+    <div class="pf-hero-tx">
       <div class="section-kicker"><LabMark id="portfolio" />{L('포트폴리오', 'Portfolio')}</div>
       <h1>{L('데이터로 문제를 풀어 온', 'Solving problems with data')} <em>{L('6년', 'for six years')}</em></h1>
       <p class="pf-lede">{L('경영정보시스템을 공부했고, 2020년부터 시계열 예측, 이상거래 탐지, 텍스트 분석, LLM 프로젝트를 해 옴. 공동 창업한 회사에서 분석팀과 연구소를 맡았고, 지금은 R&D 연구원으로 일함.', 'Trained in management information systems. Since 2020: forecasting, fraud detection, text analysis and LLM projects. Co-founded a company and ran its analysis team and lab; now an R&D researcher.')}</p>
       <dl class="pf-meta">
-        <div><dt>{L('지금', 'Now')}</dt><dd>{L('스마트팜 기업 선임연구원', 'Senior researcher at a smart-farm company')}</dd></div>
-        <div><dt>{L('분야', 'Focus')}</dt><dd>{L('시계열 예측 · 이상 탐지 · NLP/LLM', 'Forecasting · anomaly detection · NLP/LLM')}</dd></div>
-        <div><dt>{L('이메일', 'Email')}</dt><dd><a class="pen-under" href={`mailto:${email}`}>{email}</a></dd></div>
+        <div class="glass"><dt>{L('지금', 'Now')}</dt><dd>{L('스마트팜 기업 선임연구원', 'Senior researcher at a smart-farm company')}</dd></div>
+        <div class="glass"><dt>{L('분야', 'Focus')}</dt><dd>{L('시계열 예측 · 이상 탐지 · NLP/LLM', 'Forecasting · anomaly detection · NLP/LLM')}</dd></div>
       </dl>
+      <div class="pf-actions">
+        <a class="pf-btn is-solid" href={`mailto:${email}`}>{email}<span aria-hidden="true">↗</span></a>
+        <a class="pf-btn glass" href={casesHref}>{L('주요 사례 보기', 'Case studies')}<span aria-hidden="true">→</span></a>
+      </div>
     </div>
-    <LabSketch />
+    <dl class="pf-statcard glass ring">
+      {stats.map((s, i) => <div class={i === 0 ? 'is-lead' : undefined}><dt><span data-pf-n={s.n}>{s.n}</span><small>{s.s}</small></dt><dd>{isKo ? s.ko : s.en}</dd></div>)}
+    </dl>
   </div></header>
 
-  <div class="shell">
-    <dl class="pf-band">
-      {stats.map((s) => <div><dt>{s.n}<small>{s.s}</small></dt><dd>{isKo ? s.ko : s.en}</dd></div>)}
-    </dl>
-  </div>
-
-  <nav class="pf-toc" aria-label={L('목차', 'Contents')}><div class="shell">
+  <nav class="pf-toc" aria-label={L('목차', 'Contents')}><div class="pf-toc-in glass">
     {sections.map(([id, label], i) => <a href={`#${id}`}><span>{String(i + 1).padStart(2, '0')}</span>{label}</a>)}
   </div></nav>
 
   <div class="shell pf-body">
     <section id="pf-now" class="pf-sec">
-      <span class="pf-num">{num('pf-now')}</span>
-      <div class="pf-sec-body">
-        <h2>{L('지금 만드는 것', 'Building now')}</h2>
-        <div class="pf-feature">
-          <div>
-            <p class="pf-eyebrow">{L('개인 프로젝트 · 2026', 'Side project · 2026')}</p>
-            <h3><a class="pen-under" href={projectPath(weather.id, lang)}>{isKo ? weather.nameKo : weather.name}</a></h3>
-            <p class="pf-copy">{isKo ? weather.summaryKo : weather.summary}</p>
-            <p class="pf-stack">Aurora 1.5 <i>·</i> PyTorch <i>·</i> LightGBM <i>·</i> Cloudflare Workers</p>
-            <div class="pf-actions">
-              <a class="lab-cta" href={projectPath(weather.id, lang)}>{L('지난 예보 보기', 'See past forecasts')}<span aria-hidden="true">→</span></a>
-              <a class="pf-link" href={labSectionPath(stories, lang)}>{L('만든 과정 1~4편', 'How it was built')} →</a>
-            </div>
+      <header class="pf-sh"><span class="pf-num">{num('pf-now')}</span><h2>{L('지금 만드는 것', 'Building now')}</h2></header>
+      <div class="pf-feature glass ring">
+        <div class="pf-feature-tx">
+          <span class="pf-pill">{L('개인 프로젝트 · 2026', 'Side project · 2026')}</span>
+          <h3><a href={projectPath(weather.id, lang)}>{isKo ? weather.nameKo : weather.name}</a></h3>
+          <p class="pf-copy">{isKo ? weather.summaryKo : weather.summary}</p>
+          <ul class="pf-chips">{['Aurora 1.5', 'PyTorch', 'LightGBM', 'Cloudflare Workers'].map((t) => <li>{t}</li>)}</ul>
+          <div class="pf-actions">
+            <a class="pf-btn is-solid" href={projectPath(weather.id, lang)}>{L('지난 예보 보기', 'See past forecasts')}<span aria-hidden="true">→</span></a>
+            <a class="pf-more" href={labSectionPath(stories, lang)}>{L('만든 과정 1~4편', 'How it was built')} →</a>
           </div>
-          <a class="taped pf-shot" href={projectPath(weather.id, lang)} tabindex="-1"><img src="/images/projects/beat-kma-forecast.webp" width="1100" height="1051" loading="lazy" decoding="async" alt={L('97개 관측소 지도와 서울 예보 카드가 보이는 예보 화면', 'Forecast page with the Seoul card and the 97-station map')} /></a>
         </div>
+        <a class="pf-shot" href={projectPath(weather.id, lang)} tabindex="-1"><img src="/images/projects/beat-kma-forecast.webp" width="1100" height="1051" loading="lazy" decoding="async" alt={L('97개 관측소 지도와 서울 예보 카드가 보이는 예보 화면', 'Forecast page with the Seoul card and the 97-station map')} /></a>
       </div>
     </section>
 
     <section id="pf-cases" class="pf-sec">
-      <span class="pf-num">{num('pf-cases')}</span>
-      <div class="pf-sec-body">
-        <div class="pf-cases-head">
-          <h2>{casesTitle}</h2>
-          <a class="pf-link" href={casesHref}>{L('문제와 해결 과정 자세히 보기', 'Read the full case studies')} →</a>
-        </div>
-        <ol class="pf-cases">
-          {cases.map((c, i) => (
-            <li><a href={`${casesHref}#${c.id}`}>
-              <span class="pf-case-top"><b>{String(i + 1).padStart(2, '0')}</b>{c.field}</span>
-              <h3>{c.title}</h3>
-              <span class="pf-case-metric"><strong>{c.v}</strong><span>{c.k}<small>{c.sub}</small></span></span>
-              <p>{c.d}</p>
-              <span class="pf-case-go" aria-hidden="true">→</span>
-            </a></li>
-          ))}
-        </ol>
-      </div>
+      <header class="pf-sh"><span class="pf-num">{num('pf-cases')}</span><h2>{casesTitle}</h2><a class="pf-more" href={casesHref}>{L('문제와 해결 과정 자세히 보기', 'Read the full case studies')} →</a></header>
+      <ol class="pf-cases">
+        {cases.map((c, i) => (
+          <li><a class="glass ring" href={`${casesHref}#${c.id}`}>
+            <span class="pf-case-top"><b>{String(i + 1).padStart(2, '0')}</b>{c.field}</span>
+            <h3>{c.title}</h3>
+            <span class="pf-case-metric"><strong>{c.v}</strong><span>{c.k}<small>{c.sub}</small></span></span>
+            <p>{c.d}</p>
+            <span class="pf-case-go">{L('사례 읽기', 'Read the case')} <i aria-hidden="true">→</i></span>
+          </a></li>
+        ))}
+      </ol>
     </section>
 
     <section id="pf-career" class="pf-sec">
-      <span class="pf-num">{num('pf-career')}</span>
-      <div class="pf-sec-body pf-split">
-        <div>
-          <h2>{L('경력', 'Career')}</h2>
-          <ol class="pf-rows">
-            {career.map((c, i) => (
-              <li>
-                <span class="pf-when">{c.period}</span>
-                <div><h3>{c.org}{i === 0 && <b class="pf-now">{L('재직 중', 'Current')}</b>}</h3><p class="pf-role">{c.role}</p><p>{c.text}</p></div>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div>
-          <h2 class="pf-h-sm">{L('학력', 'Education')}</h2>
-          <ol class="pf-rows is-compact">
-            {education.map((e) => <li><span class="pf-when">{e.year}</span><div><p class="pf-strong">{isKo ? e.ko : e.en}</p><p>{L('경북대학교 경영학부', 'Kyungpook National University')}</p></div></li>)}
-          </ol>
-          <h2 class="pf-h-sm">{L('기술', 'Skills')}</h2>
-          <dl class="pf-skills">
-            {skills.map((g) => <div><dt>{isKo ? g.ko : g.en}</dt><dd>{g.items.join(' · ')}</dd></div>)}
-          </dl>
+      <header class="pf-sh"><span class="pf-num">{num('pf-career')}</span><h2>{L('경력', 'Career')}</h2></header>
+      <div class="pf-split">
+        <ol class="pf-timeline glass">
+          {career.map((c, i) => (
+            <li class={i === 0 ? 'is-now' : undefined}>
+              <span class="pf-when">{c.period}</span>
+              <h3>{c.org}{i === 0 && <b class="pf-now">{L('재직 중', 'Current')}</b>}</h3>
+              <p class="pf-role">{c.role}</p>
+              <p>{c.text}</p>
+            </li>
+          ))}
+        </ol>
+        <div class="pf-side">
+          <div class="glass pf-card">
+            <h3 class="pf-h-sm">{L('학력', 'Education')}</h3>
+            <ol class="pf-edu">
+              {education.map((e) => <li><span class="pf-year">{e.year}</span><div><b>{isKo ? e.ko : e.en}</b><small>{L('경북대학교 경영학부', 'Kyungpook National University')}</small></div></li>)}
+            </ol>
+          </div>
+          <div class="glass pf-card">
+            <h3 class="pf-h-sm">{L('기술', 'Skills')}</h3>
+            {skills.map((g) => <div class="pf-skill"><span>{isKo ? g.ko : g.en}</span><ul class="pf-chips">{g.items.map((t) => <li>{t}</li>)}</ul></div>)}
+          </div>
         </div>
       </div>
     </section>
 
     <section id="pf-work" class="pf-sec">
-      <span class="pf-num">{num('pf-work')}</span>
-      <div class="pf-sec-body">
-        <h2>{L('프로젝트', 'Projects')}</h2>
-        <div class="pf-tabs" role="radiogroup" aria-label={L('분야', 'Field')}>
-          <label><input type="radio" name="pf-d" value="all" checked /><span>{L('전체', 'All')}<sup>{work.length}</sup></span></label>
-          {domains.map((d) => <label><input type="radio" name="pf-d" value={d.id} /><span><i class={`pf-sw is-${d.id}`}></i>{isKo ? d.ko : d.en}<sup>{work.filter((w) => w.d === d.id).length}</sup></span></label>)}
-        </div>
-        <ol class="pf-list">
-          {work.map((w) => (
-            <li data-d={w.d}>
-              <span class="pf-when">{w.period}</span>
-              <div><h3>{w.case ? <a href={`${casesHref}#${w.case}`}>{isKo ? w.ko : w.en}<b class="pf-case-tag">{L('사례', 'Case study')} →</b></a> : (isKo ? w.ko : w.en)}</h3><p>{w.org}</p></div>
-              <span class="pf-field"><i class={`pf-sw is-${w.d}`}></i>{domainName(w.d)}</span>
-            </li>
-          ))}
-        </ol>
+      <header class="pf-sh"><span class="pf-num">{num('pf-work')}</span><h2>{L('프로젝트', 'Projects')}<sup>{work.length}</sup></h2></header>
+      <div class="pf-tabs glass" role="radiogroup" aria-label={L('분야', 'Field')}>
+        <label><input type="radio" name="pf-d" value="all" checked /><span>{L('전체', 'All')}<sup>{work.length}</sup></span></label>
+        {domains.map((d) => <label><input type="radio" name="pf-d" value={d.id} /><span><i class={`pf-sw is-${d.id}`}></i>{isKo ? d.ko : d.en}<sup>{work.filter((w) => w.d === d.id).length}</sup></span></label>)}
       </div>
+      <ol class="pf-list glass">
+        {work.map((w) => (
+          <li data-d={w.d}>
+            <span class="pf-when">{w.period}</span>
+            <div><h3>{w.case ? <a href={`${casesHref}#${w.case}`}>{isKo ? w.ko : w.en}<b class="pf-case-tag">{L('사례', 'Case study')} →</b></a> : (isKo ? w.ko : w.en)}</h3><p>{w.org}</p></div>
+            <span class="pf-field"><i class={`pf-sw is-${w.d}`}></i>{domainName(w.d)}</span>
+          </li>
+        ))}
+      </ol>
     </section>
 
     <section id="pf-research" class="pf-sec">
-      <span class="pf-num">{num('pf-research')}</span>
-      <div class="pf-sec-body">
-        <h2>{L('연구', 'Research')}</h2>
-        <div class="pf-patent">
-          <span class="pf-badge">{L('특허 출원 · 2020', 'Patent filed · 2020')}</span>
+      <header class="pf-sh"><span class="pf-num">{num('pf-research')}</span><h2>{L('연구', 'Research')}</h2></header>
+      <div class="pf-research">
+        <div class="pf-patent glass ring">
+          <span class="pf-pill">{L('특허 출원 · 2020', 'Patent filed · 2020')}</span>
           <h3>{L('악성 댓글 분류장치 및 그 방법', 'Device and method for classifying abusive comments')}</h3>
           <p>{L('하이웨이 네트워크 CNN 논문, 노코멘트 API와 같은 연구에서 나옴.', 'From the same work as the highway-network CNN paper and the Know Comment API.')}</p>
         </div>
-        <h2 class="pf-h-sm">{L('논문', 'Papers')} <sup>{papers.length}</sup></h2>
-        <ol class="pf-rows is-papers">
-          {papers.map((p) => <li><span class="pf-when">{p.date}</span><div><h3>{p.title}</h3><p><b class="pf-kind">{p.conf ? L('학술대회', 'Conference') : 'KCI'}</b>{p.venue}</p></div></li>)}
-        </ol>
+        <div class="pf-papers glass">
+          <h3 class="pf-h-sm">{L('논문', 'Papers')}<sup>{papers.length}</sup></h3>
+          <ol>
+            {papers.map((p) => <li><span class="pf-year">{p.date}</span><div><b>{p.title}</b><p><em class="pf-kind">{p.conf ? L('학술대회', 'Conference') : 'KCI'}</em>{p.venue}</p></div></li>)}
+          </ol>
+        </div>
       </div>
     </section>
 
     <section id="pf-awards" class="pf-sec">
-      <span class="pf-num">{num('pf-awards')}</span>
-      <div class="pf-sec-body">
-        <h2>{L('수상', 'Awards')}</h2>
-        <ul class="pf-awards">
-          {awards.map((a) => (
-            <li class={a.top ? 'is-top' : undefined}>
-              <span class="pf-rank">{a.rank}</span>
-              <h3>{isKo ? a.ko : a.en}</h3>
-              <p class="pf-note">{a.note}</p>
-              <p class="pf-by">{a.by} · {a.date}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <header class="pf-sh"><span class="pf-num">{num('pf-awards')}</span><h2>{L('수상', 'Awards')}<sup>{awards.length}</sup></h2></header>
+      <ul class="pf-awards">
+        {awards.map((a) => (
+          <li class:list={['glass', 'ring', { 'is-top': a.top }]}>
+            <span class="pf-rank">{a.rank}</span>
+            <h3>{isKo ? a.ko : a.en}</h3>
+            <p class="pf-note">{a.note}</p>
+            <p class="pf-by">{a.by} · {a.date}</p>
+          </li>
+        ))}
+      </ul>
     </section>
 
     <section id="pf-teaching" class="pf-sec">
-      <span class="pf-num">{num('pf-teaching')}</span>
-      <div class="pf-sec-body">
-        <h2>{L('강의 · 교육', 'Teaching')}</h2>
-        <div class="pf-teach">
-          <div class="pf-total">
-            <strong>{hours}<small>h+</small></strong>
-            <p>{L(`2020~2024년 ${teaching.length}개 과정. 시간이 기록된 과정만 더한 값이고, 교재 280쪽 집필과 강의 촬영도 포함.`, `${teaching.length} courses from 2020 to 2024. Only courses with recorded hours are summed; a 280-page textbook and recorded courses are among them.`)}</p>
-          </div>
-          <div class="pf-bars">
-            <p class="pf-eyebrow">{L('가장 길었던 과정', 'Longest courses')}</p>
-            {longest.map((t) => (
-              <div class="pf-bar">
-                <span class="pf-bar-label">{isKo ? t.ko : t.en}<small>{t.org}</small></span>
-                <span class="pf-bar-track"><span style={barWidth(t.h)}></span></span>
-                <span class="pf-bar-val">{t.h}h</span>
-              </div>
-            ))}
-          </div>
+      <header class="pf-sh"><span class="pf-num">{num('pf-teaching')}</span><h2>{L('강의 · 교육', 'Teaching')}</h2></header>
+      <div class="pf-teach glass">
+        <div class="pf-total">
+          <strong><span data-pf-n={String(hours)}>{hours}</span><small>h+</small></strong>
+          <p>{L(`2020~2024년 ${teaching.length}개 과정. 시간이 기록된 과정만 더한 값이고, 교재 280쪽 집필과 강의 촬영도 포함.`, `${teaching.length} courses from 2020 to 2024. Only courses with recorded hours are summed; a 280-page textbook and recorded courses are among them.`)}</p>
+        </div>
+        <div class="pf-bars">
+          <span class="pf-pill">{L('가장 길었던 과정', 'Longest courses')}</span>
+          {longest.map((t) => (
+            <div class="pf-bar">
+              <span class="pf-bar-label">{isKo ? t.ko : t.en}<small>{t.org}</small></span>
+              <span class="pf-bar-track"><span style={barWidth(t.h)}></span></span>
+              <span class="pf-bar-val">{t.h}h</span>
+            </div>
+          ))}
         </div>
         <details class="pf-details">
           <summary>{L(`전체 ${teaching.length}개 과정 보기`, `All ${teaching.length} courses`)}</summary>
@@ -210,218 +193,238 @@ const num = (id: string) => String(sections.findIndex(([s]) => s === id) + 1).pa
   </div>
 
 <script is:inline>
-  // Sections rise in as they scroll into view, and the contents bar marks the section being read.
+  // Sections rise in as they scroll into view, the contents pill marks the section being read, figures count up once,
+  // and the ring on a card turns toward the cursor.
   (() => {
-    if (!('IntersectionObserver' in window)) return;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const root = document.documentElement;
+    document.querySelectorAll('.pf-hero .ring, .pf-body .ring').forEach((el) => el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      const a = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI + 50;
+      el.style.setProperty('--ang', a.toFixed(0) + 'deg');
+    }));
+    if (!('IntersectionObserver' in window)) return;
     const secs = [...document.querySelectorAll('.pf-sec')];
+    const toc = document.querySelector('.pf-toc-in');
     const links = new Map([...document.querySelectorAll('.pf-toc a')].map((a) => [a.hash.slice(1), a]));
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!reduce) {
       root.classList.add('pf-motion');
       const reveal = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); reveal.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
       secs.forEach((s) => reveal.observe(s));
+      const count = new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        count.unobserve(e.target);
+        const el = e.target, n = Number(el.dataset.pfN), t0 = performance.now();
+        const step = (t) => { const k = Math.min(1, (t - t0) / 1100); el.textContent = String(Math.round(n * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      }), { threshold: .6 });
+      document.querySelectorAll('[data-pf-n]').forEach((el) => count.observe(el));
     }
     const spy = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (!e.isIntersecting) return;
       links.forEach((a) => a.removeAttribute('aria-current'));
-      links.get(e.target.id)?.setAttribute('aria-current', 'true');
+      const a = links.get(e.target.id);
+      if (!a) return;
+      a.setAttribute('aria-current', 'true');
+      if (toc && toc.scrollWidth > toc.clientWidth) toc.scrollTo({ left: a.offsetLeft - 16, behavior: reduce ? 'auto' : 'smooth' });
     }), { rootMargin: '-40% 0px -55% 0px' });
     secs.forEach((s) => spy.observe(s));
   })();
 </script>
 
 <style is:inline>
-.pf-hero { padding: 4.6rem 0 2.6rem; }
-.pf-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 320px); gap: 3rem; align-items: end; }
-.pf-hero h1 { max-width: 15ch; margin: .8rem 0 1.2rem; font-size: clamp(2.6rem, 5.6vw, 4.8rem); font-weight: 820; line-height: 1.04; letter-spacing: -.065em; word-break: keep-all; }
-.pf-hero h1 em { font-style: normal; color: var(--accent); }
-.pf-lede { max-width: 620px; margin: 0; color: var(--muted); font-size: 1.05rem; line-height: 1.75; word-break: keep-all; }
-.pf-meta { display: flex; flex-wrap: wrap; gap: 1rem 2.6rem; margin: 2rem 0 0; }
-.pf-meta div { display: grid; gap: .3rem; }
-.pf-meta dt { color: var(--muted); font-size: .7rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
-.pf-meta dd { margin: 0; font-size: .95rem; font-weight: 700; }
-.pf-meta a { color: var(--pen); }
-.pf-meta a:hover::after { clip-path: inset(0); }
-.pf-hero .lab-sketch { max-width: 300px; margin-bottom: .5rem; }
+.pf-hero { padding: 4.2rem 0 2.2rem; }
+.pf-hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); gap: clamp(2rem, 4vw, 3.6rem); align-items: center; }
+.pf-hero h1 { max-width: 15ch; margin: .8rem 0 1.2rem; font-size: clamp(2.8rem, 6vw, 5.2rem); font-weight: 800; line-height: 1.04; letter-spacing: -.055em; word-break: keep-all; }
+.pf-hero h1 em { font-style: normal; background: linear-gradient(100deg, var(--gpt), var(--gem) 55%, var(--cla)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pf-lede { max-width: 600px; margin: 0; color: var(--muted); font-size: 1.05rem; line-height: 1.75; word-break: keep-all; }
+.pf-meta { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.8rem 0 0; }
+.pf-meta div { display: flex; align-items: center; gap: .6rem; padding: .55rem 1rem; border-radius: 999px; }
+.pf-meta dt { color: var(--muted); font-size: .72rem; font-weight: 800; letter-spacing: .1em; }
+.pf-meta dd { margin: 0; font-size: .9rem; font-weight: 700; }
+.pf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.2rem; margin-top: 1.6rem; }
+.pf-btn { display: inline-flex; align-items: center; gap: .55rem; padding: .78rem 1.2rem; border-radius: 999px; font-size: .9rem; font-weight: 800; transition: transform .2s; }
+.pf-btn.is-solid { background: var(--solid); color: var(--solid-ink); }
+.pf-btn:hover { transform: translateY(-2px); }
+.pf-more { color: var(--muted); font-size: .9rem; font-weight: 700; transition: color .2s; }
+.pf-more:hover { color: var(--ink); }
 
-.pf-band { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.pf-band div { padding: 1.5rem 1.2rem 1.4rem; }
-.pf-band div + div { border-left: 1px solid var(--line); }
-.pf-band dt { font-size: clamp(2.2rem, 4vw, 3.3rem); font-weight: 820; line-height: 1; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
-.pf-band dt small { margin-left: .06em; color: var(--accent); font-size: .5em; letter-spacing: -.02em; }
-.pf-band dd { margin: .6rem 0 0; color: var(--muted); font-size: .84rem; font-weight: 650; }
+.pf-statcard { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin: 0; padding: .6rem; border-radius: 32px; }
+.pf-statcard div { padding: 1.3rem 1.4rem; border-radius: 22px; }
+.pf-statcard div.is-lead { grid-column: 1 / -1; background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.pf-statcard dt { font-size: clamp(2.3rem, 3.6vw, 3.1rem); font-weight: 820; line-height: 1; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+.pf-statcard .is-lead dt { font-size: clamp(3.6rem, 6vw, 5rem); background: linear-gradient(100deg, var(--gpt), var(--gem) 55%, var(--cla)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pf-statcard dt small { margin-left: .06em; color: var(--muted); font-size: .45em; letter-spacing: -.02em; }
+.pf-statcard .is-lead dt small { color: inherit; }
+.pf-statcard dd { margin: .55rem 0 0; color: var(--muted); font-size: .84rem; font-weight: 650; }
 
-.pf-toc { position: sticky; top: 0; z-index: 5; margin-top: 2.4rem; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-.pf-toc .shell { display: flex; gap: 1.8rem; overflow-x: auto; scrollbar-width: none; }
-.pf-toc a { position: relative; flex: none; display: inline-flex; gap: .45rem; padding: .95rem 0 .85rem; color: var(--muted); font-size: .86rem; font-weight: 750; transition: color .2s; }
-.pf-toc a span { color: var(--pen); font-variant-numeric: tabular-nums; opacity: .7; }
-.pf-toc a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
-.pf-toc a:hover, .pf-toc a[aria-current] { color: var(--ink); }
-.pf-toc a[aria-current]::after { transform: scaleX(1); }
+.pf-toc { position: sticky; top: 76px; z-index: 5; display: flex; justify-content: center; margin: 1.6rem auto 0; padding: 0 1.25rem; pointer-events: none; }
+.pf-toc-in { display: flex; gap: .2rem; max-width: 100%; padding: .3rem; border-radius: 999px; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
+.pf-toc-in::-webkit-scrollbar { display: none; }
+.pf-toc a { flex: none; display: inline-flex; gap: .4rem; padding: .5rem .9rem; border-radius: 999px; color: var(--muted); font-size: .84rem; font-weight: 750; transition: color .2s, background .25s; }
+.pf-toc a span { font-variant-numeric: tabular-nums; opacity: .6; }
+.pf-toc a:hover { color: var(--ink); }
+.pf-toc a[aria-current] { background: var(--solid); color: var(--solid-ink); }
 
-.pf-body { padding-bottom: 6rem; }
-.pf-sec { position: relative; display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: clamp(1.4rem, 3vw, 2.6rem); padding: 3.6rem 0 3rem; border-top: 1px solid var(--line); scroll-margin-top: 3.4rem; }
-.pf-sec:first-child { border-top: 0; }
-.pf-num { color: var(--ink); font-size: clamp(2rem, 3.4vw, 2.8rem); font-weight: 800; line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; transition: color .4s; }
-.pf-sec.is-in .pf-num, .pf-sec:hover .pf-num { color: var(--accent); }
-.pf-sec h2 { margin: 0 0 2rem; font-size: clamp(1.8rem, 3.2vw, 2.6rem); font-weight: 760; line-height: 1.08; letter-spacing: -.05em; }
-.pf-sec h2.pf-h-sm { margin: 2.8rem 0 1.1rem; font-size: 1.05rem; font-weight: 800; letter-spacing: -.01em; }
-.pf-split > div > h2.pf-h-sm:first-child { margin-top: .55rem; }
-.pf-sec h2 sup, .pf-tabs sup { margin-left: .3em; color: var(--accent); font-size: .62em; font-weight: 800; vertical-align: super; }
-.pf-eyebrow { margin: 0 0 .7rem; color: var(--accent); font-size: .72rem; font-weight: 850; letter-spacing: .16em; text-transform: uppercase; }
-.pf-when { color: var(--muted); font-size: .8rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .01em; white-space: nowrap; }
+.pf-body { padding: 1rem 0 6rem; }
+.pf-sec { padding-top: 4.4rem; scroll-margin-top: 7.4rem; }
+.pf-sh { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1rem; margin-bottom: 1.4rem; }
+.pf-num { color: var(--accent); font-size: .8rem; font-weight: 850; letter-spacing: .16em; font-variant-numeric: tabular-nums; }
+.pf-sh h2 { margin: 0; font-size: clamp(1.9rem, 3.4vw, 2.75rem); font-weight: 800; line-height: 1.1; letter-spacing: -.045em; word-break: keep-all; }
+.pf-sh .pf-more { margin-left: auto; }
+.pf-sec h2 sup, .pf-tabs sup, .pf-h-sm sup { margin-left: .3em; color: var(--accent); font-size: .55em; font-weight: 800; vertical-align: super; }
+.pf-h-sm { margin: 0 0 1rem; font-size: 1.05rem; font-weight: 800; letter-spacing: -.015em; }
+.pf-pill { display: inline-block; width: max-content; padding: .3rem .75rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-size: .74rem; font-weight: 850; letter-spacing: .02em; }
+.pf-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.pf-chips li { padding: .28rem .7rem; border: 1px solid var(--edge); border-radius: 999px; background: var(--soft); font-size: .8rem; font-weight: 700; }
+.pf-when, .pf-year { color: var(--muted); font-size: .8rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pf-year { display: inline-block; padding: .2rem .55rem; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: .74rem; }
 
-.pf-feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(2rem, 4vw, 3.6rem); align-items: start; }
-.pf-feature h3 { display: inline-block; margin: 0 0 1rem; font-size: clamp(1.5rem, 2.6vw, 2.05rem); font-weight: 780; line-height: 1.15; letter-spacing: -.045em; }
+.pf-feature { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(1.6rem, 4vw, 3.4rem); align-items: center; padding: clamp(1.4rem, 3vw, 2.4rem); border-radius: 32px; }
+.pf-feature-tx { display: grid; gap: 1rem; justify-items: start; }
+.pf-feature h3 { margin: 0; font-size: clamp(1.6rem, 2.8vw, 2.3rem); font-weight: 800; line-height: 1.15; letter-spacing: -.045em; word-break: keep-all; }
 .pf-feature h3 a:hover { color: var(--accent); }
-.pf-feature h3 a:hover::after { clip-path: inset(0); }
 .pf-copy { margin: 0; color: var(--muted); line-height: 1.75; word-break: keep-all; }
-.pf-stack { margin: 1.2rem 0 0; font-size: .84rem; font-weight: 700; }
-.pf-stack i { color: var(--accent); font-style: normal; margin: 0 .2rem; }
-.pf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; margin-top: 1.8rem; }
-.pf-actions .lab-cta { margin-top: 0; }
-.pf-link { font-size: .88rem; font-weight: 800; border-bottom: 1px solid var(--line); padding-bottom: .15rem; transition: border-color .2s, color .2s; }
-.pf-link:hover { color: var(--accent); border-color: var(--accent); }
-.pf-shot { --tilt: 1.2deg; --tape-tilt: -4deg; }
+.pf-feature .pf-actions { margin-top: .4rem; }
+.pf-shot { display: block; overflow: hidden; border: 1px solid var(--edge); border-radius: 22px; box-shadow: 0 30px 60px -36px var(--shadow); transition: transform .4s cubic-bezier(.2, .7, .2, 1); }
+.pf-shot img { display: block; width: 100%; height: auto; }
+.pf-feature:hover .pf-shot { transform: translateY(-4px) scale(1.01); }
 
-.pf-cases-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .6rem 2rem; margin-bottom: 2rem; }
-.pf-cases-head h2 { margin: 0; }
-.pf-cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; margin: 0; padding: 0; list-style: none; }
-.pf-cases a { position: relative; display: grid; grid-template-rows: auto auto auto 1fr; gap: .8rem; height: 100%; padding: 1.4rem 1.4rem 3rem; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); border-radius: 18px; box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); transition: transform .3s cubic-bezier(.2, .7, .2, 1), border-color .2s, box-shadow .3s; }
-.pf-cases a:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 26px 40px -28px rgba(0, 0, 0, .6); }
-.pf-case-top { display: flex; align-items: baseline; gap: .6rem; color: var(--muted); font-size: .74rem; font-weight: 800; }
-.pf-case-top b { color: var(--accent); font-size: 1rem; font-weight: 850; font-variant-numeric: tabular-nums; }
-.pf-cases h3 { margin: 0; font-size: 1.2rem; font-weight: 800; line-height: 1.3; letter-spacing: -.035em; word-break: keep-all; transition: color .2s; }
-.pf-cases a:hover h3 { color: var(--accent); }
-.pf-case-metric { display: flex; align-items: baseline; gap: .7rem; padding: .7rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.pf-case-metric strong { color: var(--pen); font-size: 2.2rem; font-weight: 840; line-height: 1; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
-.pf-case-metric > span { display: grid; gap: .15rem; font-size: .82rem; font-weight: 800; }
-.pf-case-metric small { color: var(--muted); font-size: .72rem; font-weight: 700; }
-.pf-cases p { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.6; word-break: keep-all; }
-.pf-case-go { position: absolute; right: 1.4rem; bottom: 1.1rem; color: var(--accent); font-weight: 850; transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
-.pf-cases a:hover .pf-case-go { transform: translateX(4px); }
-.pf-list h3 a { display: inline; }
-.pf-case-tag { display: inline-block; margin-left: .55rem; padding: .1rem .45rem; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); font-size: .66rem; font-weight: 850; letter-spacing: .03em; vertical-align: .12em; white-space: nowrap; }
-.pf-kind { display: inline-block; margin-right: .5rem; padding: .05rem .4rem; border-radius: 4px; background: var(--soft); color: var(--pen); font-size: .68rem; font-weight: 850; letter-spacing: .04em; }
+.pf-cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; margin: 0; padding: 0; list-style: none; }
+.pf-cases a { position: relative; display: grid; grid-template-rows: auto auto auto 1fr auto; gap: .9rem; height: 100%; padding: 1.5rem 1.5rem 1.3rem; border-radius: 26px; transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
+.pf-cases a:hover { transform: translateY(-4px); }
+.pf-case-top { display: flex; align-items: baseline; gap: .6rem; color: var(--muted); font-size: .76rem; font-weight: 800; }
+.pf-case-top b { color: var(--accent); font-size: .9rem; font-weight: 850; font-variant-numeric: tabular-nums; }
+.pf-cases h3 { margin: 0; font-size: 1.25rem; font-weight: 800; line-height: 1.3; letter-spacing: -.035em; word-break: keep-all; }
+.pf-case-metric { display: flex; align-items: flex-end; gap: .8rem; padding: .9rem 1rem; border-radius: 18px; background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.pf-case-metric strong { font-size: 2.5rem; font-weight: 840; line-height: 1; letter-spacing: -.06em; font-variant-numeric: tabular-nums; background: linear-gradient(100deg, var(--gpt), var(--gem) 55%, var(--cla)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pf-case-metric > span { display: grid; gap: .15rem; font-size: .84rem; font-weight: 800; }
+.pf-case-metric small { color: var(--muted); font-size: .74rem; font-weight: 700; }
+.pf-cases p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.65; word-break: keep-all; }
+.pf-case-go { color: var(--muted); font-size: .84rem; font-weight: 800; transition: color .2s; }
+.pf-case-go i { display: inline-block; font-style: normal; transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
+.pf-cases a:hover .pf-case-go { color: var(--ink); }
+.pf-cases a:hover .pf-case-go i { transform: translateX(4px); }
 
-.pf-split { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); }
-.pf-rows { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-.pf-rows li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 1.2rem; padding: 1.35rem 0; border-bottom: 1px solid var(--line); }
-.pf-rows .pf-when { padding-top: .25rem; }
-.pf-rows h3 { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 0 0 .35rem; font-size: 1.2rem; font-weight: 800; letter-spacing: -.035em; }
-.pf-rows p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.65; word-break: keep-all; }
-.pf-rows p.pf-role { margin-bottom: .45rem; color: var(--pen); font-size: .88rem; font-weight: 750; }
-.pf-rows p.pf-strong { color: var(--ink); font-weight: 700; }
-.pf-rows.is-compact li { grid-template-columns: 4rem minmax(0, 1fr); padding: .9rem 0; }
-.pf-rows.is-compact .pf-when { padding-top: .1rem; }
-.pf-rows.is-papers li { grid-template-columns: 4rem minmax(0, 1fr); }
-.pf-rows.is-papers h3 { display: block; font-size: 1.02rem; font-weight: 750; line-height: 1.5; letter-spacing: -.015em; }
-.pf-now { padding: .18rem .5rem; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); font-size: .66rem; font-weight: 850; letter-spacing: .06em; }
-.pf-skills { margin: 0; border-top: 1px solid var(--line); }
-.pf-skills div { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: 1.2rem; padding: .9rem 0; border-bottom: 1px solid var(--line); }
-.pf-skills dt { color: var(--muted); font-size: .8rem; font-weight: 750; padding-top: .1rem; }
-.pf-skills dd { margin: 0; font-size: .92rem; font-weight: 650; line-height: 1.6; }
+.pf-split { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.1rem; align-items: start; }
+.pf-timeline { position: relative; margin: 0; padding: 1.6rem 1.8rem; border-radius: 28px; list-style: none; }
+.pf-timeline li { position: relative; display: grid; gap: .3rem; padding: 0 0 1.8rem 1.8rem; }
+.pf-timeline li:last-child { padding-bottom: .2rem; }
+.pf-timeline li::before { content: ''; position: absolute; left: 0; top: .35rem; width: .7rem; height: .7rem; border-radius: 50%; border: 2px solid var(--muted); background: var(--bg); }
+.pf-timeline li.is-now::before { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent); }
+.pf-timeline li:not(:last-child)::after { content: ''; position: absolute; left: calc(.35rem - 1px); top: 1.3rem; bottom: .1rem; width: 2px; background: var(--line); }
+.pf-timeline h3 { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .1rem 0 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -.035em; }
+.pf-timeline p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.65; word-break: keep-all; }
+.pf-timeline p.pf-role { color: var(--pen); font-size: .88rem; font-weight: 750; }
+.pf-now { padding: .2rem .55rem; border-radius: 999px; background: var(--accent); color: #fff; font-size: .66rem; font-weight: 850; letter-spacing: .04em; }
+.pf-side { display: grid; gap: 1.1rem; }
+.pf-card { padding: 1.4rem 1.5rem; border-radius: 26px; }
+.pf-edu { display: grid; gap: .8rem; margin: 0; padding: 0; list-style: none; }
+.pf-edu li { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); gap: .8rem; align-items: start; }
+.pf-edu b { display: block; font-size: .95rem; }
+.pf-edu small { color: var(--muted); font-size: .8rem; }
+.pf-skill { display: grid; gap: .5rem; }
+.pf-skill + .pf-skill { margin-top: 1rem; }
+.pf-skill > span { color: var(--muted); font-size: .76rem; font-weight: 800; letter-spacing: .06em; }
 
-.pf-tabs { display: flex; flex-wrap: wrap; gap: .2rem 1.6rem; margin: -.6rem 0 1.4rem; }
+.pf-tabs { display: inline-flex; flex-wrap: wrap; gap: .2rem; margin: 0 0 1rem; padding: .3rem; border-radius: 999px; }
 .pf-tabs label { position: relative; cursor: pointer; }
 .pf-tabs input { position: absolute; opacity: 0; pointer-events: none; }
-.pf-tabs span { display: inline-flex; align-items: center; gap: .4rem; padding: .55rem 0; color: var(--muted); font-size: .92rem; font-weight: 750; border-bottom: 2px solid transparent; transition: color .2s, border-color .2s; }
+.pf-tabs span { display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .95rem; border-radius: 999px; color: var(--muted); font-size: .88rem; font-weight: 750; transition: color .2s, background .25s; }
 .pf-tabs label:hover span { color: var(--ink); }
-.pf-tabs input:checked + span { color: var(--ink); border-color: var(--ink); }
-.pf-tabs input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+.pf-tabs input:checked + span { background: var(--solid); color: var(--solid-ink); }
+.pf-tabs input:checked + span sup { color: inherit; opacity: .7; }
+.pf-tabs input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pf-tabs sup { margin-left: 0; font-size: .68rem; }
-.pf-sw { display: inline-block; width: .55rem; height: .55rem; border-radius: 2px; background: var(--muted); transform: rotate(45deg); }
+.pf-sw { display: inline-block; flex: none; width: .55rem; height: .55rem; border-radius: 50%; background: var(--muted); }
 .pf-sw.is-ts { background: var(--pen); }
 .pf-sw.is-anomaly { background: var(--accent); }
 .pf-sw.is-nlp { background: #33a07a; }
 .pf-sw.is-data { background: #c99326; }
-.pf-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-.pf-list li { display: grid; grid-template-columns: 10rem minmax(0, 1fr) 9rem; gap: 1.4rem; align-items: baseline; padding: 1.15rem .6rem; margin: 0 -.6rem; border-bottom: 1px solid var(--line); transition: background .2s; }
-.pf-list li:hover { background: color-mix(in srgb, var(--surface) 70%, transparent); }
-.pf-list h3 { margin: 0 0 .2rem; font-size: 1.04rem; font-weight: 750; line-height: 1.45; letter-spacing: -.02em; word-break: keep-all; transition: color .2s; }
-.pf-list li:hover h3 { color: var(--accent); }
-.pf-list p { margin: 0; color: var(--muted); font-size: .85rem; }
-.pf-field { display: inline-flex; align-items: center; gap: .5rem; justify-self: end; color: var(--muted); font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.pf-list { margin: 0; padding: .5rem; border-radius: 28px; list-style: none; }
+.pf-list li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) auto; gap: 1.4rem; align-items: center; padding: 1rem 1.1rem; border-radius: 18px; transition: background .2s; }
+.pf-list li + li { margin-top: .1rem; }
+.pf-list li:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.pf-list h3 { margin: 0 0 .15rem; font-size: 1.02rem; font-weight: 750; line-height: 1.45; letter-spacing: -.02em; word-break: keep-all; }
+.pf-list h3 a { display: inline; }
+.pf-list h3 a:hover { color: var(--accent); }
+.pf-list p { margin: 0; color: var(--muted); font-size: .84rem; }
+.pf-case-tag { display: inline-block; margin-left: .55rem; padding: .12rem .5rem; border-radius: 999px; background: var(--solid); color: var(--solid-ink); font-size: .66rem; font-weight: 850; vertical-align: .12em; white-space: nowrap; }
+.pf-field { display: inline-flex; align-items: center; gap: .45rem; justify-self: end; padding: .3rem .7rem; border: 1px solid var(--edge); border-radius: 999px; background: var(--soft); color: var(--muted); font-size: .76rem; font-weight: 700; white-space: nowrap; }
 #pf-work:has(input[value="ts"]:checked) .pf-list li:not([data-d="ts"]),
 #pf-work:has(input[value="anomaly"]:checked) .pf-list li:not([data-d="anomaly"]),
 #pf-work:has(input[value="nlp"]:checked) .pf-list li:not([data-d="nlp"]),
 #pf-work:has(input[value="data"]:checked) .pf-list li:not([data-d="data"]) { display: none; }
 
-.pf-patent { position: relative; display: grid; gap: .5rem; max-width: 760px; padding: 1.6rem 1.7rem 1.6rem 1.9rem; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); border-radius: 18px; box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); }
-.pf-patent::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); }
-.pf-badge { color: var(--accent); font-size: .72rem; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
-.pf-patent h3 { margin: 0; font-size: clamp(1.25rem, 2.2vw, 1.55rem); font-weight: 800; letter-spacing: -.04em; }
-.pf-patent p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.6; }
+.pf-research { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); gap: 1.1rem; align-items: start; }
+.pf-patent { position: relative; display: grid; gap: .8rem; justify-items: start; padding: 1.6rem 1.6rem 1.7rem; border-radius: 26px; }
+.pf-patent h3 { margin: 0; font-size: clamp(1.25rem, 2.1vw, 1.55rem); font-weight: 800; line-height: 1.3; letter-spacing: -.04em; word-break: keep-all; }
+.pf-patent p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.6; word-break: keep-all; }
+.pf-papers { padding: 1.4rem 1.5rem .8rem; border-radius: 26px; }
+.pf-papers ol { margin: 0; padding: 0; list-style: none; }
+.pf-papers li { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); gap: .9rem; align-items: start; padding: .9rem 0; border-top: 1px solid var(--line); }
+.pf-papers li b { display: block; font-size: .98rem; font-weight: 750; line-height: 1.5; letter-spacing: -.015em; word-break: keep-all; }
+.pf-papers li p { margin: .35rem 0 0; color: var(--muted); font-size: .82rem; }
+.pf-kind { display: inline-block; margin-right: .5rem; padding: .08rem .5rem; border-radius: 999px; background: color-mix(in srgb, var(--pen) 16%, transparent); color: var(--pen); font-size: .66rem; font-style: normal; font-weight: 850; letter-spacing: .04em; }
 
-.pf-awards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.4rem 2rem; margin: 0; padding: 0; list-style: none; }
-.pf-awards li { display: grid; align-content: start; gap: .35rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
-.pf-awards li.is-top { border-top: 3px solid var(--accent); padding-top: calc(1.1rem - 2px); }
-.pf-rank { margin-bottom: .5rem; font-size: clamp(2rem, 3.4vw, 2.7rem); font-weight: 820; line-height: 1; letter-spacing: -.05em; }
-.pf-awards li.is-top .pf-rank { color: var(--accent); }
-.pf-awards h3 { margin: 0; font-size: 1.08rem; font-weight: 780; line-height: 1.4; letter-spacing: -.025em; }
-.pf-note { margin: 0; color: var(--ink); font-size: .9rem; font-weight: 600; }
+.pf-awards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; margin: 0; padding: 0; list-style: none; }
+.pf-awards li { position: relative; display: grid; align-content: start; gap: .35rem; padding: 1.4rem 1.5rem; border-radius: 24px; }
+.pf-awards li.is-top { background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, var(--glass)), var(--glass) 60%); }
+.pf-rank { margin-bottom: .45rem; font-size: clamp(2rem, 3.2vw, 2.6rem); font-weight: 820; line-height: 1; letter-spacing: -.05em; }
+.pf-awards li.is-top .pf-rank { background: linear-gradient(100deg, var(--gpt), var(--gem) 55%, var(--cla)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pf-awards h3 { margin: 0; font-size: 1.05rem; font-weight: 780; line-height: 1.4; letter-spacing: -.025em; word-break: keep-all; }
+.pf-note { margin: 0; color: var(--ink); font-size: .88rem; font-weight: 600; }
 .pf-by { margin: .2rem 0 0; color: var(--muted); font-size: .8rem; }
 
-.pf-teach { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
-.pf-total strong { display: block; color: var(--accent); font-size: clamp(4rem, 9vw, 7rem); font-weight: 850; line-height: .9; letter-spacing: -.07em; font-variant-numeric: tabular-nums; }
+.pf-teach { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(1.6rem, 4vw, 3.6rem); align-items: start; padding: clamp(1.4rem, 3vw, 2.4rem); border-radius: 32px; }
+.pf-total strong { display: block; font-size: clamp(4rem, 9vw, 7rem); font-weight: 850; line-height: .9; letter-spacing: -.07em; font-variant-numeric: tabular-nums; background: linear-gradient(100deg, var(--gpt), var(--gem) 55%, var(--cla)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .pf-total strong small { margin-left: .05em; font-size: .38em; letter-spacing: -.02em; }
 .pf-total p { max-width: 34ch; margin: 1.2rem 0 0; color: var(--muted); font-size: .92rem; line-height: 1.7; word-break: keep-all; }
-.pf-bars { display: grid; gap: 1rem; padding-top: .3rem; }
-.pf-bars .pf-eyebrow { margin-bottom: .2rem; }
+.pf-bars { display: grid; gap: 1rem; }
 .pf-bar { display: grid; grid-template-columns: minmax(0, 1fr) 3.2rem; grid-template-areas: 'label val' 'track track'; gap: .45rem .8rem; align-items: end; }
 .pf-bar-label { grid-area: label; display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .6rem; font-size: .92rem; font-weight: 720; }
 .pf-bar-label small { color: var(--muted); font-size: .78rem; font-weight: 600; }
 .pf-bar-val { grid-area: val; justify-self: end; font-size: .88rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.pf-bar-track { grid-area: track; height: 6px; background: var(--soft); border-radius: 3px; overflow: hidden; }
-.pf-bar-track span { display: block; height: 100%; width: var(--w); background: var(--pen); border-radius: 3px; transform-origin: left; transition: transform 1.1s cubic-bezier(.2, .7, .2, 1) .15s; }
-.pf-bar:first-of-type .pf-bar-track span { background: var(--accent); }
-.pf-details { margin-top: 2.6rem; border-top: 1px solid var(--line); }
-.pf-details summary { display: inline-flex; align-items: center; gap: .5rem; margin-top: 1.2rem; font-size: .9rem; font-weight: 800; cursor: pointer; list-style: none; }
+.pf-bar-track { grid-area: track; height: 8px; background: var(--soft); border-radius: 999px; overflow: hidden; }
+.pf-bar-track span { display: block; height: 100%; width: var(--w); background: linear-gradient(90deg, var(--gpt), var(--gem) 60%, var(--cla)); border-radius: 999px; transform-origin: left; transition: transform 1.1s cubic-bezier(.2, .7, .2, 1) .15s; }
+.pf-details { grid-column: 1 / -1; border-top: 1px solid var(--line); }
+.pf-details summary { display: inline-flex; align-items: center; gap: .6rem; margin-top: 1.2rem; padding: .55rem 1rem; border: 1px solid var(--edge); border-radius: 999px; background: var(--soft); font-size: .88rem; font-weight: 800; cursor: pointer; list-style: none; transition: background .2s; }
 .pf-details summary::-webkit-details-marker { display: none; }
-.pf-details summary::after { content: '+'; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border: 1px solid var(--line); border-radius: 50%; color: var(--accent); font-weight: 700; transition: transform .25s; }
+.pf-details summary::after { content: '+'; color: var(--accent); font-weight: 800; transition: transform .25s; }
 .pf-details[open] summary::after { transform: rotate(45deg); }
-.pf-details summary:hover { color: var(--accent); }
-.pf-details table { width: 100%; margin-top: 1.4rem; border-collapse: collapse; font-size: .88rem; }
-.pf-details th { padding: .7rem .8rem .7rem 0; border-bottom: 1px solid var(--ink); color: var(--muted); font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-align: left; text-transform: uppercase; }
+.pf-details summary:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.pf-details table { width: 100%; margin-top: 1.2rem; border-collapse: collapse; font-size: .88rem; }
+.pf-details th { padding: .7rem .8rem .7rem 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-align: left; }
 .pf-details td { padding: .75rem .8rem .75rem 0; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
+.pf-details tr:last-child td { border-bottom: 0; }
 .pf-details td:first-child, .pf-details td:last-child { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pf-details td:last-child, .pf-details th:last-child { text-align: right; padding-right: 0; }
 
-.pf-motion .pf-sec .pf-sec-body { transition: opacity .8s cubic-bezier(.2, .7, .2, 1), transform .8s cubic-bezier(.2, .7, .2, 1); }
-.pf-motion .pf-sec:not(.is-in) .pf-sec-body { opacity: 0; transform: translateY(18px); }
+.pf-motion .pf-sec > :not(.pf-sh) { transition: opacity .8s cubic-bezier(.2, .7, .2, 1), transform .8s cubic-bezier(.2, .7, .2, 1); }
+.pf-motion .pf-sec:not(.is-in) > :not(.pf-sh) { opacity: 0; transform: translateY(18px); }
 .pf-motion .pf-sec:not(.is-in) .pf-bar-track span { transform: scaleX(0); }
 
-@media (max-width: 960px) {
-  .pf-hero-grid { grid-template-columns: 1fr; }
-  .pf-hero .lab-sketch { display: none; }
-  .pf-band { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .pf-band div:nth-child(4) { border-left: 0; }
-  .pf-band div:nth-child(n + 4) { border-top: 1px solid var(--line); }
-  .pf-feature, .pf-split, .pf-teach { grid-template-columns: 1fr; }
-  .pf-awards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pf-cases { grid-template-columns: 1fr; }
+@media (max-width: 980px) {
+  .pf-hero-grid, .pf-feature, .pf-split, .pf-teach, .pf-research { grid-template-columns: 1fr; }
+  .pf-cases, .pf-awards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pf-cases li:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 860px) {
+  .pf-toc { position: static; justify-content: flex-start; padding: 0; margin-inline: 1.25rem; }
 }
 @media (max-width: 720px) {
-  .pf-hero { padding: 2.6rem 0 1.8rem; }
-  .pf-meta { gap: .9rem 1.8rem; }
-  .pf-band { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pf-band div { padding: 1.1rem .9rem; }
-  .pf-band div:nth-child(n) { border-left: 0; border-top: 0; }
-  .pf-band div:nth-child(even) { border-left: 1px solid var(--line); }
-  .pf-band div:nth-child(n + 3) { border-top: 1px solid var(--line); }
-  .pf-band div:last-child { grid-column: 1 / -1; border-left: 0; }
-  .pf-toc { margin-top: 1.6rem; }
-  .pf-toc .shell { gap: 1.3rem; }
-  .pf-sec { grid-template-columns: 1fr; gap: .6rem; padding: 2.6rem 0 2rem; }
-  .pf-num { font-size: 1.1rem; }
-  .pf-sec h2 { margin-bottom: 1.4rem; }
-  .pf-rows li, .pf-rows.is-papers li { grid-template-columns: 1fr; gap: .35rem; }
-  .pf-rows .pf-when { padding-top: 0; }
-  .pf-list li { grid-template-columns: 1fr auto; gap: .3rem 1rem; }
+  .pf-hero { padding: 2.6rem 0 1.6rem; }
+  .pf-sec { padding-top: 3rem; scroll-margin-top: 1rem; }
+  .pf-sh .pf-more { margin-left: 0; flex-basis: 100%; }
+  .pf-cases, .pf-awards { grid-template-columns: 1fr; }
+  .pf-statcard div { padding: 1rem 1.1rem; }
+  .pf-timeline { padding: 1.3rem 1.2rem; }
+  .pf-list li { grid-template-columns: 1fr auto; gap: .3rem 1rem; padding: .9rem .8rem; }
   .pf-list .pf-when { grid-column: 1; grid-row: 1; }
   .pf-list .pf-field { grid-column: 2; grid-row: 1; }
   .pf-list li > div { grid-column: 1 / -1; }
-  .pf-awards { grid-template-columns: 1fr; gap: 1.8rem; }
+  .pf-papers li { grid-template-columns: 1fr; gap: .4rem; }
+  .pf-papers li .pf-year { justify-self: start; }
   .pf-details td:nth-child(2), .pf-details th:nth-child(2) { display: none; }
 }
 </style>
