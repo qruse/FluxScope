@@ -160,10 +160,10 @@ body:has(.gh)::before { display: none; }
 
 /* Background: only the three AI colours; each section brings a different one forward. */
 .gh-aurora { position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(40% 50% at var(--gx1) 18%, var(--a1), transparent 70%), radial-gradient(45% 55% at var(--gx2) 12%, var(--a2), transparent 70%),
-    radial-gradient(50% 60% at 70% var(--gy3), var(--a3), transparent 70%), radial-gradient(40% 40% at 20% 90%, var(--a4), transparent 70%), var(--g-bg);
-  transition: --a1 1.6s ease, --a2 1.6s ease, --a3 1.6s ease, --a4 1.6s ease; animation: gh-drift 26s ease-in-out infinite alternate; }
-@keyframes gh-drift { 0% { --gx1: 10%; --gx2: 90%; --gy3: 88%; } 50% { --gx1: 22%; --gx2: 80%; --gy3: 78%; } 100% { --gx1: 14%; --gx2: 92%; --gy3: 70%; } }
+  /* Positions drift with the site-wide au-a / au-b cycles and lean toward the pointer (BaseLayout). */
+  background: radial-gradient(44% 54% at calc(var(--b1x) + var(--mx) * 5%) calc(var(--b1y) + var(--my) * 5%), var(--a1), transparent 70%), radial-gradient(46% 56% at calc(var(--b2x) - var(--mx) * 4%) calc(var(--b2y) + var(--my) * 4%), var(--a2), transparent 70%),
+    radial-gradient(52% 62% at calc(var(--b3x) + var(--mx) * 6%) calc(var(--b3y) - var(--my) * 5%), var(--a3), transparent 70%), radial-gradient(42% 44% at calc(var(--b4x) - var(--mx) * 4%) calc(var(--b4y) - var(--my) * 4%), var(--a4), transparent 70%), var(--g-bg);
+  transition: --a1 1.6s ease, --a2 1.6s ease, --a3 1.6s ease, --a4 1.6s ease; animation: au-a 38s ease-in-out infinite alternate, au-b 53s ease-in-out infinite alternate; }
 .gh-aurora[data-tint="hero"] { --a1: #ffc4a3; --a2: #bfd1ff; --a3: #dccbff; --a4: #ffd9c4; }
 .gh-aurora[data-tint="projects"] { --a1: #c7d6ff; --a2: #b4c8ff; --a3: #e0d2ff; --a4: #ffdac8; }
 .gh-aurora[data-tint="column"] { --a1: #ffbf9b; --a2: #ffd3bd; --a3: #e2d4ff; --a4: #c9d7ff; }

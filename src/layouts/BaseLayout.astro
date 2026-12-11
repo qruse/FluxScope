@@ -178,6 +178,24 @@ const searchUrl = blogPath('/search/', currentLang);
         }
       } catch (_) {}
     </script>
+    <!-- Background neon (user, 2026-12-11: "조금 더 동적으로, 정신사납지 않게"): the four colour pools drift on two slow,
+         unrelated cycles and lean a little toward the pointer. Inline so the shared CSS bundle stays in budget. -->
+    <style is:inline>
+      @property --b1x { syntax: '<percentage>'; inherits: true; initial-value: 10%; }
+      @property --b1y { syntax: '<percentage>'; inherits: true; initial-value: 16%; }
+      @property --b2x { syntax: '<percentage>'; inherits: true; initial-value: 90%; }
+      @property --b2y { syntax: '<percentage>'; inherits: true; initial-value: 11%; }
+      @property --b3x { syntax: '<percentage>'; inherits: true; initial-value: 72%; }
+      @property --b3y { syntax: '<percentage>'; inherits: true; initial-value: 84%; }
+      @property --b4x { syntax: '<percentage>'; inherits: true; initial-value: 18%; }
+      @property --b4y { syntax: '<percentage>'; inherits: true; initial-value: 90%; }
+      @keyframes au-a { 0% { --b1x: 8%; --b1y: 14%; --b3x: 74%; --b3y: 86%; } 33% { --b1x: 26%; --b1y: 30%; --b3x: 58%; --b3y: 70%; } 66% { --b1x: 14%; --b1y: 44%; --b3x: 84%; --b3y: 62%; } 100% { --b1x: 30%; --b1y: 20%; --b3x: 66%; --b3y: 90%; } }
+      @keyframes au-b { 0% { --b2x: 92%; --b2y: 10%; --b4x: 16%; --b4y: 92%; } 40% { --b2x: 74%; --b2y: 28%; --b4x: 34%; --b4y: 74%; } 75% { --b2x: 86%; --b2y: 42%; --b4x: 10%; --b4y: 66%; } 100% { --b2x: 70%; --b2y: 16%; --b4x: 28%; --b4y: 88%; } }
+      :root { --mx: 0; --my: 0; }
+      html body::before, .gh-aurora { animation: au-a 38s ease-in-out infinite alternate, au-b 53s ease-in-out infinite alternate; }
+      html body::before { background: radial-gradient(44% 54% at calc(var(--b1x) + var(--mx) * 5%) calc(var(--b1y) + var(--my) * 5%), var(--au1), transparent 70%), radial-gradient(46% 56% at calc(var(--b2x) - var(--mx) * 4%) calc(var(--b2y) + var(--my) * 4%), var(--au2), transparent 70%), radial-gradient(52% 62% at calc(var(--b3x) + var(--mx) * 6%) calc(var(--b3y) - var(--my) * 5%), var(--au3), transparent 70%), radial-gradient(42% 44% at calc(var(--b4x) - var(--mx) * 4%) calc(var(--b4y) - var(--my) * 4%), var(--au4), transparent 70%), var(--bg); }
+      @media (prefers-reduced-motion: reduce) { html body::before, .gh-aurora { animation: none; } }
+    </style>
   </head>
   <body>
     <a class="skip-link" href="#content">Skip to content</a>
@@ -260,6 +278,18 @@ const searchUrl = blogPath('/search/', currentLang);
           root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
         });
       });
+
+      // Background neon leans a little toward the pointer, easing in so it never jumps.
+      if (!reduce && matchMedia('(pointer: fine)').matches) {
+        const root = document.documentElement;
+        let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+        const loop = () => {
+          cx += (tx - cx) * .05; cy += (ty - cy) * .05;
+          root.style.setProperty('--mx', cx.toFixed(3)); root.style.setProperty('--my', cy.toFixed(3));
+          raf = Math.abs(tx - cx) + Math.abs(ty - cy) > .004 ? requestAnimationFrame(loop) : 0;
+        };
+        addEventListener('pointermove', (e) => { tx = (e.clientX / innerWidth) * 2 - 1; ty = (e.clientY / innerHeight) * 2 - 1; if (!raf) raf = requestAnimationFrame(loop); }, { passive: true });
+      }
 
       // Glass header: shrinks once the page scrolls, and a dark pill slides under the menu link the pointer is on.
       const header = document.querySelector<HTMLElement>('.site-header');
