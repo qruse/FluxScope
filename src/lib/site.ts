@@ -15,7 +15,6 @@ export const labSections = [
   { id: 'stories', name: 'Project Stories', nameKo: '프로젝트 스토리', path: '/stories/' },
   { id: 'column', name: 'Columns', nameKo: '칼럼', path: '/column/' },
   { id: 'blog', name: 'News', nameKo: '뉴스', path: '/blog/' },
-  { id: 'community', name: 'Community', nameKo: '커뮤니티', path: '/community/' },
   { id: 'portfolio', name: 'Portfolio', nameKo: '포트폴리오', path: '/portfolio/' },
 ] as const;
 
@@ -158,15 +157,14 @@ export function labSectionPath(section: LabSection, lang: Lang = defaultLang): s
   return withBase(`${root}${section.path}`);
 }
 
-// The lab home lists the YouTube channel between the community and the portfolio (user instructions, 2026-11-02 and
+// The lab home lists the YouTube channel just before the portfolio (user instructions, 2026-11-02 and
 // 2026-11-29), so the portfolio numbers one higher than its place in labSections.
 export const labSectionNumber = (id: LabSection['id']) => {
   const index = labSections.findIndex((section) => section.id === id);
   return String(index + (id === 'portfolio' ? 2 : 1)).padStart(2, '0');
 };
-// The tetrahedron has four faces and there are six sections: news and columns share one, and the community shares
-// the stories' face (both are people writing about what they made or tried).
-export const labSectionFace = (id: LabSection['id']) => ({ projects: 0, stories: 1, blog: 2, column: 2, community: 1, portfolio: 3 })[id];
+// The tetrahedron has four faces and there are five sections: news and columns share one.
+export const labSectionFace = (id: LabSection['id']) => ({ projects: 0, stories: 1, blog: 2, column: 2, portfolio: 3 })[id];
 export const youtubeChannel = 'https://www.youtube.com/@hslab-b5b';
 
 export const site = {

@@ -7,7 +7,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     <h2>1. What we collect</h2>
     <ul>
       <li><strong>Comments</strong>: nickname, comment text, time posted, password (stored only as an irreversible hash), and a hashed IP value for spam control (the IP address itself is not stored)</li>
-      <li><strong>Community posts</strong>: the same as comments (nickname, title, text, time posted, password hash and hashed IP value). Posts written in the Shieldbug app also carry a note that they came from the app; no check results or device data are received</li>
       <li><strong>Visit statistics</strong>: the article address visited and daily view counts. No cookies, IP addresses or device identifiers are stored</li>
     </ul>
     <h2>2. Why</h2>
@@ -19,7 +18,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     <h2>3. How long</h2>
     <ul>
       <li>Comments stay until the author or the operator deletes them. Deletion is immediate; a comment with replies remains only as "deleted"</li>
-      <li>Community posts also stay until the author or the operator deletes them; deleting a post removes it with its comments at once</li>
       <li>Hashed IP values are erased automatically 30 days after posting</li>
       <li>Visit statistics are kept only as aggregate counts that cannot identify anyone</li>
     </ul>

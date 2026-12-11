@@ -7,9 +7,8 @@ import { fileURLToPath } from 'node:url';
 const source = fileURLToPath(new URL('../worker/index.js', import.meta.url));
 const bundled = await build({ entryPoints: [source], bundle: true, write: false, format: 'esm', platform: 'neutral', target: 'es2022' });
 const blogTemplate = '<html><body><div data-dynamic-lead="ai"></div><div data-dynamic-lead="mobility"></div><div data-dynamic-lead="it-devices"></div><section data-dynamic-latest hidden><ol data-dynamic-latest-list></ol></section></body></html>';
-const labTemplate = '<html><body><p data-dynamic-total-wrap hidden><span data-dynamic-total></span></p><div data-dynamic-thumbs="3"></div><section data-dynamic-latest hidden><ol data-dynamic-latest-list data-limit="5"></ol></section><section data-community-shown hidden><ol data-community-latest data-limit="5"></ol></section></body></html>';
-const communityTemplate = '<html><head><title>Community</title><link rel="canonical" href="https://hslab.space/community/"></head><body><main id="content"><b data-community-total></b><ol data-community-list></ol><p data-community-empty>empty</p><a data-community-more href="#">more</a></main></body></html>';
-const templateFor = (path) => /\/community\//.test(path) ? communityTemplate : /\/blog\//.test(path) ? blogTemplate : labTemplate;
+const labTemplate = '<html><body><p data-dynamic-total-wrap hidden><span data-dynamic-total></span></p><div data-dynamic-thumbs="3"></div><section data-dynamic-latest hidden><ol data-dynamic-latest-list data-limit="5"></ol></section></body></html>';
+const templateFor = (path) => /\/blog\//.test(path) ? blogTemplate : labTemplate;
 
 async function withWorker(posts, lang, run) {
  const mf = new Miniflare(convertV4MiniflareOptions({
@@ -56,45 +55,14 @@ test('lab home lists the five newest blog posts and the post count', async () =>
  assert.match(html,/<span data-dynamic-total>7<\/span>/);
  assert.equal(/data-dynamic-total-wrap[^>]*hidden/.test(html),false);
 });
-test('community: anyone posts with a nickname, the board and the post page show it, the password deletes it', async () => {
+test('the closed community board: old addresses go home and its API is gone', async () => {
  await withWorker([], 'ko', async mf => {
-  const send = (method, body, ip = '203.0.113.7') => mf.dispatchFetch('https://hslab.space/api/community', { method, headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': ip, 'User-Agent': 'Mozilla/5.0' }, body: JSON.stringify(body) });
-  const post = { nickname: '지나가던 사람', password: 'pass1234', title: 'Hello <b>board</b>', body: 'First line\nsee https://example.com/a?b=1.\n\nSecond paragraph' };
-  // Bad input and a filled honeypot are refused.
-  assert.equal((await (await send('POST', { ...post, nickname: 'a' })).json()).error, 'invalid_nickname');
-  assert.equal((await (await send('POST', { ...post, nickname: '관리자' })).json()).error, 'reserved_nickname');
-  assert.equal((await (await send('POST', { ...post, body: 'https://a.io https://b.io https://c.io https://d.io' })).json()).error, 'too_many_links');
-  assert.equal((await send('POST', { ...post, website: 'x' })).status, 400);
-  const created = await send('POST', post);
-  assert.equal(created.status, 201);
-  const { post: saved } = await created.json();
-  assert.equal(saved.url, `/community/${saved.id}/`);
-  // One post a minute per visitor.
-  assert.equal((await send('POST', { ...post, title: 'Again' })).status, 429);
-  const board = await (await mf.dispatchFetch('https://hslab.space/community/', { headers: { 'Cache-Control': 'no-cache' } })).text();
-  assert.ok(board.includes(`href="/community/${saved.id}/"`));
-  assert.ok(board.includes('Hello &lt;b&gt;board&lt;/b&gt;'));
-  assert.equal(board.includes('data-community-empty'), false);
-  assert.equal(board.includes('data-community-more'), false);
-  assert.match(board, /<b data-community-total>1<\/b>/);
-  const home = await (await mf.dispatchFetch('https://hslab.space/en/', { headers: { 'Cache-Control': 'no-cache' } })).text();
-  assert.ok(home.includes(`href="/en/community/${saved.id}/"`));
-  assert.equal(/data-community-shown[^>]*hidden/.test(home), false);
-  const page = await (await mf.dispatchFetch(`https://hslab.space/community/${saved.id}/`)).text();
-  assert.ok(page.includes('<p>First line<br>see <a href="https://example.com/a?b=1" rel="nofollow ugc noopener" target="_blank">https://example.com/a?b=1</a>.</p><p>Second paragraph</p>'));
-  assert.ok(page.includes(`data-page="/community/${saved.id}/"`));
-  assert.ok(page.includes(`<link rel="canonical" href="https://hslab.space/community/${saved.id}/">`));
-  assert.equal(page.includes('<b>board</b>'), false);
-  // Comments under the post use the guest comments.
-  const comment = await mf.dispatchFetch('https://hslab.space/api/comments', { method: 'POST', headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.1' }, body: JSON.stringify({ page: `/community/${saved.id}/`, nickname: '댓글러', password: '1234', body: '좋네요' }) });
-  assert.equal(comment.status, 201);
-  assert.equal((await mf.dispatchFetch('https://hslab.space/community/999/')).status, 404);
-  // Only the password deletes it, and the comments go with it.
-  assert.equal((await send('DELETE', { id: saved.id, password: 'wrong' })).status, 403);
-  assert.equal((await send('DELETE', { id: saved.id, password: 'pass1234' })).status, 200);
-  assert.equal((await mf.dispatchFetch(`https://hslab.space/community/${saved.id}/`)).status, 404);
-  const db = await mf.getD1Database('DB');
-  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM comments').first()).n, 0);
+  for (const [from, to] of [['https://hslab.space/community/', 'https://hslab.space/'], ['https://hslab.space/en/community/12/', 'https://hslab.space/en/']]) {
+   const response = await mf.dispatchFetch(from, { redirect: 'manual' });
+   assert.equal(response.status, 301, from);
+   assert.equal(response.headers.get('Location'), to, from);
+  }
+  assert.equal((await mf.dispatchFetch('https://hslab.space/api/community')).status, 410);
  });
 });
 test('old blog URLs redirect permanently to the /blog/ section of hslab.space', async () => {

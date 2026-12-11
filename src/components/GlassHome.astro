@@ -2,7 +2,7 @@
 // The lab home (user, 2026-12-11): liquid-glass design "C v3" from blog_work/home_redesign. The site header turns
 // into a floating glass pill here, the background mixes the three AI colours (GPT orange, Gemini purple, Claude blue),
 // a glass tetrahedron assembles once on entry and docks in the header, and hovering a card draws a three-colour edge.
-// Live figures come from the projects' own JSON (/api/mafia|oracle|duel/latest.json); the columns, news and community
+// Live figures come from the projects' own JSON (/api/mafia|oracle|duel/latest.json); the columns and news
 // posts are filled in by the Worker from D1. Styles and scripts are inline so the site-wide CSS bundle stays in budget.
 import { getStories } from '../lib/stories';
 import { blogPath, labSectionPath, labSections, projectPath, projects, projectThumb, storyPath, storyThumb, topProjects, youtubeChannel } from '../lib/site';
@@ -618,7 +618,7 @@ html[data-theme="light"] .gh-pop { background: rgba(255,255,255,.86); } html[dat
   }), { threshold: .6 });
   $$('[data-gh-count]').forEach((b) => cio.observe(b));
 
-  // ---------- Stories / YouTube / community tabs with a sliding pill ----------
+  // ---------- Stories / YouTube tabs with a sliding pill ----------
   const tabs = $$('.gh-tabs [role="tab"]'), tind = $('.gh-tab-ind');
   const current = () => tabs.find((t) => t.getAttribute('aria-selected') === 'true');
   const placeTab = (b) => { if (tind && b) { tind.style.left = `${b.offsetLeft}px`; tind.style.width = `${b.offsetWidth}px`; } };
