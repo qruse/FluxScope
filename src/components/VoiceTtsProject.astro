@@ -106,26 +106,32 @@ const bench = [
 
 <style is:inline>
 .vt-body { padding: 2rem 0 4rem; }
-.vt-body > * { max-width: 50rem; }
-.vt-off { margin: 0 0 1.2rem; padding: 1.3rem 1.4rem; border: 1.5px solid color-mix(in srgb, var(--accent) 60%, var(--line)); border-radius: 14px; background: var(--surface); }
+/* Wide screens: the sections sit as glass cards, two to a row, like the home page (user, 2026-12-11). */
+.vt-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; align-items: start; }
+.vt-body > * { min-width: 0; }
+.vt-body > .vt-sec { margin: 0; padding: 1.5rem 1.6rem 1.6rem; border-radius: 26px; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); }
+.vt-body > .vt-sec h2 { font-size: clamp(1.35rem, 2vw, 1.7rem); }
+.vt-body > .comments, .vt-body > [data-ad], .vt-body > .vt-off { grid-column: 1 / -1; }
+@media (max-width: 900px) { .vt-body { grid-template-columns: minmax(0, 1fr); } .vt-body > .vt-sec { padding: 1.2rem; border-radius: 22px; } }
+.vt-off { margin: 0 0 1.2rem; padding: 1.3rem 1.4rem; border-radius: 18px; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); }
 .vt-off h2 { margin: 0 0 .6rem; font-size: 1.15rem; font-weight: 800; }
 .vt-off p { margin: 0; line-height: 1.7; }
 .vt-sec { margin: 2.6rem 0; }
-.vt-sec h2 { margin: 0 0 .8rem; font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; }
+.vt-sec h2 { margin: 0 0 .8rem; font-size: clamp(1.7rem, 2.9vw, 2.35rem); font-weight: 800; letter-spacing: -.045em; }
 .vt-sec p { line-height: 1.7; }
 .vt-samples { display: grid; gap: .8rem; margin: 1rem 0 0; padding: 0; list-style: none; }
-.vt-samples li { display: grid; gap: .35rem; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.vt-samples li { display: grid; gap: .35rem; padding: 1rem 1.1rem; border-radius: 18px; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); }
 .vt-samples strong { font-weight: 750; word-break: keep-all; }
 .vt-samples span { color: var(--muted); font-size: .88rem; }
 .vt-samples audio { display: block; width: 100%; margin-top: .4rem; }
 .vt-shorts { display: grid; grid-template-columns: repeat(2, minmax(0, 15rem)); gap: 1rem; margin-top: 1rem; }
 .vt-shorts figure { margin: 0; }
-.vt-shorts a, .vt-shorts iframe { position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; border: 0; border-radius: 10px; overflow: hidden; background: #000; }
+.vt-shorts a, .vt-shorts iframe { position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; border: 0; border-radius: 18px; overflow: hidden; background: #000; }
 .vt-shorts img { width: 100%; height: 100%; object-fit: cover; opacity: .85; }
 .vt-shorts a span { position: absolute; inset: 50% auto auto 50%; width: 68px; height: 48px; margin: -24px 0 0 -34px; border-radius: 12px; background: #e00; }
 .vt-shorts a span::after { content: ''; position: absolute; left: 27px; top: 14px; border: 10px solid transparent; border-left: 17px solid #fff; }
 .vt-shorts figcaption { margin-top: .5rem; color: var(--muted); font-size: .85rem; word-break: keep-all; }
-.vt-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.vt-table { overflow-x: auto; border-radius: 18px; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); }
 .vt-table table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .vt-table th, .vt-table td { padding: .55rem .75rem; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
 .vt-table th { color: var(--muted); font-size: .8rem; font-weight: 750; }

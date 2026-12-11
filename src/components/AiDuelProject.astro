@@ -319,8 +319,8 @@ const rules = [
 .du-bench dd { margin: 0; font-weight: 820; font-variant-numeric: tabular-nums; }
 .du-meta { margin: .7rem 0 0; color: var(--muted); font-size: .8rem; text-align: center; }
 .du-sec { padding-top: 3.6rem; }
-.du-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 1.4rem; margin-bottom: 1.3rem; padding-bottom: .8rem; border-bottom: 1px solid var(--line); }
-.du-head h2, .du-about h2 { margin: 0; font-size: clamp(1.4rem, 2.4vw, 1.85rem); font-weight: 780; letter-spacing: -.045em; }
+.du-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 1.4rem; margin-bottom: 1.3rem; padding-bottom: 0; }
+.du-head h2, .du-about h2 { margin: 0; font-size: clamp(1.7rem, 2.9vw, 2.35rem); font-weight: 800; letter-spacing: -.045em; }
 .du-sub { margin: 0; color: var(--muted); font-size: .84rem; }
 .du-legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: 0; color: var(--muted); font-size: .8rem; font-weight: 650; }
 .du-legend span::before { content: ''; display: inline-block; width: 1.2rem; margin-right: .4rem; vertical-align: middle; border-top: 2px dashed var(--c); }
@@ -348,13 +348,14 @@ const rules = [
 .du-tally .is-wrong b { color: #c43d2f; }
 .du-hyps { margin: 0; padding-left: 1.2rem; display: grid; gap: .65rem; }
 .du-hyps p { margin: 0; font-size: .9rem; font-weight: 650; line-height: 1.55; word-break: keep-all; }
+.du-hyp { min-width: 0; overflow-wrap: anywhere; }
 .du-hyps small, .du-verdicts small { display: block; margin-top: .2rem; color: var(--muted); font-size: .78rem; line-height: 1.5; word-break: keep-all; }
 .du-verdicts { margin: 0; padding: 0; list-style: none; display: grid; gap: .65rem; }
 .du-verdicts li { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: .6rem; align-items: start; }
 .du-verdicts em { padding: .12rem 0; border-radius: 4px; background: var(--soft); color: var(--muted); font-size: .7rem; font-style: normal; font-weight: 850; text-align: center; }
 .du-verdicts .is-right em { color: #23855b; background: color-mix(in srgb, #33a07a 16%, transparent); }
 .du-verdicts .is-wrong em { color: #c43d2f; background: color-mix(in srgb, #e5533f 14%, transparent); }
-.du-verdicts p { margin: 0; font-size: .88rem; font-weight: 650; line-height: 1.5; word-break: keep-all; }
+.du-verdicts p { margin: 0; font-size: .88rem; font-weight: 650; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
 .du-book h3, .du-docs h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem .7rem; margin: 0 0 .9rem; font-size: 1.2rem; font-weight: 820; letter-spacing: -.03em; }
 .du-book h3 i, .du-docs h3 i { align-self: center; width: .65rem; height: .65rem; border-radius: 2px; background: var(--c); transform: rotate(45deg); }
 .du-book h3 small { color: var(--muted); font-size: .78rem; font-weight: 700; letter-spacing: 0; }
@@ -365,7 +366,7 @@ const rules = [
 .du-list li { display: grid; grid-template-columns: 5.8rem minmax(0, 1fr) minmax(0, 3.5rem) 4.6rem; gap: .8rem; align-items: center; padding: .55rem 0; border-bottom: 1px solid var(--line); font-size: .88rem; }
 .du-sym { display: inline-flex; align-items: center; gap: .45rem; font-weight: 800; }
 .du-sym i { width: .6rem; height: .6rem; border-radius: 2px; flex: none; }
-.du-sym small { padding: .05rem .3rem; border-radius: 3px; background: var(--ink); color: var(--bg); font-size: .6rem; font-weight: 800; }
+.du-sym small { padding: .05rem .35rem; border-radius: 999px; background: var(--solid); color: var(--solid-ink); font-size: .6rem; font-weight: 800; }
 .du-nm { color: var(--muted); font-size: .8rem; line-height: 1.4; word-break: keep-all; }
 .du-w { height: .45rem; border-radius: 3px; background: var(--soft); overflow: hidden; }
 .du-w span { display: block; height: 100%; border-radius: 3px; }
@@ -381,7 +382,7 @@ const rules = [
 .du-entry .du-who { margin-bottom: .35rem; color: var(--c); font-weight: 820; }
 .du-who span { margin-left: .4rem; color: var(--muted); font-size: .76rem; font-weight: 700; }
 .du-entry .du-top { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .6rem; }
-.du-top span { padding: .1rem .45rem; border-radius: 4px; background: var(--soft); color: var(--ink); font-size: .74rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.du-top span { padding: .1rem .5rem; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: .74rem; font-weight: 750; font-variant-numeric: tabular-nums; }
 .du-doc { margin-top: 1rem; padding: 1.1rem 1.2rem .7rem; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); border-radius: 18px; box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); border-top: 3px solid var(--c); }
 .du-doc h4 { margin: 0 0 .6rem; color: var(--c); font-size: .76rem; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
 .du-md { position: relative; max-height: 17rem; overflow: hidden; font-size: .88rem; line-height: 1.7; word-break: keep-all; }

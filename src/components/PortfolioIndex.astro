@@ -287,7 +287,7 @@ const num = (id: string) => String(sections.findIndex(([s]) => s === id) + 1).pa
 .pf-cases-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .6rem 2rem; margin-bottom: 2rem; }
 .pf-cases-head h2 { margin: 0; }
 .pf-cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; margin: 0; padding: 0; list-style: none; }
-.pf-cases a { position: relative; display: grid; grid-template-rows: auto auto auto 1fr; gap: .8rem; height: 100%; padding: 1.4rem 1.4rem 3rem; border-top: 3px solid var(--ink); background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); border-radius: 18px; box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); transition: transform .3s cubic-bezier(.2, .7, .2, 1), border-color .2s, box-shadow .3s; }
+.pf-cases a { position: relative; display: grid; grid-template-rows: auto auto auto 1fr; gap: .8rem; height: 100%; padding: 1.4rem 1.4rem 3rem; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); border-radius: 18px; box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); transition: transform .3s cubic-bezier(.2, .7, .2, 1), border-color .2s, box-shadow .3s; }
 .pf-cases a:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 26px 40px -28px rgba(0, 0, 0, .6); }
 .pf-case-top { display: flex; align-items: baseline; gap: .6rem; color: var(--muted); font-size: .74rem; font-weight: 800; }
 .pf-case-top b { color: var(--accent); font-size: 1rem; font-weight: 850; font-variant-numeric: tabular-nums; }
@@ -305,7 +305,7 @@ const num = (id: string) => String(sections.findIndex(([s]) => s === id) + 1).pa
 .pf-kind { display: inline-block; margin-right: .5rem; padding: .05rem .4rem; border-radius: 4px; background: var(--soft); color: var(--pen); font-size: .68rem; font-weight: 850; letter-spacing: .04em; }
 
 .pf-split { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); }
-.pf-rows { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
+.pf-rows { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .pf-rows li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 1.2rem; padding: 1.35rem 0; border-bottom: 1px solid var(--line); }
 .pf-rows .pf-when { padding-top: .25rem; }
 .pf-rows h3 { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 0 0 .35rem; font-size: 1.2rem; font-weight: 800; letter-spacing: -.035em; }
@@ -317,7 +317,7 @@ const num = (id: string) => String(sections.findIndex(([s]) => s === id) + 1).pa
 .pf-rows.is-papers li { grid-template-columns: 4rem minmax(0, 1fr); }
 .pf-rows.is-papers h3 { display: block; font-size: 1.02rem; font-weight: 750; line-height: 1.5; letter-spacing: -.015em; }
 .pf-now { padding: .18rem .5rem; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); font-size: .66rem; font-weight: 850; letter-spacing: .06em; }
-.pf-skills { margin: 0; border-top: 1px solid var(--ink); }
+.pf-skills { margin: 0; border-top: 1px solid var(--line); }
 .pf-skills div { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: 1.2rem; padding: .9rem 0; border-bottom: 1px solid var(--line); }
 .pf-skills dt { color: var(--muted); font-size: .8rem; font-weight: 750; padding-top: .1rem; }
 .pf-skills dd { margin: 0; font-size: .92rem; font-weight: 650; line-height: 1.6; }
@@ -335,7 +335,7 @@ const num = (id: string) => String(sections.findIndex(([s]) => s === id) + 1).pa
 .pf-sw.is-anomaly { background: var(--accent); }
 .pf-sw.is-nlp { background: #33a07a; }
 .pf-sw.is-data { background: #c99326; }
-.pf-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
+.pf-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .pf-list li { display: grid; grid-template-columns: 10rem minmax(0, 1fr) 9rem; gap: 1.4rem; align-items: baseline; padding: 1.15rem .6rem; margin: 0 -.6rem; border-bottom: 1px solid var(--line); transition: background .2s; }
 .pf-list li:hover { background: color-mix(in srgb, var(--surface) 70%, transparent); }
 .pf-list h3 { margin: 0 0 .2rem; font-size: 1.04rem; font-weight: 750; line-height: 1.45; letter-spacing: -.02em; word-break: keep-all; transition: color .2s; }
@@ -354,7 +354,7 @@ const num = (id: string) => String(sections.findIndex(([s]) => s === id) + 1).pa
 .pf-patent p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.6; }
 
 .pf-awards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.4rem 2rem; margin: 0; padding: 0; list-style: none; }
-.pf-awards li { display: grid; align-content: start; gap: .35rem; padding-top: 1.1rem; border-top: 1px solid var(--ink); }
+.pf-awards li { display: grid; align-content: start; gap: .35rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
 .pf-awards li.is-top { border-top: 3px solid var(--accent); padding-top: calc(1.1rem - 2px); }
 .pf-rank { margin-bottom: .5rem; font-size: clamp(2rem, 3.4vw, 2.7rem); font-weight: 820; line-height: 1; letter-spacing: -.05em; }
 .pf-awards li.is-top .pf-rank { color: var(--accent); }
