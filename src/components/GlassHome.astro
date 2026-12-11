@@ -58,7 +58,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 
   <section class="gh-sec" data-tint="projects">
     <header class="gh-sh">
-      <div><span class="gh-eyebrow"><span class="gh-dot"></span>LIVE</span><h2>{L('프로젝트', 'Projects')}</h2></div>
+      <div><span class="gh-eyebrow"><span class="gh-dot"></span>LIVE</span><h2>{L('라이브 프로젝트', 'Live projects')}</h2><p>{L('네 프로젝트 모두 지금도 돌아가는 중. 카드 속 숫자와 그래프는 이 페이지를 연 순간의 실제 값입니다.', 'All four are still running. The figures and charts on the cards are live as of the moment you opened this page.')}</p></div>
       <a class="gh-more-link" href={section('projects')}>{L(`프로젝트 ${topProjects.length}개 전체 →`, `All ${topProjects.length} projects →`)}</a>
     </header>
     <div class="gh-bento">
@@ -80,7 +80,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 
   <section class="gh-sec" data-tint="column">
     <header class="gh-sh">
-      <div><h2>{L('칼럼과 뉴스', 'Columns and news')}</h2></div>
+      <div><h2>{L('읽을거리', 'Reading')}</h2><p>{L('칼럼은 한 가지 주제를 놓고 내 해석을 적은 글, 뉴스는 새로 나온 것과 바뀐 것을 찾아 정리한 글입니다.', 'Columns take one subject and give my reading of it; news posts look up what is new or changed and write it down.')}</p></div>
       <a class="gh-more-link" href={section('column')}>{L('칼럼 전체 →', 'All columns →')}</a>
     </header>
     <div class="gh-readgrid">
@@ -98,12 +98,11 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 
   <section class="gh-sec" data-tint="stats">
     <header class="gh-sh">
-      <div><h2>{L('만드는 과정', 'Behind the projects')}</h2><p>{L('프로젝트를 만들면서 쓴 스토리와 영상, 그리고 누구나 글을 남기는 게시판.', 'The stories and videos made along the way, and a board where anyone can post.')}</p></div>
+      <div><h2>{L('만드는 과정', 'Behind the projects')}</h2><p>{L('프로젝트를 만들면서 쓴 스토리와 영상.', 'The stories and videos made along the way.')}</p></div>
       <div class="gh-tabs gh-glass" role="tablist" aria-label={L('만드는 과정', 'Behind the projects')}>
         <span class="gh-tab-ind" aria-hidden="true"></span>
         <button type="button" role="tab" aria-selected="true" aria-controls="gh-tab-stories" data-tab="stories">{L('스토리', 'Stories')} <small>{stories.length}</small></button>
         <button type="button" role="tab" aria-selected="false" aria-controls="gh-tab-videos" data-tab="videos">{L('유튜브', 'YouTube')} <small>{homeVideos.length}</small></button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="gh-tab-community" data-tab="community">{L('커뮤니티', 'Community')} <small data-community-shown hidden><span data-community-total></span></small></button>
       </div>
     </header>
     <div class="gh-panel" id="gh-tab-stories" role="tabpanel" data-panel="stories">
@@ -121,14 +120,6 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
         ))}
       </div>
       <a class="gh-more-link" href={youtubeChannel} rel="noopener">{L('유튜브 채널 →', 'YouTube channel →')}</a>
-    </div>
-    <div class="gh-panel" id="gh-tab-community" role="tabpanel" data-panel="community" hidden>
-      <div class="gh-commbox gh-glass">
-        <!-- Filled by the Worker with the newest board posts. -->
-        <ol class="gh-comm" data-community-latest data-limit="6"></ol>
-        <p class="gh-empty" data-community-empty>{L('아직 글이 없음. 프로젝트 얘기든 궁금한 AI 얘기든 첫 글을 남겨 주세요.', 'No posts yet. Questions about the projects or AI in general are welcome; be the first.')}</p>
-        <a class="gh-write" href={section('community')}>{L('로그인 없이 글 쓰러 가기 →', 'Write a post, no account needed →')}</a>
-      </div>
     </div>
   </section>
 
