@@ -8,6 +8,7 @@
 @source not "../components/IslandProject.astro";
 @source not "../../public/island";
 @source not "../../public/lab";
+@source not "../components/GlassHome.astro";
 @import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 
 :root {

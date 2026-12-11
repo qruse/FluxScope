@@ -143,6 +143,18 @@ async function listingPage(request, env, lang, url) {
         element.setInnerContent(listingCard(post, lang, element.getAttribute('data-lead-variant') || ''), { html: true });
       },
     })
+    .on('[data-dynamic-feature]', {
+      element(element) {
+        // The lab home's feature card: the newest post of its kind with its image, summary and a read button.
+        const [post] = pool(element);
+        if (!post) return;
+        const ko = lang === 'ko';
+        const label = element.getAttribute('data-kind') === 'column' ? (ko ? '최신 칼럼' : 'Latest column') : (ko ? '최신 글' : 'Latest post');
+        const image = post.image_url ? `<a class="gh-feat-ph" href="${escape(pathFor(post))}" tabindex="-1"><img src="${escape(post.image_url)}" alt="${escape(post.image_alt || post.title)}" loading="lazy" decoding="async" /></a>` : '';
+        element.setAttribute('data-slug', post.slug);
+        element.setInnerContent(`${image}<div class="gh-feat-tx"><span class="gh-pill">${label}</span><h3><a href="${escape(pathFor(post))}">${escape(post.title)}</a></h3><p>${escape(post.description || '')}</p><div class="gh-seg"><a class="gh-read" href="${escape(pathFor(post))}">${ko ? '칼럼 읽기 →' : 'Read the column →'}</a><a href="${lang === 'en' ? '/en' : ''}/column/">${ko ? '칼럼 전체' : 'All columns'}</a></div></div>`, { html: true });
+      },
+    })
     .on('[data-dynamic-latest]', {
       element(element) {
         if (pool(element).length) element.removeAttribute('hidden');

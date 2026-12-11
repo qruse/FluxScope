@@ -1,0 +1,613 @@
+---
+// The lab home (user, 2026-12-11): liquid-glass design "C v3" from blog_work/home_redesign. The site header turns
+// into a floating glass pill here, the background mixes the three AI colours (GPT orange, Gemini purple, Claude blue),
+// a glass tetrahedron assembles once on entry and docks in the header, and hovering a card draws a three-colour edge.
+// Live figures come from the projects' own JSON (/api/mafia|oracle|duel/latest.json); the columns, news and community
+// posts are filled in by the Worker from D1. Styles and scripts are inline so the site-wide CSS bundle stays in budget.
+import { getStories } from '../lib/stories';
+import { blogPath, labSectionPath, labSections, projectPath, projects, projectThumb, storyPath, storyThumb, topProjects, youtubeChannel } from '../lib/site';
+import { casesPath, portfolio } from '../lib/portfolio';
+import { homeVideos, videoTag, videoUrl } from '../lib/videos';
+import HomeSearch from './HomeSearch.astro';
+import type { Lang } from '../i18n/ui';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const isKo = lang === 'ko';
+const L = (ko: string, en: string) => (isKo ? ko : en);
+const section = (id: string) => labSectionPath(labSections.find((s) => s.id === id)!, lang);
+const stories = (await getStories((entry) => entry.data.lang === lang)).sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime() || b.data.part - a.data.part);
+const islandParts = stories.filter((s) => s.data.project === 'hslab-island').length;
+const projectName = (id: string) => { const p = projects.find((x) => x.id === id); return p ? (isKo ? p.nameKo : p.name) : id; };
+const cv = portfolio(lang);
+
+// The four running projects; the hero stacks three of them.
+const cards = [
+  { id: 'rl-simulation', yt: 'RBsO2v9PNL4', st: L(`무인도 스토리 ${islandParts}편 · 주차 8단계`, `${islandParts} island story parts · 8 parking stages`) },
+  { id: 'ai-oracle-benchmark', prev: '/images/home/preview-ai-oracle-benchmark.webp', st: L('라운드 진행 중', 'Round in progress') },
+  { id: 'ai-mafia', prev: '/images/home/preview-ai-mafia.webp', st: L('매일 아침 6시 새 토론', 'New discussion daily at 06:00 KST') },
+  { id: 'ai-duel', prev: '/images/home/preview-ai-duel.webp', st: L('미국 장 마감 뒤 갱신', 'Updated after each US close') },
+].map((c) => {
+  const p = projects.find((x) => x.id === c.id)!;
+  return { ...c, url: projectPath(c.id, lang), thumb: projectThumb(c.id), name: isKo ? p.nameKo : p.name, tagline: isKo ? p.taglineKo : p.tagline };
+});
+const byId = Object.fromEntries(cards.map((c) => [c.id, c]));
+const data = {
+  lang,
+  cards: byId,
+  videos: Object.fromEntries(homeVideos.filter((v) => 'post' in v).map((v) => [(v as { post: string }).post, v.id])),
+};
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+---
+<div class="gh-aurora" data-gh-aurora data-tint="hero" aria-hidden="true"></div>
+<div class="gh">
+  <section class="gh-hero" data-tint="hero">
+    <div class="gh-hero-copy">
+      <h1>{isKo ? <>AI로 궁금한 걸<br />직접 실험합니다.</> : <>Curious about AI?<br />We test it ourselves.</>}</h1>
+      <p>{L('무인도에서 살아남는 AI, 미래를 맞히는 AI, 서로 속이는 AI. 만들고 돌려 본 기록과 그 과정에서 쓴 칼럼·뉴스를 모았습니다.', 'AIs that survive a desert island, forecast the future and deceive each other: the record of building and running them, with the columns and news written along the way.')}</p>
+      <HomeSearch lang={lang} />
+    </div>
+    <div class="gh-stack" data-gh-stack>
+      <a class="gh-slot front" data-p="ai-mafia" href={byId['ai-mafia'].url}><span class="gh-tcard gh-glass gh-ring"><img src={byId['ai-mafia'].thumb} width="720" height="480" alt={byId['ai-mafia'].name} decoding="async" fetchpriority="high" /></span></a>
+      <a class="gh-slot left" data-p="rl-simulation" href={byId['rl-simulation'].url}><span class="gh-tcard gh-glass gh-ring"><img src={byId['rl-simulation'].thumb} width="720" height="480" alt={byId['rl-simulation'].name} loading="lazy" decoding="async" /></span></a>
+      <a class="gh-slot right" data-p="ai-oracle-benchmark" href={byId['ai-oracle-benchmark'].url}><span class="gh-tcard gh-glass gh-ring"><img src={byId['ai-oracle-benchmark'].thumb} width="720" height="480" alt={byId['ai-oracle-benchmark'].name} loading="lazy" decoding="async" /></span></a>
+      <div class="gh-chip gh-glass k1" tabindex="0"><span class="gh-dot"></span><span class="gh-roll" data-gh-chip="1">{byId['ai-mafia'].name}</span><div class="gh-pop gh-glass" data-gh-pop="1"></div></div>
+      <div class="gh-chip gh-glass k2" tabindex="0"><span class="gh-dot"></span><span class="gh-roll" data-gh-chip="2">{byId['ai-oracle-benchmark'].name}</span><div class="gh-pop gh-glass" data-gh-pop="2"></div></div>
+    </div>
+  </section>
+
+  <section data-tint="projects">
+    <h2 class="gh-h2">{L('프로젝트', 'Projects')} <a href={section('projects')}>{L(`전체 보기 · ${topProjects.length}개 →`, `All ${topProjects.length} projects →`)}</a></h2>
+    <div class="gh-row">
+      {cards.map((c) => (
+        <a class="gh-p gh-glass gh-ring" data-p={c.id} href={c.url}>
+          <span class="gh-tag">{c.yt ? L('▶ 영상 미리보기', '▶ Video preview') : L('페이지 미리보기', 'Page preview')}</span>
+          <span class="gh-ph"><img class="gh-base" src={c.thumb} width="720" height="480" alt="" loading="lazy" decoding="async" />{c.prev && <span class="gh-prev" style={`background-image:url(${c.prev})`}></span>}</span>
+          <h3>{c.name}</h3><p>{c.tagline}</p>
+          <span class="gh-st"><span class="gh-dot"></span><span data-gh-st={c.id}>{c.st}</span></span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="gh-duo" data-tint="column">
+    <!-- Filled by the Worker with the newest column from D1 (data-dynamic-feature). -->
+    <div class="gh-feat gh-glass" data-dynamic-feature data-kind="column">
+      <div class="gh-feat-tx"><span class="gh-pill">{L('칼럼', 'Columns')}</span><h3><a href={section('column')}>{L('한 가지 주제를 놓고 내 해석을 적은 글', 'One subject at a time, and how I read it')}</a></h3><div class="gh-seg"><a class="gh-read" href={section('column')}>{L('칼럼 열기 →', 'Open the columns →')}</a></div></div>
+    </div>
+    <div class="gh-list gh-glass">
+      <h2 class="gh-h2 gh-h2-sm">{L('뉴스', 'News')} <a href={blogPath('/', lang)}><span data-dynamic-total-wrap hidden><span data-dynamic-total></span>{L('편', ' posts')}</span> →</a></h2>
+      <!-- Filled by the Worker with the four newest news posts. -->
+      <ol class="gh-news" data-dynamic-latest-list data-thumbs data-limit="4"></ol>
+    </div>
+  </section>
+
+  <section class="gh-more" data-tint="projects">
+    <div class="gh-card gh-glass">
+      <h2 class="gh-h2 gh-h2-sm">{L('프로젝트 스토리', 'Project Stories')} <a href={section('stories')}>{L(`${stories.length}편 →`, `${stories.length} parts →`)}</a></h2>
+      <ol class="gh-mini">
+        {stories.slice(0, 3).map((part) => (
+          <li><a href={storyPath(part.id.split('/')[1], lang)}><img src={storyThumb(part.id.split('/')[1])} width="720" height="480" alt="" loading="lazy" decoding="async" /><span><small>{projectName(part.data.project)} · {L(`${part.data.part}편`, `Part ${part.data.part}`)}</small>{part.data.title}</span></a></li>
+        ))}
+      </ol>
+    </div>
+    <div class="gh-card gh-glass">
+      <h2 class="gh-h2 gh-h2-sm">{L('유튜브', 'YouTube')} <a href={youtubeChannel} rel="noopener">{L('채널 →', 'Channel →')}</a></h2>
+      <ol class="gh-mini">
+        {homeVideos.slice(0, 3).map((v) => (
+          <li><a href={videoUrl(v.id)} rel="noopener"><img src={`/images/youtube/long-${v.id}.webp`} width="640" height="360" alt="" loading="lazy" decoding="async" /><span><small>{videoTag(v.tag, lang)}</small>{isKo ? v.ko : v.en}</span></a></li>
+        ))}
+      </ol>
+    </div>
+    <div class="gh-card gh-glass">
+      <h2 class="gh-h2 gh-h2-sm">{L('커뮤니티', 'Community')} <a href={section('community')}><span data-community-shown hidden><span data-community-total></span>{L('개', ' posts')}</span> →</a></h2>
+      <!-- Filled by the Worker with the newest board posts. -->
+      <ol class="gh-comm" data-community-latest data-limit="4"></ol>
+      <a class="gh-write" href={section('community')}>{L('로그인 없이 글 쓰러 가기 →', 'Write a post, no account needed →')}</a>
+    </div>
+  </section>
+
+  <section class="gh-stats gh-glass" data-tint="stats">
+    <h3>{isKo ? <>현장 데이터를<br />매일 쓰는 서비스로.</> : <>Field data turned into<br />services used every day.</>}<small><a href={section('portfolio')}>{L('포트폴리오 →', 'Portfolio →')}</a> · <a href={casesPath(lang)}>{L('주요 사례 →', 'Case studies →')}</a></small></h3>
+    {cv.stats.filter((s) => s.id !== 'papers').map((s) => <div><b data-gh-count={`${s.n}${s.s}`}>{s.n}{s.s}</b><small>{isKo ? s.ko : s.en}</small></div>)}
+  </section>
+</div>
+<div class="gh-peek gh-glass" data-gh-peek aria-hidden="true"><span></span><small></small></div>
+<script is:inline type="application/json" id="gh-data" set:html={json}></script>
+
+<style is:inline>
+@property --a1 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --a2 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --a3 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --a4 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --gx1 { syntax: '<percentage>'; inherits: false; initial-value: 12%; }
+@property --gx2 { syntax: '<percentage>'; inherits: false; initial-value: 88%; }
+@property --gy3 { syntax: '<percentage>'; inherits: false; initial-value: 85%; }
+html:has(.gh) {
+  --g-bg: #f6f5f9; --glass: rgba(255,255,255,.55); --glass-thin: rgba(255,255,255,.4); --edge: rgba(255,255,255,.75); --inset: rgba(255,255,255,.9);
+  --shadow: rgba(40,40,80,.25); --solid: #10131a; --solid-ink: #fff; --sweep: rgba(255,255,255,.55); --live: #16b06e;
+  --gpt: #ff7a45; --gem: #8b5cf6; --cla: #5b8cff; --g-line: rgba(16,19,26,.08);
+  background: var(--g-bg);
+}
+html[data-theme="dark"]:has(.gh) {
+  --g-bg: #0a0d15; --glass: rgba(24,29,43,.55); --glass-thin: rgba(24,29,43,.4); --edge: rgba(255,255,255,.10); --inset: rgba(255,255,255,.08);
+  --shadow: rgba(0,0,0,.55); --solid: #f2f4fa; --solid-ink: #0b0e16; --sweep: rgba(255,255,255,.12); --live: #3ddc97;
+  --gpt: #ff8a5c; --gem: #a585ff; --cla: #7aa2ff; --g-line: rgba(255,255,255,.08);
+}
+body:has(.gh) { background: transparent; }
+body:has(.gh) .site-footer { background: transparent; border-top-color: var(--g-line); }
+
+/* Background: only the three AI colours; each section brings a different one forward. */
+.gh-aurora { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(40% 50% at var(--gx1) 18%, var(--a1), transparent 70%), radial-gradient(45% 55% at var(--gx2) 12%, var(--a2), transparent 70%),
+    radial-gradient(50% 60% at 70% var(--gy3), var(--a3), transparent 70%), radial-gradient(40% 40% at 20% 90%, var(--a4), transparent 70%), var(--g-bg);
+  transition: --a1 1.6s ease, --a2 1.6s ease, --a3 1.6s ease, --a4 1.6s ease; animation: gh-drift 26s ease-in-out infinite alternate; }
+@keyframes gh-drift { 0% { --gx1: 10%; --gx2: 90%; --gy3: 88%; } 50% { --gx1: 22%; --gx2: 80%; --gy3: 78%; } 100% { --gx1: 14%; --gx2: 92%; --gy3: 70%; } }
+.gh-aurora[data-tint="hero"] { --a1: #ffc4a3; --a2: #bfd1ff; --a3: #dccbff; --a4: #ffd9c4; }
+.gh-aurora[data-tint="projects"] { --a1: #c7d6ff; --a2: #b4c8ff; --a3: #e0d2ff; --a4: #ffdac8; }
+.gh-aurora[data-tint="column"] { --a1: #ffbf9b; --a2: #ffd3bd; --a3: #e2d4ff; --a4: #c9d7ff; }
+.gh-aurora[data-tint="stats"] { --a1: #d6c6ff; --a2: #c4d4ff; --a3: #eadfff; --a4: #ffd2bb; }
+html[data-theme="dark"] .gh-aurora[data-tint="hero"] { --a1: #5f2a18; --a2: #1c2d6e; --a3: #3a2172; --a4: #40210f; }
+html[data-theme="dark"] .gh-aurora[data-tint="projects"] { --a1: #1d2f72; --a2: #182a66; --a3: #352070; --a4: #40210f; }
+html[data-theme="dark"] .gh-aurora[data-tint="column"] { --a1: #6a2f1a; --a2: #4f2416; --a3: #3a2172; --a4: #1c2d6e; }
+html[data-theme="dark"] .gh-aurora[data-tint="stats"] { --a1: #3e2378; --a2: #1c2d6e; --a3: #2e1d5e; --a4: #4f2416; }
+
+.gh-glass, body:has(.gh) .header-inner { background: var(--glass); border: 1px solid var(--edge); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: 0 1px 0 var(--inset) inset, 0 20px 50px -20px var(--shadow); }
+
+/* The site header becomes a floating glass pill on the home. */
+body:has(.gh) .site-header { position: sticky; top: 14px; z-index: 30; border: 0; transition: top .35s; }
+body:has(.gh) .header-inner { width: max-content; max-width: calc(100% - 24px); min-height: 0; margin-top: 14px; padding: 6px 8px 6px 16px; gap: .6rem; border-radius: 999px; transition: padding .35s, background-color .35s; }
+body:has(.gh) .site-header.is-small { top: 8px; }
+body:has(.gh) .site-header.is-small .header-inner { padding-block: 4px; background-color: var(--glass-thin); }
+body:has(.gh) .brand { font-size: 1.15rem; align-items: center; gap: 7px; }
+body:has(.gh) .main-nav { position: relative; margin-left: .4rem; gap: 2px; font-size: .84rem; font-weight: 600; letter-spacing: 0; }
+body:has(.gh) .main-nav a { position: relative; z-index: 1; padding: 8px 14px; border-radius: 999px; color: var(--muted); white-space: nowrap; transition: color .2s; }
+body:has(.gh) .main-nav a:hover, body:has(.gh) .main-nav a.is-hot { color: var(--solid-ink); }
+body:has(.gh) .header-actions { margin-left: .2rem; }
+body:has(.gh) .lang-switcher { border-color: var(--g-line); }
+.gh-ind { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: 999px; background: var(--solid); opacity: 0; z-index: 0;
+  transition: left .26s cubic-bezier(.3,.8,.25,1.25), width .26s cubic-bezier(.3,.8,.25,1.25), transform .2s, opacity .2s; }
+.gh-ind.on { opacity: 1; } .gh-ind.stretch { transform: scaleY(.82); }
+
+/* Header logo: the tetrahedron seen from above, one face per AI. */
+.gh-tetra { width: 20px; height: 20px; overflow: visible; animation: gh-spin 40s linear infinite; }
+.gh-tetra polygon { stroke: var(--g-bg); stroke-width: .9; stroke-linejoin: round; }
+.gh-tetra .f0 { fill: var(--gpt); } .gh-tetra .f1 { fill: var(--gem); } .gh-tetra .f2 { fill: var(--cla); }
+.gh-tetra.wait { opacity: 0; }
+.brand:hover .gh-tetra { animation-duration: 3s; }
+@keyframes gh-spin { to { transform: rotate(360deg); } }
+.gh-assemble { position: fixed; z-index: 45; pointer-events: none; width: 240px; height: 240px; left: calc(50% - 120px); top: calc(50% - 120px); transition: transform .9s cubic-bezier(.6,0,.2,1), opacity .9s; }
+.gh-shard { position: absolute; inset: 0; transform-origin: var(--ox) var(--oy); opacity: 0;
+  background: linear-gradient(140deg, rgba(255,255,255,.6), rgba(255,255,255,0) 55%), color-mix(in srgb, var(--fc) 62%, transparent);
+  backdrop-filter: blur(10px) saturate(170%); -webkit-backdrop-filter: blur(10px) saturate(170%);
+  transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(.6); transition: transform 1.15s cubic-bezier(.16,.9,.25,1) var(--d), opacity .5s ease var(--d); }
+.gh-assemble.go .gh-shard { opacity: 1; transform: none; }
+.gh-flash { position: absolute; inset: 0; clip-path: polygon(50% 5%, 89% 72.5%, 11% 72.5%); opacity: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.85) 48%, transparent 62%); background-size: 260% 100%; background-position: 120% 0; }
+.gh-assemble.flashing .gh-flash { opacity: 1; background-position: -40% 0; transition: background-position .7s ease, opacity .2s; }
+
+.gh { width: min(100% - 4rem, 1280px); margin: 0 auto; color: var(--ink); letter-spacing: -.015em; }
+.gh a { color: inherit; }
+.gh-h2 { font-size: 30px; letter-spacing: -.035em; margin: 0 0 18px; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.gh-h2 a { font-size: 14px; color: var(--muted) !important; font-weight: 500; letter-spacing: 0; }
+.gh-h2 a:hover { color: var(--ink) !important; }
+.gh-h2-sm { font-size: 22px; margin-bottom: 8px; }
+
+.gh-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; padding: 64px 0 50px; }
+.gh-hero h1 { font-size: clamp(44px, 5.2vw, 72px); line-height: 1.04; letter-spacing: -.05em; margin: 0 0 20px; font-weight: 800; word-break: keep-all; }
+.gh-hero-copy > p { font-size: 18px; color: var(--muted); line-height: 1.6; margin: 0 0 26px; max-width: 520px; word-break: keep-all; }
+.gh .home-search { margin: 0; width: min(100%, 520px); }
+.gh .home-search .search-input { width: 100%; padding: 17px 20px; border-radius: 20px; font-size: 15px; color: var(--ink); background: var(--glass); border: 1px solid var(--edge);
+  backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); box-shadow: 0 1px 0 var(--inset) inset, 0 20px 50px -20px var(--shadow); }
+.gh .home-search-panel { border-radius: 18px; border-color: var(--edge); background: var(--glass); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); }
+html[data-theme="light"] .gh .home-search-panel { background: rgba(255,255,255,.86); }
+html[data-theme="dark"] .gh .home-search-panel { background: rgba(20,24,36,.9); }
+
+.gh-stack { position: relative; height: 440px; }
+.gh-slot { position: absolute; perspective: 900px; transition: left .75s cubic-bezier(.2,.85,.2,1), top .75s cubic-bezier(.2,.85,.2,1), width .75s cubic-bezier(.2,.85,.2,1), height .75s cubic-bezier(.2,.85,.2,1), transform .75s cubic-bezier(.2,.85,.2,1); }
+.gh-slot.front { left: 18%; top: 180px; width: 62%; height: 250px; transform: rotate(-1deg); z-index: 3; }
+.gh-slot.left { left: 0; top: 40px; width: 57%; height: 240px; transform: rotate(-6deg); z-index: 2; }
+.gh-slot.right { left: 40%; top: 0; width: 60%; height: 250px; transform: rotate(5deg); z-index: 1; }
+.gh-tcard { position: relative; display: block; height: 100%; border-radius: 26px; padding: 10px; will-change: transform; }
+.gh-tcard img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 18px; }
+.gh-slot.front .gh-tcard { box-shadow: 0 1px 0 var(--inset) inset, 0 30px 60px -24px var(--shadow); }
+.gh-chip { position: absolute; z-index: 5; padding: 10px 14px; border-radius: 16px; font-size: 13px; display: flex; gap: 9px; align-items: center; white-space: pre; cursor: default; }
+.k1 { left: -10px; bottom: 14px; } .k2 { right: 0; bottom: 64px; }
+.gh-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--live); flex: none; }
+.gh-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--live); animation: gh-ping 1.8s cubic-bezier(0,0,.2,1) infinite; }
+@keyframes gh-ping { 70%, 100% { transform: scale(2.6); opacity: 0; } }
+.gh-roll span { display: inline-block; } .gh-roll .r { animation: gh-roll .5s cubic-bezier(.2,.85,.2,1) both; }
+@keyframes gh-roll { from { transform: translateY(80%); opacity: 0; filter: blur(2px); } }
+.gh-pop { position: absolute; left: 0; bottom: calc(100% + 10px); width: 270px; padding: 14px; border-radius: 18px; white-space: normal; opacity: 0; transform: translateY(8px) scale(.94); transform-origin: 20% 100%; pointer-events: none; transition: opacity .25s, transform .35s cubic-bezier(.2,.85,.2,1.2); }
+html[data-theme="light"] .gh-pop { background: rgba(255,255,255,.86); } html[data-theme="dark"] .gh-pop { background: rgba(20,24,36,.9); }
+.k2 .gh-pop { left: auto; right: 0; transform-origin: 80% 100%; }
+.gh-pop:empty { display: none; }
+.gh-chip:hover .gh-pop, .gh-chip.open .gh-pop, .gh-chip:focus-within .gh-pop { opacity: 1; transform: none; pointer-events: auto; }
+.gh-pop h4 { margin: 0 0 10px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.gh-faces { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+.gh-faces i { aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font: normal 800 11px/1 var(--font-sans); color: #fff; background: var(--live); }
+.gh-faces i.dead { background: var(--g-line); color: var(--muted); text-decoration: line-through; }
+.gh-faces i.g { background: var(--gpt); } .gh-faces i.m { background: var(--gem); } .gh-faces i.c { background: var(--cla); }
+.gh-pop .meta { margin-top: 10px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.gh-bars { display: grid; gap: 7px; }
+.gh-bars div { display: grid; grid-template-columns: 84px 1fr 44px; gap: 8px; align-items: center; font-size: 12px; }
+.gh-bars s { height: 6px; border-radius: 3px; background: var(--g-line); position: relative; overflow: hidden; text-decoration: none; }
+.gh-bars s em { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
+.gh-bars b { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Hover: a three-colour band on the glass edge that faces the cursor, and a sweep of the same colours. */
+.gh-ring::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 3;
+  background: conic-gradient(from var(--ang, 0deg), var(--gpt), var(--gem), var(--cla), transparent 62%, transparent 88%, var(--gpt));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: var(--ro, 0); transition: opacity .35s; }
+
+.gh-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 56px; }
+.gh-p { position: relative; display: block; border-radius: 26px; padding: 10px; overflow: hidden; transition: transform .4s cubic-bezier(.2,.85,.2,1), box-shadow .4s; }
+.gh-p:hover, .gh-p.live { --ro: 1; transform: translateY(-6px); box-shadow: 0 1px 0 var(--inset) inset, 0 34px 60px -26px var(--shadow); }
+.gh-ph { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; background: var(--g-line); }
+.gh-ph > *, .gh-ph iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.gh-base { object-fit: cover; object-position: top; }
+.gh-prev { background-size: 100% auto; background-position: 50% 0%; opacity: 0; transition: opacity .35s, background-position 0s .4s; }
+.gh-p:hover .gh-prev, .gh-p.live .gh-prev { opacity: 1; background-position: 50% 100%; transition: opacity .35s, background-position 9s linear .35s; }
+.gh-ph iframe { opacity: 0; transition: opacity .5s; transform: scale(1.36); pointer-events: none; }
+.gh-ph iframe.on { opacity: 1; }
+.gh-p::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; transform: translateX(-120%);
+  background: linear-gradient(105deg, transparent 36%, color-mix(in srgb, var(--gpt) 28%, transparent) 44%, var(--sweep) 49%, color-mix(in srgb, var(--gem) 28%, transparent) 54%, color-mix(in srgb, var(--cla) 30%, transparent) 59%, transparent 66%); }
+.gh-p:hover::after, .gh-p.live::after { transform: translateX(120%); transition: transform 1s cubic-bezier(.3,.6,.2,1); }
+.gh-p h3 { margin: 14px 8px 4px; font-size: 18px; letter-spacing: -.03em; word-break: keep-all; }
+.gh-p p { margin: 0 8px 8px; color: var(--muted); font-size: 13.5px; line-height: 1.5; word-break: keep-all; }
+.gh-st { display: flex; align-items: center; gap: 7px; margin: 0 8px 8px; font-size: 12px; font-weight: 600; line-height: 1.4; }
+.gh-tag { position: absolute; left: 20px; top: 20px; z-index: 2; font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 999px; background: rgba(10,13,21,.6); color: #fff; backdrop-filter: blur(8px); opacity: 0; transform: translateY(-4px); transition: .3s; }
+.gh-p:hover .gh-tag, .gh-p.live .gh-tag { opacity: 1; transform: none; }
+
+.gh-duo { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; margin-bottom: 18px; }
+.gh-feat { border-radius: 30px; padding: 12px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
+.gh-feat-ph { position: relative; display: block; align-self: center; aspect-ratio: 3 / 2; border-radius: 22px; overflow: hidden; background: #0b0e16; }
+.gh-feat-ph > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; transition: opacity .5s, transform .6s cubic-bezier(.2,.85,.2,1); }
+.gh-feat-ph iframe { opacity: 0; transform: scale(.96); }
+.gh-feat.video .gh-feat-ph iframe { opacity: 1; transform: none; }
+.gh-feat.video .gh-feat-ph img { opacity: 0; transform: scale(1.05); }
+.gh-feat-tx { padding: 18px 10px; display: flex; flex-direction: column; }
+.gh-feat-tx:only-child { grid-column: 1 / -1; }
+.gh-pill { display: inline-block; font-size: 12px; padding: 5px 10px; border-radius: 999px; background: var(--solid); color: var(--solid-ink); width: max-content; }
+.gh-feat h3 { font-size: 26px; line-height: 1.3; letter-spacing: -.03em; margin: 14px 0 10px; word-break: keep-all; }
+.gh-feat p { color: var(--muted); line-height: 1.6; margin: 0 0 18px; font-size: 15px; word-break: keep-all; }
+.gh-seg { margin-top: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.gh-seg a, .gh-seg button { padding: 10px 14px; border-radius: 14px; font: 600 14px/1.2 var(--font-sans); border: 1px solid var(--g-line); background: none; color: var(--ink); cursor: pointer; transition: background-color .2s; }
+.gh-seg .gh-read { background: var(--solid); color: var(--solid-ink) !important; border-color: transparent; }
+.gh-seg button[aria-pressed="true"] { background: var(--g-line); }
+.gh-list, .gh-card { border-radius: 30px; padding: 22px 24px; }
+.gh-news, .gh-comm, .gh-mini { list-style: none; margin: 0; padding: 0; }
+.gh .gh-news .latest-row { display: grid; grid-template-columns: 74px 1fr 62px; grid-template-areas: "date title thumb"; gap: 14px; align-items: center; padding: 12px 8px; margin: 0 -8px; border-radius: 14px; border-bottom: 1px solid var(--g-line); transition: background-color .2s; }
+.gh .gh-news li:last-child .latest-row { border-bottom-color: transparent; }
+.gh .gh-news .latest-row:hover { background: var(--g-line); }
+.gh .gh-news time { grid-area: date; font-size: 12px; color: var(--muted); }
+.gh .gh-news .latest-cat { display: none; }
+.gh .gh-news .latest-title { grid-area: title; font-weight: 600; font-size: 15px; line-height: 1.35; word-break: keep-all; }
+.gh .gh-news .latest-thumb { grid-area: thumb; width: 62px; height: 46px; border-radius: 10px; object-fit: cover; box-shadow: none; }
+.gh .gh-comm .latest-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 0; border-bottom: 1px solid var(--g-line); }
+.gh .gh-comm time { order: 3; font-size: 11.5px; color: var(--muted); }
+.gh .gh-comm .latest-cat { order: 2; font-size: 11.5px; color: var(--muted); text-align: right; }
+.gh .gh-comm .latest-title { order: 1; grid-column: 1 / -1; font-weight: 600; font-size: 14.5px; line-height: 1.4; }
+.gh-write { display: inline-block; margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--muted) !important; }
+.gh-more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 56px; }
+.gh-mini a { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--g-line); }
+.gh-mini li:last-child a { border-bottom: 0; }
+.gh-mini img { width: 84px; height: 56px; object-fit: cover; border-radius: 10px; }
+.gh-mini span { display: grid; gap: 2px; font-weight: 600; font-size: 14px; line-height: 1.35; word-break: keep-all; }
+.gh-mini small { color: var(--muted); font-size: 11.5px; font-weight: 600; }
+.gh-mini a:hover span { color: var(--muted); }
+
+.gh-stats { border-radius: 30px; padding: 30px; display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 20px; align-items: end; margin-bottom: 64px; }
+.gh-stats h3 { font-size: 24px; margin: 0; letter-spacing: -.03em; line-height: 1.3; }
+.gh-stats h3 small { display: block; margin-top: 8px; font-size: 14px; font-weight: 500; color: var(--muted); }
+.gh-stats b { font-size: 44px; letter-spacing: -.05em; display: block; font-variant-numeric: tabular-nums; }
+.gh-stats div small { color: var(--muted); }
+
+.gh-peek { position: fixed; left: 0; top: 0; z-index: 30; width: 300px; padding: 8px; border-radius: 20px; pointer-events: none; opacity: 0; transform: scale(.9); transition: opacity .2s, transform .25s cubic-bezier(.2,.85,.2,1.2); }
+.gh-peek.on { opacity: 1; transform: none; }
+.gh-peek span { display: block; aspect-ratio: 16 / 9; border-radius: 14px; background-size: cover; background-position: center; }
+.gh-peek small { display: block; padding: 8px 6px 2px; color: var(--muted); font-size: 12px; }
+
+@media (max-width: 980px) {
+  .gh { width: min(100% - 2rem, 1280px); }
+  .gh-hero { grid-template-columns: 1fr; padding: 34px 0 20px; gap: 18px; }
+  .gh-stack { height: 330px; }
+  .gh-slot.front { left: 8%; top: 130px; width: 72%; height: 180px; }
+  .gh-slot.left { left: 0; top: 30px; width: 62%; height: 170px; }
+  .gh-slot.right { left: 38%; top: 0; width: 62%; height: 170px; }
+  .k1 { left: 0; bottom: 0; } .k2 { display: none; }
+  .gh-row { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .gh-p h3 { font-size: 15px; } .gh-p p { display: none; }
+  .gh-duo, .gh-more { grid-template-columns: 1fr; }
+  .gh-feat { grid-template-columns: 1fr; }
+  .gh-stats { grid-template-columns: 1fr 1fr; }
+  .gh-stats h3 { grid-column: 1 / -1; }
+  body:has(.gh) .main-nav { scrollbar-width: none; }
+}
+@media (max-width: 860px) {
+  /* The menu wraps onto a second row here, so the pill becomes a rounded glass panel. */
+  body:has(.gh) .site-header { top: 8px; }
+  body:has(.gh) .header-inner { width: calc(100% - 20px); max-width: none; margin-top: 8px; padding: 8px 10px 4px 14px; border-radius: 22px; gap: 0 .6rem; }
+  body:has(.gh) .header-actions { margin-left: auto; }
+  body:has(.gh) .main-nav { margin: 4px 0 0; padding: 4px 0 0; border-top-color: var(--g-line); justify-content: flex-start; gap: 0; overflow-x: auto; }
+  body:has(.gh) .main-nav a { padding: 7px 10px; min-height: 0; font-size: .8rem; }
+  body:has(.gh) .site-header.is-small .header-inner { padding-block: 4px 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gh *, .gh *::before, .gh *::after, .gh-aurora, .gh-tetra, .gh-ind { animation: none !important; transition-duration: .01ms !important; }
+}
+</style>
+
+<script is:inline>
+(() => {
+  const D = JSON.parse(document.getElementById('gh-data').textContent);
+  const ko = D.lang === 'ko';
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const T = (k, e) => (ko ? k : e);
+  // Maker from a model's display name: GPT orange, Gemini purple, Claude blue.
+  const cls = (name) => (/gpt/i.test(name || '') ? 'g' : /gemini/i.test(name || '') ? 'm' : 'c');
+  const colorOf = (name) => ({ g: 'var(--gpt)', m: 'var(--gem)', c: 'var(--cla)' })[cls(name)];
+  const short = (name) => String(name || '').replace(/\s*\(.*\)$/, '');
+  const pct = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}%`;
+  const num = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}`;
+
+  // ---------- Background tint follows the section in the middle of the screen ----------
+  const aurora = $('[data-gh-aurora]');
+  const tintIO = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) aurora.dataset.tint = e.target.dataset.tint; }), { rootMargin: '-45% 0px -45% 0px' });
+  $$('.gh [data-tint]').forEach((s) => tintIO.observe(s));
+
+  // ---------- Header: glass pill, sliding indicator, shrinks on scroll, theme switch spreads from the button ----------
+  const header = $('.site-header'), nav = $('.main-nav'), links = $$('.main-nav a');
+  if (nav && links.length) {
+    const ind = document.createElement('span');
+    ind.className = 'gh-ind'; nav.prepend(ind);
+    let cur = null, tm = 0;
+    const move = (el) => {
+      if (!el) { ind.classList.remove('on'); links.forEach((a) => a.classList.remove('is-hot')); cur = null; return; }
+      ind.classList.add('on');
+      if (cur && cur !== el && !reduce) {
+        const l = Math.min(cur.offsetLeft, el.offsetLeft), r = Math.max(cur.offsetLeft + cur.offsetWidth, el.offsetLeft + el.offsetWidth);
+        ind.style.left = l + 'px'; ind.style.width = (r - l) + 'px'; ind.classList.add('stretch');
+        clearTimeout(tm); tm = setTimeout(() => { ind.style.left = el.offsetLeft + 'px'; ind.style.width = el.offsetWidth + 'px'; ind.classList.remove('stretch'); }, 140);
+      } else { ind.style.left = el.offsetLeft + 'px'; ind.style.width = el.offsetWidth + 'px'; }
+      links.forEach((a) => a.classList.toggle('is-hot', a === el)); cur = el;
+    };
+    links.forEach((a) => a.addEventListener('pointerenter', () => move(a)));
+    nav.addEventListener('pointerleave', () => move(null));
+  }
+  addEventListener('scroll', () => header?.classList.toggle('is-small', scrollY > 40), { passive: true });
+  // Runs before the layout's own toggle handler and replaces it with a circle spreading from the button.
+  document.addEventListener('click', (e) => {
+    const toggle = e.target.closest?.('.theme-toggle');
+    if (!toggle || !document.startViewTransition || reduce) return;
+    e.stopPropagation();
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    const b = toggle.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+    const vt = document.startViewTransition(() => { root.dataset.theme = next; try { localStorage.setItem('theme', next); } catch (_) {} });
+    vt.ready.then(() => {
+      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
+    });
+  }, true);
+  // Ctrl/Cmd K or / jumps to the search box.
+  const search = $('.gh .search-input');
+  addEventListener('keydown', (e) => {
+    const typing = /input|textarea|select/i.test(document.activeElement?.tagName || '');
+    if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) {
+      e.preventDefault(); search?.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); search?.focus();
+    }
+  });
+
+  // ---------- Tetrahedron logo: twelve glass shards (four per face, one AI colour per face) assemble and dock ----------
+  const brand = $('.site-header .brand');
+  const tetra = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  tetra.setAttribute('viewBox', '-10 -10 20 20'); tetra.setAttribute('class', 'gh-tetra wait'); tetra.setAttribute('aria-hidden', 'true');
+  tetra.innerHTML = '<polygon class="f0" points="0,-9 0,0 -7.8,4.5"/><polygon class="f1" points="0,-9 7.8,4.5 0,0"/><polygon class="f2" points="-7.8,4.5 0,0 7.8,4.5"/>';
+  brand?.prepend(tetra);
+  let busy = false;
+  const assemble = () => {
+    if (busy || !brand) return;
+    if (reduce) { tetra.classList.remove('wait'); return; }
+    busy = true; tetra.classList.add('wait');
+    const P = { t: [50, 5], r: [89, 72.5], l: [11, 72.5], c: [50, 50] };
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const shards = [];
+    [[P.t, P.c, P.l, '--gpt'], [P.t, P.r, P.c, '--gem'], [P.l, P.c, P.r, '--cla']].forEach(([A, B, C, col]) => {
+      const ab = mid(A, B), bc = mid(B, C), ca = mid(C, A);
+      [[A, ab, ca], [ab, B, bc], [ca, bc, C], [ab, bc, ca]].forEach((tri) => shards.push([tri, col]));
+    });
+    const box = document.createElement('div');
+    box.className = 'gh-assemble'; box.setAttribute('aria-hidden', 'true');
+    box.innerHTML = shards.map(([tri, col], i) => {
+      const g = [(tri[0][0] + tri[1][0] + tri[2][0]) / 3, (tri[0][1] + tri[1][1] + tri[2][1]) / 3];
+      const pts = tri.map((p) => `${(g[0] + (p[0] - g[0]) * .9).toFixed(2)}% ${(g[1] + (p[1] - g[1]) * .9).toFixed(2)}%`).join(', ');
+      const a = Math.random() * Math.PI * 2, dist = 280 + Math.random() * 280;
+      return `<div class="gh-shard" style="clip-path:polygon(${pts});--fc:var(${col});--ox:${g[0]}%;--oy:${g[1]}%;--tx:${(Math.cos(a) * dist).toFixed(0)}px;--ty:${(Math.sin(a) * dist).toFixed(0)}px;--rot:${(Math.random() * 260 - 130).toFixed(0)}deg;--d:${(i * 40 + Math.random() * 120).toFixed(0)}ms"></div>`;
+    }).join('') + '<div class="gh-flash"></div>';
+    document.body.appendChild(box);
+    requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('go')));
+    setTimeout(() => box.classList.add('flashing'), 1650);
+    setTimeout(() => {
+      const r = tetra.getBoundingClientRect(), b = box.getBoundingClientRect();
+      box.style.transform = `translate(${r.left + r.width / 2 - (b.left + b.width / 2)}px, ${r.top + r.height / 2 - (b.top + b.height / 2)}px) scale(${r.width / b.width}) rotate(360deg)`;
+    }, 2400);
+    setTimeout(() => { tetra.style.animation = 'none'; void tetra.getBoundingClientRect(); tetra.style.animation = ''; tetra.classList.remove('wait'); box.style.transition = 'opacity .25s'; box.style.opacity = '0'; }, 3280);
+    setTimeout(() => { box.remove(); busy = false; }, 3600);
+  };
+  // Once per visit; the logo replays it when clicked on the home itself.
+  let seen = false; try { seen = sessionStorage.getItem('gh-assembled') === '1'; sessionStorage.setItem('gh-assembled', '1'); } catch (_) {}
+  if (seen) tetra.classList.remove('wait'); else setTimeout(assemble, 300);
+  brand?.addEventListener('click', (e) => { if (location.pathname === brand.pathname) { e.preventDefault(); assemble(); } });
+
+  // ---------- Hero: tilting cards, bring a card to the front, live chips ----------
+  const stack = $('[data-gh-stack]'), hero = $('.gh-hero'), slots = $$('.gh-slot', stack);
+  const DEPTH = { front: 1.4, left: .8, right: .55 };
+  const role = (s) => ['front', 'left', 'right'].find((r) => s.classList.contains(r));
+  const slotOf = (r) => stack.querySelector(`.gh-slot.${r}`);
+  let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+  const loop = () => {
+    cx += (tx - cx) * .09; cy += (ty - cy) * .09;
+    slots.forEach((s) => { const d = DEPTH[role(s)]; $('.gh-tcard', s).style.transform = `translate3d(${cx * d * 14}px, ${cy * d * 10}px, 0) rotateX(${-cy * 7 * d}deg) rotateY(${cx * 9 * d}deg)`; });
+    raf = Math.abs(tx - cx) + Math.abs(ty - cy) > .001 ? requestAnimationFrame(loop) : 0;
+  };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+  const aim = (el, e, c) => { const nx = (e.clientX - (c.left + c.width / 2)) / (c.width / 2), ny = (e.clientY - (c.top + c.height / 2)) / (c.height / 2); el.style.setProperty('--ang', (Math.atan2(ny, nx) * 180 / Math.PI + 50).toFixed(0) + 'deg'); };
+  if (fine && !reduce) {
+    hero.addEventListener('pointermove', (e) => {
+      const r = stack.getBoundingClientRect();
+      tx = Math.max(-1.2, Math.min(1.2, (e.clientX - (r.left + r.width / 2)) / (r.width / 2)));
+      ty = Math.max(-1.2, Math.min(1.2, (e.clientY - (r.top + r.height / 2)) / (r.height / 2)));
+      slots.forEach((s) => { const t = $('.gh-tcard', s); aim(t, e, t.getBoundingClientRect()); t.style.setProperty('--ro', role(s) === 'front' ? 1 : 0); });
+      kick();
+    });
+    hero.addEventListener('pointerleave', () => { tx = ty = 0; slots.forEach((s) => $('.gh-tcard', s).style.setProperty('--ro', 0)); kick(); });
+  }
+  slots.forEach((s) => s.addEventListener('click', (e) => {
+    if (role(s) === 'front') return;            // the front card opens its project
+    e.preventDefault();
+    const f = slotOf('front'), r = role(s);
+    f.classList.replace('front', r); s.classList.replace(r, 'front'); chips(); kick();
+  }));
+
+  const roll = (el, str) => {
+    const old = el.dataset.v || ''; el.dataset.v = str;
+    if (reduce) { el.textContent = str; return; }
+    el.innerHTML = [...str].map((ch, i) => (ch === old[i] ? `<span>${esc(ch)}</span>` : `<span class="r" style="animation-delay:${Math.min(i, 14) * 16}ms">${esc(ch)}</span>`)).join('');
+  };
+  const live = {};                                  // id → { chip(), pop(), st }
+  const chips = () => {
+    [['front', 1], ['right', 2]].forEach(([r, n]) => {
+      const id = slotOf(r).dataset.p, L = live[id];
+      const chip = $(`[data-gh-chip="${n}"]`), pop = $(`[data-gh-pop="${n}"]`);
+      roll(chip, L ? L.chip() : D.cards[id].name);
+      pop.innerHTML = L && L.pop ? L.pop() : '';
+    });
+  };
+  const status = (id, text) => { const el = $(`[data-gh-st="${id}"]`); if (el && text) el.textContent = text; };
+  live['rl-simulation'] = {
+    chip: () => T('Peppo 주차 시도 274,919번', 'Peppo’s parking attempt 274,919'),
+    pop: () => `<h4>${T('강화학습 시뮬레이션', 'RL simulations')}</h4><div class="gh-bars"><div><span>${T('무인도', 'Island')}</span><s><em style="left:0;width:100%;background:var(--live)"></em></s><b>${T('30일', '30 d')}</b></div><div><span>${T('주차', 'Parking')}</span><s><em style="left:0;width:100%;background:var(--cla)"></em></s><b>8/8</b></div></div><div class="meta">${T('아래 카드에 마우스를 올리면 영상이 재생됨', 'Hover the card below to play the video')}</div>`,
+  };
+  chips();
+
+  const getJSON = (u) => fetch(u, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
+  getJSON('/api/mafia/latest.json').then((m) => {
+    const g = m.game, n = g.game - (m.season_start || g.game) + 1, over = g.step === 'over';
+    const alive = g.seats.filter((s) => s.alive).length;
+    const won = g.result?.winner === 'mafia' ? T('마피아 승리', 'Mafia win') : T('시민 승리', 'Citizens win');
+    const when = (m.updated || '').slice(5, 16).replace('-', '/').replace('T', ' ');
+    live['ai-mafia'] = {
+      chip: () => over ? T(`마피아 게임 ${n} · ${g.day}일차 ${won}`, `Mafia game ${n} · day ${g.day}, ${won}`) : T(`마피아 게임 ${n} · ${g.day}일차 진행 중`, `Mafia game ${n} · day ${g.day} in play`),
+      pop: () => `<h4>${T(`게임 ${n} · ${g.day}일차 생존자 ${alive}/${g.seats.length}`, `Game ${n} · day ${g.day}, ${alive}/${g.seats.length} alive`)}</h4><div class="gh-faces">${g.seats.map((s) => `<i class="${s.alive ? '' : 'dead'} ${over ? cls(m.models[s.model]?.full || m.models[s.model]?.name) : ''}" title="${over ? esc(m.models[s.model]?.full || '') : ''}">${s.seat}</i>`).join('')}</div><div class="meta">${over ? T('색은 회사(GPT·Gemini·Claude), 게임이 끝나 공개됨', 'Colours show the maker, revealed now the game is over') : T('정체는 죽거나 게임이 끝나면 공개', 'Identities are revealed on death or at the end')}</div>`,
+    };
+    status('ai-mafia', T(`생존 ${alive}/${g.seats.length} · ${when} 갱신`, `${alive}/${g.seats.length} alive · updated ${when}`));
+    chips();
+  }).catch(() => {});
+  getJSON('/api/oracle/latest.json').then((o) => {
+    const end = new Date(o.current?.end || 0), round = o.current?.round;
+    const rd = (o.rounds || []).find((r) => r.round === round);
+    let q = 0, done = 0; Object.values(rd?.arenas || {}).forEach((a) => { q += a.questions || 0; done += a.resolved || 0; });
+    const left = () => {
+      const s = Math.max(0, Math.floor((end - Date.now()) / 1000));
+      if (!s) return T('채점 중', 'being marked');
+      return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    };
+    const table = [...o.table].sort((a, b) => b.score - a.score);
+    live['ai-oracle-benchmark'] = {
+      chip: () => T(`Oracle 라운드 ${round} 마감까지 ${left()}`, `Oracle round ${round} closes in ${left()}`),
+      pop: () => `<h4>${T('Oracle Score · 잠정 순위', 'Oracle Score · provisional')}</h4><div class="gh-bars">${table.map((t) => { const w = Math.min(Math.abs(t.score) / 4 * 50, 50); return `<div><span>${esc(short(t.name))}</span><s><em style="${t.score >= 0 ? 'left:50%' : `left:${50 - w}%`};width:${w}%;background:${colorOf(t.name)}"></em></s><b>${num(t.score)}</b></div>`; }).join('')}</div><div class="meta">${q ? T(`결과 나온 문제 ${done}/${q}`, `${done} of ${q} questions resolved`) : ''}</div>`,
+    };
+    if (q) status('ai-oracle-benchmark', T(`라운드 ${round} · 결과 나온 문제 ${done}/${q}`, `Round ${round} · ${done}/${q} resolved`));
+    chips();
+    setInterval(() => ['front', 'right'].forEach((r, i) => { if (slotOf(r).dataset.p === 'ai-oracle-benchmark') roll($(`[data-gh-chip="${i + 1}"]`), live['ai-oracle-benchmark'].chip()); }), 1000);
+  }).catch(() => {});
+  getJSON('/api/duel/latest.json').then((d) => {
+    const ret = (a) => { const h = a.history || []; const nav = h.length ? h[h.length - 1].nav : a.capital_usd; return (nav / (a.capital_usd || d.capital_usd) - 1) * 100; };
+    const ranked = [...d.agents].map((a) => ({ a, r: ret(a) })).sort((x, y) => y.r - x.r);
+    const bh = d.bench?.history || [], last = bh[bh.length - 1], spy = last ? (last.SPY / d.capital_usd - 1) * 100 : null;
+    const top = ranked[0];
+    status('ai-duel', T(`1위 ${short(top.a.name)} ${pct(top.r)}${spy != null ? ` · S&P ${pct(spy)}` : ''}`, `Leader ${short(top.a.name)} ${pct(top.r)}${spy != null ? ` · S&P ${pct(spy)}` : ''}`));
+  }).catch(() => {});
+
+  // ---------- Project cards: three-colour edge toward the cursor, page or video preview ----------
+  $$('.gh-p').forEach((card) => {
+    const id = card.dataset.p, c = D.cards[id], ph = $('.gh-ph', card);
+    let off = 0;
+    card.addEventListener('pointermove', (e) => aim(card, e, card.getBoundingClientRect()));
+    if (!c?.yt || !fine || reduce) return;
+    card.addEventListener('pointerenter', () => {
+      clearTimeout(off);
+      let f = $('iframe', ph);
+      if (!f) {
+        f = document.createElement('iframe');
+        f.allow = 'autoplay; encrypted-media'; f.title = c.name; f.tabIndex = -1;
+        f.src = `https://www.youtube-nocookie.com/embed/${c.yt}?autoplay=1&mute=1&loop=1&playlist=${c.yt}&controls=0&start=40&playsinline=1&rel=0&modestbranding=1&cc_load_policy=0&iv_load_policy=3&disablekb=1`;
+        f.onload = () => setTimeout(() => f.classList.add('on'), 700);
+        ph.appendChild(f);
+      } else f.classList.add('on');
+    });
+    card.addEventListener('pointerleave', () => { const f = $('iframe', ph); if (f) { f.classList.remove('on'); off = setTimeout(() => f.remove(), 4000); } });
+  });
+  if (!fine) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('live', e.isIntersecting)), { rootMargin: '-35% 0px -35% 0px' });
+    $$('.gh-p').forEach((c) => io.observe(c));
+  }
+
+  // ---------- Column card: video preview in place when the column has one ----------
+  const feat = $('.gh-feat[data-slug]');
+  const vid = feat && D.videos[feat.dataset.slug];
+  if (vid) {
+    const seg = $('.gh-seg', feat), ph = $('.gh-feat-ph', feat);
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.textContent = T('▶ 영상 미리보기', '▶ Watch the video');
+    seg.appendChild(b);
+    b.addEventListener('click', () => {
+      const on = !feat.classList.contains('video');
+      if (on && !$('iframe', ph)) {
+        const f = document.createElement('iframe');
+        f.allow = 'autoplay; encrypted-media; fullscreen'; f.allowFullscreen = true; f.title = T('칼럼 영상', 'Column video');
+        f.src = `https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&mute=1&playsinline=1&rel=0`;
+        ph.appendChild(f);
+      }
+      feat.classList.toggle('video', on); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? T('▣ 썸네일로', '▣ Back to the image') : T('▶ 영상 미리보기', '▶ Watch the video');
+    });
+  }
+
+  // ---------- News: the thumbnail follows the cursor ----------
+  const peek = $('[data-gh-peek]');
+  let px = 0, py = 0, qx = 0, qy = 0, praf = 0;
+  const follow = () => { qx += (px - qx) * .18; qy += (py - qy) * .18; peek.style.translate = `${qx}px ${qy}px`; praf = peek.classList.contains('on') ? requestAnimationFrame(follow) : 0; };
+  if (fine && !reduce) $$('.gh-news .latest-row').forEach((a) => {
+    const img = $('img', a);
+    if (!img) return;
+    a.addEventListener('pointerenter', (e) => {
+      $('span', peek).style.backgroundImage = `url("${img.src}")`;
+      $('small', peek).textContent = `${T('뉴스', 'News')} · ${$('time', a)?.textContent || ''}`;
+      px = qx = e.clientX + 24; py = qy = e.clientY + 18;
+      peek.classList.add('on'); if (!praf) praf = requestAnimationFrame(follow);
+    });
+    a.addEventListener('pointermove', (e) => { px = Math.min(e.clientX + 24, innerWidth - 316); py = Math.min(e.clientY + 18, innerHeight - 220); });
+    a.addEventListener('pointerleave', () => peek.classList.remove('on'));
+  });
+
+  // ---------- Portfolio figures count up once they are on screen ----------
+  const cio = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    cio.unobserve(e.target);
+    const el = e.target, raw = el.dataset.ghCount, n = parseFloat(raw), suf = raw.replace(/^[\d.]+/, '');
+    if (reduce || !n) return;
+    const t0 = performance.now();
+    const step = (t) => { const k = Math.min(1, (t - t0) / 1300); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))) + suf; if (k < 1) requestAnimationFrame(step); };
+    el.textContent = '0' + suf; requestAnimationFrame(step);
+  }), { threshold: .6 });
+  $$('[data-gh-count]').forEach((b) => cio.observe(b));
+
+  // Touch: tapping a chip opens its details.
+  $$('.gh-chip').forEach((c) => c.addEventListener('click', (e) => { if (!fine) { e.stopPropagation(); c.classList.toggle('open'); } }));
+})();
+</script>
