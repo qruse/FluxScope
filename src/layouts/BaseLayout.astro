@@ -185,7 +185,7 @@ const searchUrl = blogPath('/search/', currentLang);
       <div class="shell header-inner">
         <div class="brand-group">
           <a class="brand" href={labUrl} aria-label={`${t('lab.title')} home`}>
-            <span>hsl</span><span class="brand-mark" aria-hidden="true"></span>
+            <svg class="brand-tetra" viewBox="-10 -10 20 20" aria-hidden="true"><polygon class="f0" points="0,-9 0,0 -7.8,4.5" /><polygon class="f1" points="0,-9 7.8,4.5 0,0" /><polygon class="f2" points="-7.8,4.5 0,0 7.8,4.5" /></svg><span>hsl</span><span class="brand-mark" aria-hidden="true"></span>
           </a>
           {inBlog && <a class="brand-section" href={blogUrl} aria-label={`${t('site.title')} home`}><LabMark id="blog" />{currentLang === 'en' ? 'news' : '뉴스'}</a>}
         </div>
@@ -198,7 +198,7 @@ const searchUrl = blogPath('/search/', currentLang);
             </>
           ) : (
             <>
-              {labSections.map((section) => <a href={labSectionPath(section, currentLang)} class="nav-link-major">{currentLang === 'en' ? section.name : section.nameKo}</a>)}
+              {labSections.map((section) => { const href = labSectionPath(section, currentLang); return <a href={href} class="nav-link-major" aria-current={pathname !== '/' && pathname !== '/en' && `${pathname}/`.startsWith(href) ? 'page' : undefined}>{currentLang === 'en' ? section.name : section.nameKo}</a>; })}
             </>
           )}
         </nav>
@@ -246,12 +246,47 @@ const searchUrl = blogPath('/search/', currentLang);
       </div>
     </div>
     <script>
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Theme switch: the new theme spreads as a circle from the button where View Transitions are supported.
       const button = document.querySelector<HTMLButtonElement>('.theme-toggle');
       button?.addEventListener('click', () => {
-        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = next;
-        try { localStorage.setItem('theme', next); } catch (_) {}
+        const root = document.documentElement;
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        const apply = () => { root.dataset.theme = next; try { localStorage.setItem('theme', next); } catch (_) {} };
+        if (!document.startViewTransition || reduce) return apply();
+        const b = button.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+        document.startViewTransition(apply).ready.then(() => {
+          const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+          root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
+        });
       });
+
+      // Glass header: shrinks once the page scrolls, and a dark pill slides under the menu link the pointer is on.
+      const header = document.querySelector<HTMLElement>('.site-header');
+      addEventListener('scroll', () => header?.classList.toggle('is-small', scrollY > 40), { passive: true });
+      const nav = document.querySelector<HTMLElement>('.main-nav');
+      const links = [...document.querySelectorAll<HTMLAnchorElement>('.main-nav a')];
+      if (nav && links.length && matchMedia('(hover: hover)').matches) {
+        const ind = document.createElement('span');
+        ind.className = 'nav-ind';
+        nav.prepend(ind);
+        let cur: HTMLElement | null = null;
+        let tm = 0;
+        const place = (el: HTMLElement) => { ind.style.left = `${el.offsetLeft}px`; ind.style.width = `${el.offsetWidth}px`; };
+        const move = (el: HTMLElement | null) => {
+          links.forEach((a) => a.classList.toggle('is-hot', a === el));
+          ind.classList.toggle('on', !!el);
+          if (!el) { cur = null; return; }
+          if (cur && cur !== el && !reduce) {
+            const l = Math.min(cur.offsetLeft, el.offsetLeft), r = Math.max(cur.offsetLeft + cur.offsetWidth, el.offsetLeft + el.offsetWidth);
+            ind.style.left = `${l}px`; ind.style.width = `${r - l}px`; ind.classList.add('stretch');
+            clearTimeout(tm); tm = window.setTimeout(() => { place(el); ind.classList.remove('stretch'); }, 140);
+          } else place(el);
+          cur = el;
+        };
+        links.forEach((a) => a.addEventListener('pointerenter', () => move(a)));
+        nav.addEventListener('pointerleave', () => move(null));
+      }
 
       // 언어 스위처 클릭 시 사용자 선호 언어 저장
       document.querySelectorAll<HTMLAnchorElement>('.lang-switcher a').forEach((link) => {

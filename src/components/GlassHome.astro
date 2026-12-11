@@ -24,9 +24,9 @@ const cv = portfolio(lang);
 // The four running projects; the hero stacks three of them.
 const cards = [
   { id: 'rl-simulation', yt: 'RBsO2v9PNL4', st: L(`무인도 스토리 ${islandParts}편 · 주차 8단계`, `${islandParts} island story parts · 8 parking stages`) },
-  { id: 'ai-oracle-benchmark', prev: '/images/home/preview-ai-oracle-benchmark.webp', st: L('라운드 진행 중', 'Round in progress') },
-  { id: 'ai-mafia', prev: '/images/home/preview-ai-mafia.webp', st: L('매일 아침 6시 새 토론', 'New discussion daily at 06:00 KST') },
-  { id: 'ai-duel', prev: '/images/home/preview-ai-duel.webp', st: L('미국 장 마감 뒤 갱신', 'Updated after each US close') },
+  { id: 'ai-oracle-benchmark', st: L('라운드 진행 중', 'Round in progress') },
+  { id: 'ai-mafia', st: L('매일 아침 6시 새 토론', 'New discussion daily at 06:00 KST') },
+  { id: 'ai-duel', st: L('미국 장 마감 뒤 갱신', 'Updated after each US close') },
 ].map((c) => {
   const p = projects.find((x) => x.id === c.id)!;
   return { ...c, url: projectPath(c.id, lang), thumb: projectThumb(c.id), name: isKo ? p.nameKo : p.name, tagline: isKo ? p.taglineKo : p.tagline };
@@ -43,7 +43,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 <div class="gh">
   <section class="gh-hero" data-tint="hero">
     <div class="gh-hero-copy">
-      <h1>{isKo ? <>AI로 궁금한 걸<br />직접 실험합니다.</> : <>Curious about AI?<br />We test it ourselves.</>}</h1>
+      <h1>{isKo ? 'AI 실험실' : 'AI Lab'}</h1>
       <p>{L('무인도에서 살아남는 AI, 미래를 맞히는 AI, 서로 속이는 AI. 만들고 돌려 본 기록과 그 과정에서 쓴 칼럼·뉴스를 모았습니다.', 'AIs that survive a desert island, forecast the future and deceive each other: the record of building and running them, with the columns and news written along the way.')}</p>
       <HomeSearch lang={lang} />
     </div>
@@ -56,55 +56,79 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     </div>
   </section>
 
-  <section data-tint="projects">
-    <h2 class="gh-h2">{L('프로젝트', 'Projects')} <a href={section('projects')}>{L(`전체 보기 · ${topProjects.length}개 →`, `All ${topProjects.length} projects →`)}</a></h2>
-    <div class="gh-row">
-      {cards.map((c) => (
-        <a class="gh-p gh-glass gh-ring" data-p={c.id} href={c.url}>
-          <span class="gh-tag">{c.yt ? L('▶ 영상 미리보기', '▶ Video preview') : L('페이지 미리보기', 'Page preview')}</span>
-          <span class="gh-ph"><img class="gh-base" src={c.thumb} width="720" height="480" alt="" loading="lazy" decoding="async" />{c.prev && <span class="gh-prev" style={`background-image:url(${c.prev})`}></span>}</span>
-          <h3>{c.name}</h3><p>{c.tagline}</p>
+  <section class="gh-sec" data-tint="projects">
+    <header class="gh-sh">
+      <div><span class="gh-eyebrow"><span class="gh-dot"></span>LIVE</span><h2>{L('지금 돌아가는 실험', 'Running right now')}</h2><p>{L('네 프로젝트 모두 지금도 돌아가는 중. 카드 속 숫자와 그래프는 이 페이지를 연 순간의 실제 값입니다.', 'All four are still running. The figures and charts on the cards are live as of the moment you opened this page.')}</p></div>
+      <a class="gh-more-link" href={section('projects')}>{L(`프로젝트 ${topProjects.length}개 전체 →`, `All ${topProjects.length} projects →`)}</a>
+    </header>
+    <div class="gh-bento">
+      {cards.map((c) => c.yt ? (
+        <a class="gh-b gh-b-rl gh-p gh-glass gh-ring" data-p={c.id} href={c.url}>
+          <span class="gh-ph"><img class="gh-base" src={c.thumb} width="720" height="480" alt="" loading="lazy" decoding="async" /></span>
+          <span class="gh-tag">{L('▶ 마우스를 올리면 영상', '▶ Hover to play')}</span>
+          <div class="gh-cap"><h3>{c.name}</h3><p>{c.tagline}</p><span class="gh-st"><span class="gh-dot"></span><span data-gh-st={c.id}>{c.st}</span></span></div>
+        </a>
+      ) : (
+        <a class={`gh-b gh-p gh-glass gh-ring gh-b-${c.id}`} data-p={c.id} href={c.url}>
+          <div class="gh-bh"><h3>{c.name}</h3><p>{c.tagline}</p></div>
+          <span class="gh-viz" data-gh-viz={c.id}><img src={c.thumb} width="720" height="480" alt="" loading="lazy" decoding="async" /></span>
           <span class="gh-st"><span class="gh-dot"></span><span data-gh-st={c.id}>{c.st}</span></span>
         </a>
       ))}
     </div>
   </section>
 
-  <section class="gh-duo" data-tint="column">
-    <!-- Filled by the Worker with the newest column from D1 (data-dynamic-feature). -->
-    <div class="gh-feat gh-glass" data-dynamic-feature data-kind="column">
-      <div class="gh-feat-tx"><span class="gh-pill">{L('칼럼', 'Columns')}</span><h3><a href={section('column')}>{L('한 가지 주제를 놓고 내 해석을 적은 글', 'One subject at a time, and how I read it')}</a></h3><div class="gh-seg"><a class="gh-read" href={section('column')}>{L('칼럼 열기 →', 'Open the columns →')}</a></div></div>
-    </div>
-    <div class="gh-list gh-glass">
-      <h2 class="gh-h2 gh-h2-sm">{L('뉴스', 'News')} <a href={blogPath('/', lang)}><span data-dynamic-total-wrap hidden><span data-dynamic-total></span>{L('편', ' posts')}</span> →</a></h2>
-      <!-- Filled by the Worker with the four newest news posts. -->
-      <ol class="gh-news" data-dynamic-latest-list data-thumbs data-limit="4"></ol>
+  <section class="gh-sec" data-tint="column">
+    <header class="gh-sh">
+      <div><h2>{L('읽을거리', 'Reading')}</h2><p>{L('칼럼은 한 가지 주제를 놓고 내 해석을 적은 글, 뉴스는 새로 나온 것과 바뀐 것을 찾아 정리한 글입니다.', 'Columns take one subject and give my reading of it; news posts look up what is new or changed and write it down.')}</p></div>
+      <a class="gh-more-link" href={section('column')}>{L('칼럼 전체 →', 'All columns →')}</a>
+    </header>
+    <div class="gh-readgrid">
+      <!-- Filled by the Worker with the newest column from D1 (data-dynamic-feature). -->
+      <div class="gh-feat gh-glass gh-ring" data-dynamic-feature data-kind="column">
+        <div class="gh-feat-tx"><span class="gh-pill">{L('칼럼', 'Columns')}</span><h3><a href={section('column')}>{L('한 가지 주제를 놓고 내 해석을 적은 글', 'One subject at a time, and how I read it')}</a></h3><div class="gh-seg"><a class="gh-read" href={section('column')}>{L('칼럼 열기 →', 'Open the columns →')}</a></div></div>
+      </div>
+      <div class="gh-newsbox gh-glass">
+        <div class="gh-nh"><b>{L('최신 뉴스', 'Latest news')}</b><a href={blogPath('/', lang)}><span data-dynamic-total-wrap hidden>{L('전체 ', 'All ')}<span data-dynamic-total></span>{L('편', '')} </span>→</a></div>
+        <!-- Filled by the Worker with the four newest news posts. -->
+        <ol class="gh-news" data-dynamic-latest-list data-thumbs data-limit="4"></ol>
+      </div>
     </div>
   </section>
 
-  <section class="gh-more" data-tint="projects">
-    <div class="gh-card gh-glass">
-      <h2 class="gh-h2 gh-h2-sm">{L('프로젝트 스토리', 'Project Stories')} <a href={section('stories')}>{L(`${stories.length}편 →`, `${stories.length} parts →`)}</a></h2>
-      <ol class="gh-mini">
-        {stories.slice(0, 3).map((part) => (
-          <li><a href={storyPath(part.id.split('/')[1], lang)}><img src={storyThumb(part.id.split('/')[1])} width="720" height="480" alt="" loading="lazy" decoding="async" /><span><small>{projectName(part.data.project)} · {L(`${part.data.part}편`, `Part ${part.data.part}`)}</small>{part.data.title}</span></a></li>
+  <section class="gh-sec" data-tint="stats">
+    <header class="gh-sh">
+      <div><h2>{L('만드는 과정', 'Behind the projects')}</h2><p>{L('프로젝트를 만들면서 쓴 스토리와 영상, 그리고 누구나 글을 남기는 게시판.', 'The stories and videos made along the way, and a board where anyone can post.')}</p></div>
+      <div class="gh-tabs gh-glass" role="tablist" aria-label={L('만드는 과정', 'Behind the projects')}>
+        <span class="gh-tab-ind" aria-hidden="true"></span>
+        <button type="button" role="tab" aria-selected="true" aria-controls="gh-tab-stories" data-tab="stories">{L('스토리', 'Stories')} <small>{stories.length}</small></button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="gh-tab-videos" data-tab="videos">{L('유튜브', 'YouTube')} <small>{homeVideos.length}</small></button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="gh-tab-community" data-tab="community">{L('커뮤니티', 'Community')} <small data-community-shown hidden><span data-community-total></span></small></button>
+      </div>
+    </header>
+    <div class="gh-panel" id="gh-tab-stories" role="tabpanel" data-panel="stories">
+      <div class="gh-tiles">
+        {stories.slice(0, 4).map((part) => (
+          <a class="gh-tile ring-on" href={storyPath(part.id.split('/')[1], lang)}><span class="taped"><img src={storyThumb(part.id.split('/')[1])} width="720" height="480" alt="" loading="lazy" decoding="async" /></span><small>{projectName(part.data.project)} · {L(`${part.data.part}편`, `Part ${part.data.part}`)}</small><b>{part.data.title}</b></a>
         ))}
-      </ol>
+      </div>
+      <a class="gh-more-link" href={section('stories')}>{L(`스토리 ${stories.length}편 전체 →`, `All ${stories.length} parts →`)}</a>
     </div>
-    <div class="gh-card gh-glass">
-      <h2 class="gh-h2 gh-h2-sm">{L('유튜브', 'YouTube')} <a href={youtubeChannel} rel="noopener">{L('채널 →', 'Channel →')}</a></h2>
-      <ol class="gh-mini">
-        {homeVideos.slice(0, 3).map((v) => (
-          <li><a href={videoUrl(v.id)} rel="noopener"><img src={`/images/youtube/long-${v.id}.webp`} width="640" height="360" alt="" loading="lazy" decoding="async" /><span><small>{videoTag(v.tag, lang)}</small>{isKo ? v.ko : v.en}</span></a></li>
+    <div class="gh-panel" id="gh-tab-videos" role="tabpanel" data-panel="videos" hidden>
+      <div class="gh-tiles">
+        {homeVideos.slice(0, 4).map((v) => (
+          <a class="gh-tile gh-vid ring-on" href={videoUrl(v.id)} rel="noopener"><span class="taped"><img src={`/images/youtube/long-${v.id}.webp`} width="640" height="360" alt="" loading="lazy" decoding="async" /><i aria-hidden="true"></i></span><small>{videoTag(v.tag, lang)}</small><b>{isKo ? v.ko : v.en}</b></a>
         ))}
-      </ol>
+      </div>
+      <a class="gh-more-link" href={youtubeChannel} rel="noopener">{L('유튜브 채널 →', 'YouTube channel →')}</a>
     </div>
-    <div class="gh-card gh-glass">
-      <h2 class="gh-h2 gh-h2-sm">{L('커뮤니티', 'Community')} <a href={section('community')}><span data-community-shown hidden><span data-community-total></span>{L('개', ' posts')}</span> →</a></h2>
-      <!-- Filled by the Worker with the newest board posts. -->
-      <ol class="gh-comm" data-community-latest data-limit="4"></ol>
-      <p class="gh-empty" data-community-empty>{L('아직 글이 없음. 프로젝트 얘기든 궁금한 AI 얘기든 첫 글을 남겨 주세요.', 'No posts yet. Questions about the projects or AI in general are welcome; be the first.')}</p>
-      <a class="gh-write" href={section('community')}>{L('로그인 없이 글 쓰러 가기 →', 'Write a post, no account needed →')}</a>
+    <div class="gh-panel" id="gh-tab-community" role="tabpanel" data-panel="community" hidden>
+      <div class="gh-commbox gh-glass">
+        <!-- Filled by the Worker with the newest board posts. -->
+        <ol class="gh-comm" data-community-latest data-limit="6"></ol>
+        <p class="gh-empty" data-community-empty>{L('아직 글이 없음. 프로젝트 얘기든 궁금한 AI 얘기든 첫 글을 남겨 주세요.', 'No posts yet. Questions about the projects or AI in general are welcome; be the first.')}</p>
+        <a class="gh-write" href={section('community')}>{L('로그인 없이 글 쓰러 가기 →', 'Write a post, no account needed →')}</a>
+      </div>
     </div>
   </section>
 
@@ -113,7 +137,6 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     {cv.stats.filter((s) => s.id !== 'papers').map((s) => <div><b data-gh-count={`${s.n}${s.s}`}>{s.n}{s.s}</b><small>{isKo ? s.ko : s.en}</small></div>)}
   </section>
 </div>
-<div class="gh-peek gh-glass" data-gh-peek aria-hidden="true"><span></span><small></small></div>
 <script is:inline type="application/json" id="gh-data" set:html={json}></script>
 
 <style is:inline>
@@ -124,19 +147,9 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 @property --gx1 { syntax: '<percentage>'; inherits: false; initial-value: 12%; }
 @property --gx2 { syntax: '<percentage>'; inherits: false; initial-value: 88%; }
 @property --gy3 { syntax: '<percentage>'; inherits: false; initial-value: 85%; }
-html:has(.gh) {
-  --g-bg: #f6f5f9; --glass: rgba(255,255,255,.55); --glass-thin: rgba(255,255,255,.4); --edge: rgba(255,255,255,.75); --inset: rgba(255,255,255,.9);
-  --shadow: rgba(40,40,80,.25); --solid: #10131a; --solid-ink: #fff; --sweep: rgba(255,255,255,.55); --live: #16b06e;
-  --gpt: #ff7a45; --gem: #8b5cf6; --cla: #5b8cff; --g-line: rgba(16,19,26,.08);
-  background: var(--g-bg);
-}
-html[data-theme="dark"]:has(.gh) {
-  --g-bg: #0a0d15; --glass: rgba(24,29,43,.55); --glass-thin: rgba(24,29,43,.4); --edge: rgba(255,255,255,.10); --inset: rgba(255,255,255,.08);
-  --shadow: rgba(0,0,0,.55); --solid: #f2f4fa; --solid-ink: #0b0e16; --sweep: rgba(255,255,255,.12); --live: #3ddc97;
-  --gpt: #ff8a5c; --gem: #a585ff; --cla: #7aa2ff; --g-line: rgba(255,255,255,.08);
-}
-body:has(.gh) { background: transparent; }
-body:has(.gh) .site-footer { background: transparent; border-top-color: var(--g-line); }
+html:has(.gh) { --g-bg: var(--bg); --g-line: var(--line); --sweep: rgba(255,255,255,.55); --live: #16b06e; }
+html[data-theme="dark"]:has(.gh) { --sweep: rgba(255,255,255,.12); --live: #3ddc97; }
+body:has(.gh)::before { display: none; }
 
 /* Background: only the three AI colours; each section brings a different one forward. */
 .gh-aurora { position: fixed; inset: 0; z-index: -1; pointer-events: none;
@@ -153,31 +166,9 @@ html[data-theme="dark"] .gh-aurora[data-tint="projects"] { --a1: #1d2f72; --a2: 
 html[data-theme="dark"] .gh-aurora[data-tint="column"] { --a1: #6a2f1a; --a2: #4f2416; --a3: #3a2172; --a4: #1c2d6e; }
 html[data-theme="dark"] .gh-aurora[data-tint="stats"] { --a1: #3e2378; --a2: #1c2d6e; --a3: #2e1d5e; --a4: #4f2416; }
 
-.gh-glass, body:has(.gh) .header-inner { background: var(--glass); border: 1px solid var(--edge); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+.gh-glass { background: var(--glass); border: 1px solid var(--edge); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
   box-shadow: 0 1px 0 var(--inset) inset, 0 20px 50px -20px var(--shadow); }
-
-/* The site header becomes a floating glass pill on the home. */
-body:has(.gh) .site-header { position: sticky; top: 14px; z-index: 30; border: 0; transition: top .35s; }
-body:has(.gh) .header-inner { width: max-content; max-width: calc(100% - 24px); min-height: 0; margin-top: 14px; padding: 6px 8px 6px 16px; gap: .6rem; border-radius: 999px; transition: padding .35s, background-color .35s; }
-body:has(.gh) .site-header.is-small { top: 8px; }
-body:has(.gh) .site-header.is-small .header-inner { padding-block: 4px; background-color: var(--glass-thin); }
-body:has(.gh) .brand { font-size: 1.15rem; align-items: center; gap: 7px; }
-body:has(.gh) .main-nav { position: relative; margin-left: .4rem; gap: 2px; font-size: .84rem; font-weight: 600; letter-spacing: 0; }
-body:has(.gh) .main-nav a { position: relative; z-index: 1; padding: 8px 14px; border-radius: 999px; color: var(--muted); white-space: nowrap; transition: color .2s; }
-body:has(.gh) .main-nav a:hover, body:has(.gh) .main-nav a.is-hot { color: var(--solid-ink); }
-body:has(.gh) .header-actions { margin-left: .2rem; }
-body:has(.gh) .lang-switcher { border-color: var(--g-line); }
-.gh-ind { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: 999px; background: var(--solid); opacity: 0; z-index: 0;
-  transition: left .26s cubic-bezier(.3,.8,.25,1.25), width .26s cubic-bezier(.3,.8,.25,1.25), transform .2s, opacity .2s; }
-.gh-ind.on { opacity: 1; } .gh-ind.stretch { transform: scaleY(.82); }
-
-/* Header logo: the tetrahedron seen from above, one face per AI. */
-.gh-tetra { width: 20px; height: 20px; overflow: visible; animation: gh-spin 40s linear infinite; }
-.gh-tetra polygon { stroke: var(--g-bg); stroke-width: .9; stroke-linejoin: round; }
-.gh-tetra .f0 { fill: var(--gpt); } .gh-tetra .f1 { fill: var(--gem); } .gh-tetra .f2 { fill: var(--cla); }
-.gh-tetra.wait { opacity: 0; }
-.brand:hover .gh-tetra { animation-duration: 3s; }
-@keyframes gh-spin { to { transform: rotate(360deg); } }
+.brand-tetra.wait { opacity: 0; }
 .gh-assemble { position: fixed; z-index: 45; pointer-events: none; width: 240px; height: 240px; left: calc(50% - 120px); top: calc(50% - 120px); transition: transform .9s cubic-bezier(.6,0,.2,1), opacity .9s; }
 .gh-shard { position: absolute; inset: 0; transform-origin: var(--ox) var(--oy); opacity: 0;
   background: linear-gradient(140deg, rgba(255,255,255,.6), rgba(255,255,255,0) 55%), color-mix(in srgb, var(--fc) 62%, transparent);
@@ -195,7 +186,7 @@ body:has(.gh) .lang-switcher { border-color: var(--g-line); }
 .gh-h2-sm { font-size: 22px; margin-bottom: 8px; }
 
 .gh-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; padding: 64px 0 50px; }
-.gh-hero h1 { font-size: clamp(44px, 5.2vw, 72px); line-height: 1.04; letter-spacing: -.05em; margin: 0 0 20px; font-weight: 800; word-break: keep-all; }
+.gh-hero h1 { font-size: clamp(56px, 7.4vw, 108px); line-height: 1.04; letter-spacing: -.05em; margin: 0 0 20px; font-weight: 800; word-break: keep-all; }
 .gh-hero-copy > p { font-size: 18px; color: var(--muted); line-height: 1.6; margin: 0 0 26px; max-width: 520px; word-break: keep-all; }
 .gh .home-search { margin: 0; width: min(100%, 520px); }
 .gh .home-search .search-input { width: 100%; padding: 17px 20px; border-radius: 20px; font-size: 15px; color: var(--ink); background: var(--glass); border: 1px solid var(--edge);
@@ -236,79 +227,141 @@ html[data-theme="light"] .gh-pop { background: rgba(255,255,255,.86); } html[dat
 .gh-bars s em { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
 .gh-bars b { text-align: right; font-variant-numeric: tabular-nums; }
 
+/* Sections below the hero: a title row (title, one line on what it is, a link or tabs) above each block. */
+.gh-sec { margin: 0 0 96px; }
+.gh-sh { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin: 0 0 24px; }
+.gh-sh h2 { margin: 6px 0 8px; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -.045em; font-weight: 800; }
+.gh-sh p { margin: 0; max-width: 600px; color: var(--muted); font-size: 15.5px; line-height: 1.6; word-break: keep-all; }
+.gh-eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--live); font-size: 12px; font-weight: 800; letter-spacing: .16em; }
+.gh-more-link { flex: none; font-size: 14px; font-weight: 600; color: var(--muted) !important; transition: color .2s; }
+.gh-more-link:hover { color: var(--ink) !important; }
+.gh-panel > .gh-more-link { display: inline-block; margin-top: 18px; }
+
 /* Hover: a three-colour band on the glass edge that faces the cursor, and a sweep of the same colours. */
 .gh-ring::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 3;
   background: conic-gradient(from var(--ang, 0deg), var(--gpt), var(--gem), var(--cla), transparent 62%, transparent 88%, var(--gpt));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: var(--ro, 0); transition: opacity .35s; }
+.gh-ring:hover { --ro: 1; }
 
-.gh-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 56px; }
-.gh-p { position: relative; display: block; border-radius: 26px; padding: 10px; overflow: hidden; transition: transform .4s cubic-bezier(.2,.85,.2,1), box-shadow .4s; }
-.gh-p:hover, .gh-p.live { --ro: 1; transform: translateY(-6px); box-shadow: 0 1px 0 var(--inset) inset, 0 34px 60px -26px var(--shadow); }
-.gh-ph { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; background: var(--g-line); }
+/* Live board: the simulations as one big card, the three AI contests each drawn from their live data. */
+.gh-bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 310px 310px; gap: 18px; }
+.gh-b { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 20px 22px 18px; border-radius: 28px; overflow: hidden; transition: transform .4s cubic-bezier(.2,.85,.2,1), box-shadow .4s; }
+.gh-b:hover, .gh-b.live { --ro: 1; transform: translateY(-6px); box-shadow: 0 1px 0 var(--inset) inset, 0 34px 60px -26px var(--shadow); }
+.gh-b-rl { grid-column: 1 / 3; grid-row: 1 / 3; padding: 10px; }
+.gh-b-ai-oracle-benchmark { grid-column: 3 / 5; }
+.gh-b h3 { margin: 0; font-size: 19px; line-height: 1.3; letter-spacing: -.03em; word-break: keep-all; }
+.gh-b p { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; word-break: keep-all; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.gh-st { display: flex; align-items: center; gap: 8px; margin-top: auto; font-size: 12.5px; font-weight: 650; line-height: 1.4; }
+.gh-viz { position: relative; flex: 1; min-height: 0; margin: 14px 0 12px; display: flex; flex-direction: column; justify-content: center; }
+.gh-viz > img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 14px; opacity: .35; }
+.gh-ph { position: absolute; inset: 10px; display: block; border-radius: 20px; overflow: hidden; background: var(--g-line); }
 .gh-ph > *, .gh-ph iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.gh-base { object-fit: cover; object-position: top; }
-.gh-prev { background-size: 100% auto; background-position: 50% 0%; opacity: 0; transition: opacity .35s, background-position 0s .4s; }
-.gh-p:hover .gh-prev, .gh-p.live .gh-prev { opacity: 1; background-position: 50% 100%; transition: opacity .35s, background-position 9s linear .35s; }
+.gh-base { object-fit: cover; object-position: center; transition: transform .8s cubic-bezier(.2,.85,.2,1); }
+.gh-b-rl:hover .gh-base { transform: scale(1.04); }
 .gh-ph iframe { opacity: 0; transition: opacity .5s; transform: scale(1.36); pointer-events: none; }
 .gh-ph iframe.on { opacity: 1; }
-.gh-p::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; transform: translateX(-120%);
+.gh-cap { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 2; padding: 70px 22px 18px; border-radius: 0 0 20px 20px; color: #fff; background: linear-gradient(transparent, rgba(6,8,14,.82)); }
+.gh-cap h3 { font-size: 26px; } .gh-cap p { color: rgba(255,255,255,.78); font-size: 14.5px; } .gh-cap .gh-st { margin-top: 12px; }
+.gh-tag { position: absolute; left: 24px; top: 24px; z-index: 2; font-size: 11.5px; font-weight: 700; padding: 6px 10px; border-radius: 999px; background: rgba(10,13,21,.6); color: #fff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.gh-p::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; transform: translateX(-120%); z-index: 4;
   background: linear-gradient(105deg, transparent 36%, color-mix(in srgb, var(--gpt) 28%, transparent) 44%, var(--sweep) 49%, color-mix(in srgb, var(--gem) 28%, transparent) 54%, color-mix(in srgb, var(--cla) 30%, transparent) 59%, transparent 66%); }
 .gh-p:hover::after, .gh-p.live::after { transform: translateX(120%); transition: transform 1s cubic-bezier(.3,.6,.2,1); }
-.gh-p h3 { margin: 14px 8px 4px; font-size: 18px; letter-spacing: -.03em; word-break: keep-all; }
-.gh-p p { margin: 0 8px 8px; color: var(--muted); font-size: 13.5px; line-height: 1.5; word-break: keep-all; }
-.gh-st { display: flex; align-items: center; gap: 7px; margin: 0 8px 8px; font-size: 12px; font-weight: 600; line-height: 1.4; }
-.gh-tag { position: absolute; left: 20px; top: 20px; z-index: 2; font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 999px; background: rgba(10,13,21,.6); color: #fff; backdrop-filter: blur(8px); opacity: 0; transform: translateY(-4px); transition: .3s; }
-.gh-p:hover .gh-tag, .gh-p.live .gh-tag { opacity: 1; transform: none; }
+/* Oracle: each AI's score as a bar from zero (left of the line is below the market baseline). */
+.gh-obars { display: grid; gap: 12px; }
+.gh-obars div { display: grid; grid-template-columns: 112px 1fr 52px; gap: 12px; align-items: center; font-size: 13.5px; font-weight: 600; }
+.gh-obars s { position: relative; height: 10px; border-radius: 5px; background: var(--g-line); text-decoration: none; }
+.gh-obars s::after { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--muted); opacity: .5; }
+.gh-obars em { position: absolute; top: 0; bottom: 0; border-radius: 5px; transform-origin: var(--o, left); animation: gh-grow 1s cubic-bezier(.2,.85,.2,1) both; }
+.gh-obars b { text-align: right; font-variant-numeric: tabular-nums; font-size: 15px; }
+.gh-vnote { margin-top: 12px; color: var(--muted); font-size: 12px; }
+@keyframes gh-grow { from { transform: scaleX(0); } }
+/* Mafia: the eight seats; the dead are crossed out, colours show the maker once the game is over. */
+.gh-seats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.gh-seats i { display: grid; place-items: center; aspect-ratio: 1; border-radius: 14px; font: normal 800 17px/1 var(--font-sans); color: #fff; background: var(--live); animation: gh-pop .5s cubic-bezier(.2,.85,.2,1.3) both; }
+.gh-seats i.dead { background: var(--g-line); color: var(--muted); text-decoration: line-through; }
+.gh-seats i.g { background: var(--gpt); } .gh-seats i.m { background: var(--gem); } .gh-seats i.c { background: var(--cla); }
+.gh-seats i.dead.g, .gh-seats i.dead.m, .gh-seats i.dead.c { opacity: .35; color: #fff; }
+@keyframes gh-pop { from { transform: scale(.4); opacity: 0; } }
+/* Stock duel: return since the start, one line per AI and a dashed S&P 500. */
+.gh-chart { flex: 1; width: 100%; min-height: 70px; overflow: visible; animation: gh-wipe 1.4s cubic-bezier(.3,.6,.2,1) both; }
+.gh-chart polyline { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.gh-chart .spy { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 4 4; opacity: .8; }
+.gh-chart line { stroke: var(--muted); stroke-width: 1; opacity: .35; vector-effect: non-scaling-stroke; }
+@keyframes gh-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.gh-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 11.5px; color: var(--muted); }
+.gh-legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--c); }
+.gh-legend b { color: var(--ink); font-weight: 700; }
 
-.gh-duo { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; margin-bottom: 18px; }
-.gh-feat { border-radius: 30px; padding: 12px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
-.gh-feat-ph { position: relative; display: block; align-self: center; aspect-ratio: 3 / 2; border-radius: 22px; overflow: hidden; background: #0b0e16; }
+/* Reading: the newest column large on the left, the four newest news posts as tiles on the right. */
+.gh-readgrid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; }
+.gh-feat { position: relative; display: flex; flex-direction: column; border-radius: 30px; padding: 12px; }
+.gh-feat-ph { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: #0b0e16; }
 .gh-feat-ph > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; transition: opacity .5s, transform .6s cubic-bezier(.2,.85,.2,1); }
+.gh-feat:hover .gh-feat-ph img { transform: scale(1.03); }
 .gh-feat-ph iframe { opacity: 0; transform: scale(.96); }
 .gh-feat.video .gh-feat-ph iframe { opacity: 1; transform: none; }
 .gh-feat.video .gh-feat-ph img { opacity: 0; transform: scale(1.05); }
-.gh-feat-tx { padding: 18px 10px; display: flex; flex-direction: column; }
-.gh-feat-tx:only-child { grid-column: 1 / -1; }
-.gh-pill { display: inline-block; font-size: 12px; padding: 5px 10px; border-radius: 999px; background: var(--solid); color: var(--solid-ink); width: max-content; }
-.gh-feat h3 { font-size: 26px; line-height: 1.3; letter-spacing: -.03em; margin: 14px 0 10px; word-break: keep-all; }
-.gh-feat p { color: var(--muted); line-height: 1.6; margin: 0 0 18px; font-size: 15px; word-break: keep-all; }
+.gh-feat-tx { flex: 1; padding: 20px 14px 10px; display: flex; flex-direction: column; }
+.gh-pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; background: var(--solid); color: var(--solid-ink); width: max-content; }
+.gh-feat h3 { font-size: clamp(22px, 2.2vw, 28px); line-height: 1.3; letter-spacing: -.035em; margin: 14px 0 10px; word-break: keep-all; }
+.gh-feat p { color: var(--muted); line-height: 1.65; margin: 0 0 18px; font-size: 15px; word-break: keep-all; }
 .gh-seg { margin-top: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-.gh-seg a, .gh-seg button { padding: 10px 14px; border-radius: 14px; font: 600 14px/1.2 var(--font-sans); border: 1px solid var(--g-line); background: none; color: var(--ink); cursor: pointer; transition: background-color .2s; }
+.gh-seg a, .gh-seg button { padding: 10px 15px; border-radius: 14px; font: 600 14px/1.2 var(--font-sans); border: 1px solid var(--g-line); background: none; color: var(--ink); cursor: pointer; transition: background-color .2s; }
 .gh-seg .gh-read { background: var(--solid); color: var(--solid-ink) !important; border-color: transparent; }
 .gh-seg button[aria-pressed="true"] { background: var(--g-line); }
-.gh-list, .gh-card { border-radius: 30px; padding: 22px 24px; }
-.gh-news, .gh-comm, .gh-mini { list-style: none; margin: 0; padding: 0; }
-.gh .gh-news .latest-row { display: grid; grid-template-columns: 74px 1fr 62px; grid-template-areas: "date title thumb"; gap: 14px; align-items: center; padding: 12px 8px; margin: 0 -8px; border-radius: 14px; border-bottom: 1px solid var(--g-line); transition: background-color .2s; }
-.gh .gh-news li:last-child .latest-row { border-bottom-color: transparent; }
-.gh .gh-news .latest-row:hover { background: var(--g-line); }
-.gh .gh-news time { grid-area: date; font-size: 12px; color: var(--muted); }
+.gh-newsbox { border-radius: 30px; padding: 20px 20px 18px; }
+.gh-nh { display: flex; justify-content: space-between; align-items: baseline; margin: 0 4px 14px; }
+.gh-nh b { font-size: 17px; letter-spacing: -.02em; } .gh-nh a { font-size: 13.5px; color: var(--muted) !important; }
+.gh-news, .gh-comm { list-style: none; margin: 0; padding: 0; }
+.gh .gh-news { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 14px; }
+.gh .gh-news .latest-row { display: flex; flex-direction: column; align-items: stretch; text-align: left; gap: 6px; padding: 0; margin: 0; border: 0; border-radius: 0; background: none; }
+.gh .gh-news .latest-thumb { order: -1; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 16px; box-shadow: 0 0 0 1px var(--g-line); transition: transform .4s cubic-bezier(.2,.85,.2,1); }
+.gh .gh-news .latest-row:hover .latest-thumb { transform: translateY(-4px); }
+.gh .gh-news time { font-size: 11.5px; color: var(--muted); }
 .gh .gh-news .latest-cat { display: none; }
-.gh .gh-news .latest-title { grid-area: title; font-weight: 600; font-size: 15px; line-height: 1.35; word-break: keep-all; }
-.gh .gh-news .latest-thumb { grid-area: thumb; width: 62px; height: 46px; border-radius: 10px; object-fit: cover; box-shadow: none; }
-.gh .gh-comm .latest-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 0; border-bottom: 1px solid var(--g-line); }
-.gh .gh-comm time { order: 3; font-size: 11.5px; color: var(--muted); }
-.gh .gh-comm .latest-cat { order: 2; font-size: 11.5px; color: var(--muted); text-align: right; }
-.gh .gh-comm .latest-title { order: 1; grid-column: 1 / -1; font-weight: 600; font-size: 14.5px; line-height: 1.4; }
-.gh-empty { margin: 10px 0 0; padding: 18px; border-radius: 16px; background: var(--g-line); color: var(--muted); font-size: 14px; line-height: 1.6; word-break: keep-all; }
-.gh-write { display: inline-block; margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--muted) !important; }
-.gh-more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 56px; }
-.gh-mini a { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--g-line); }
-.gh-mini li:last-child a { border-bottom: 0; }
-.gh-mini img { width: 84px; height: 56px; object-fit: cover; border-radius: 10px; }
-.gh-mini span { display: grid; gap: 2px; font-weight: 600; font-size: 14px; line-height: 1.35; word-break: keep-all; }
-.gh-mini small { color: var(--muted); font-size: 11.5px; font-weight: 600; }
-.gh-mini a:hover span { color: var(--muted); }
+.gh .gh-news .latest-title { font-weight: 650; font-size: 14.5px; line-height: 1.4; word-break: keep-all; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Behind the projects: tabs with a sliding pill; tiles for stories and videos, the board as a list. */
+.gh-tabs { position: relative; flex: none; display: inline-flex; padding: 4px; border-radius: 999px; }
+.gh-tabs button { position: relative; z-index: 1; padding: 9px 16px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 600 14px/1 var(--font-sans); cursor: pointer; transition: color .25s; }
+.gh-tabs button small { margin-left: 3px; font-size: 11.5px; opacity: .7; }
+.gh-tabs button[aria-selected="true"] { color: var(--solid-ink); }
+.gh-tab-ind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: 0; border-radius: 999px; background: var(--solid); transition: left .35s cubic-bezier(.3,.8,.25,1.15), width .35s cubic-bezier(.3,.8,.25,1.15); }
+.gh-panel { animation: gh-in .5s cubic-bezier(.2,.85,.2,1); }
+.gh-panel[hidden] { display: none; }
+@keyframes gh-in { from { opacity: 0; transform: translateY(10px); } }
+.gh-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.gh-tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.gh-tile .taped { aspect-ratio: 3 / 2; margin-bottom: 8px; }
+.gh-vid .taped { aspect-ratio: 16 / 9; }
+.gh-vid .taped i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(10,13,21,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: transform .3s; }
+.gh-vid .taped i::after { content: ""; position: absolute; left: 18px; top: 14px; border: 9px solid transparent; border-left: 14px solid #fff; border-right: 0; }
+.gh-vid:hover .taped i { transform: scale(1.12); }
+.gh-tile small { color: var(--muted); font-size: 12px; font-weight: 650; }
+.gh-tile b { font-size: 15.5px; line-height: 1.4; letter-spacing: -.02em; word-break: keep-all; transition: color .2s; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.gh-tile:hover b { color: var(--accent); }
+.gh-commbox { border-radius: 28px; padding: 14px 26px 22px; }
+.gh .gh-comm { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+.gh .gh-comm .latest-row { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: baseline; padding: 14px 4px; margin: 0; border-radius: 0; border-bottom: 1px solid var(--g-line); }
+.gh .gh-comm .latest-title { order: 1; font-weight: 600; font-size: 15px; line-height: 1.4; }
+.gh .gh-comm .latest-cat { order: 2; font-size: 12px; color: var(--muted); }
+.gh .gh-comm time { order: 3; font-size: 12px; color: var(--muted); }
+.gh-empty { margin: 10px 0 0; padding: 22px; border-radius: 18px; background: var(--g-line); color: var(--muted); font-size: 14.5px; line-height: 1.6; word-break: keep-all; }
+.gh-write { display: inline-block; margin-top: 14px; font-size: 14px; font-weight: 650; color: var(--ink) !important; }
+
+/* Sections rise in once as they come on screen (only when JS runs and motion is allowed). */
+.gh-rv { opacity: 0; transform: translateY(28px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.85,.2,1); }
+.gh-rv.in { opacity: 1; transform: none; }
+.gh-rv .gh-b, .gh-rv .gh-tile { transition: opacity .7s ease, transform .7s cubic-bezier(.2,.85,.2,1), box-shadow .4s; }
+.gh-rv:not(.in) .gh-b, .gh-rv:not(.in) .gh-tile { opacity: 0; transform: translateY(20px); }
+.gh-rv.in :is(.gh-b, .gh-tile):nth-child(2) { transition-delay: .08s; } .gh-rv.in :is(.gh-b, .gh-tile):nth-child(3) { transition-delay: .16s; } .gh-rv.in :is(.gh-b, .gh-tile):nth-child(4) { transition-delay: .24s; }
+.gh-rv.in .gh-b:hover { transition-delay: 0s; }
 
 .gh-stats { border-radius: 30px; padding: 30px; display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 20px; align-items: end; margin-bottom: 64px; }
 .gh-stats h3 { font-size: 24px; margin: 0; letter-spacing: -.03em; line-height: 1.3; }
 .gh-stats h3 small { display: block; margin-top: 8px; font-size: 14px; font-weight: 500; color: var(--muted); }
 .gh-stats b { font-size: 44px; letter-spacing: -.05em; display: block; font-variant-numeric: tabular-nums; }
 .gh-stats div small { color: var(--muted); }
-
-.gh-peek { position: fixed; left: 0; top: 0; z-index: 30; width: 300px; padding: 8px; border-radius: 20px; pointer-events: none; opacity: 0; transform: scale(.9); transition: opacity .2s, transform .25s cubic-bezier(.2,.85,.2,1.2); }
-.gh-peek.on { opacity: 1; transform: none; }
-.gh-peek span { display: block; aspect-ratio: 16 / 9; border-radius: 14px; background-size: cover; background-position: center; }
-.gh-peek small { display: block; padding: 8px 6px 2px; color: var(--muted); font-size: 12px; }
 
 @media (max-width: 980px) {
   .gh { width: min(100% - 2rem, 1280px); }
@@ -318,25 +371,27 @@ html[data-theme="light"] .gh-pop { background: rgba(255,255,255,.86); } html[dat
   .gh-slot.left { left: 0; top: 30px; width: 62%; height: 170px; }
   .gh-slot.right { left: 38%; top: 0; width: 62%; height: 170px; }
   .k1 { left: 0; bottom: 0; } .k2 { display: none; }
-  .gh-row { grid-template-columns: 1fr 1fr; gap: 12px; }
-  .gh-p h3 { font-size: 15px; } .gh-p p { display: none; }
-  .gh-duo, .gh-more { grid-template-columns: 1fr; }
-  .gh-feat { grid-template-columns: 1fr; }
+  .gh-sec { margin-bottom: 64px; }
+  .gh-sh { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .gh-bento { grid-template-columns: 1fr 1fr; grid-template-rows: 340px 280px 280px; gap: 12px; }
+  .gh-b-rl { grid-column: 1 / -1; grid-row: auto; }
+  .gh-b-ai-oracle-benchmark { grid-column: 1 / -1; }
+  .gh-readgrid { grid-template-columns: 1fr; }
+  .gh-tiles { grid-template-columns: 1fr 1fr; }
+  .gh .gh-comm { grid-template-columns: 1fr; }
   .gh-stats { grid-template-columns: 1fr 1fr; }
   .gh-stats h3 { grid-column: 1 / -1; }
-  body:has(.gh) .main-nav { scrollbar-width: none; }
 }
-@media (max-width: 860px) {
-  /* The menu wraps onto a second row here, so the pill becomes a rounded glass panel. */
-  body:has(.gh) .site-header { top: 8px; }
-  body:has(.gh) .header-inner { width: calc(100% - 20px); max-width: none; margin-top: 8px; padding: 8px 10px 4px 14px; border-radius: 22px; gap: 0 .6rem; }
-  body:has(.gh) .header-actions { margin-left: auto; }
-  body:has(.gh) .main-nav { margin: 4px 0 0; padding: 4px 0 0; border-top-color: var(--g-line); justify-content: flex-start; gap: 0; overflow-x: auto; }
-  body:has(.gh) .main-nav a { padding: 7px 10px; min-height: 0; font-size: .8rem; }
-  body:has(.gh) .site-header.is-small .header-inner { padding-block: 4px 2px; }
+@media (hover: none) { .gh-tag { display: none; } }
+@media (max-width: 560px) {
+  .gh-bento { grid-template-columns: 1fr; grid-template-rows: 340px repeat(3, auto); }
+  .gh-b:not(.gh-b-rl) .gh-viz { min-height: 170px; }
+  .gh-cap h3 { font-size: 21px; }
+  .gh-obars div { grid-template-columns: 92px 1fr 44px; font-size: 12.5px; }
+  .gh-tabs { width: 100%; } .gh-tabs button { flex: 1; padding-inline: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gh *, .gh *::before, .gh *::after, .gh-aurora, .gh-tetra, .gh-ind { animation: none !important; transition-duration: .01ms !important; }
+  .gh *, .gh *::before, .gh *::after, .gh-aurora { animation: none !important; transition-duration: .01ms !important; }
 }
 </style>
 
@@ -363,39 +418,6 @@ html[data-theme="light"] .gh-pop { background: rgba(255,255,255,.86); } html[dat
   const tintIO = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) aurora.dataset.tint = e.target.dataset.tint; }), { rootMargin: '-45% 0px -45% 0px' });
   $$('.gh [data-tint]').forEach((s) => tintIO.observe(s));
 
-  // ---------- Header: glass pill, sliding indicator, shrinks on scroll, theme switch spreads from the button ----------
-  const header = $('.site-header'), nav = $('.main-nav'), links = $$('.main-nav a');
-  if (nav && links.length) {
-    const ind = document.createElement('span');
-    ind.className = 'gh-ind'; nav.prepend(ind);
-    let cur = null, tm = 0;
-    const move = (el) => {
-      if (!el) { ind.classList.remove('on'); links.forEach((a) => a.classList.remove('is-hot')); cur = null; return; }
-      ind.classList.add('on');
-      if (cur && cur !== el && !reduce) {
-        const l = Math.min(cur.offsetLeft, el.offsetLeft), r = Math.max(cur.offsetLeft + cur.offsetWidth, el.offsetLeft + el.offsetWidth);
-        ind.style.left = l + 'px'; ind.style.width = (r - l) + 'px'; ind.classList.add('stretch');
-        clearTimeout(tm); tm = setTimeout(() => { ind.style.left = el.offsetLeft + 'px'; ind.style.width = el.offsetWidth + 'px'; ind.classList.remove('stretch'); }, 140);
-      } else { ind.style.left = el.offsetLeft + 'px'; ind.style.width = el.offsetWidth + 'px'; }
-      links.forEach((a) => a.classList.toggle('is-hot', a === el)); cur = el;
-    };
-    links.forEach((a) => a.addEventListener('pointerenter', () => move(a)));
-    nav.addEventListener('pointerleave', () => move(null));
-  }
-  addEventListener('scroll', () => header?.classList.toggle('is-small', scrollY > 40), { passive: true });
-  // Runs before the layout's own toggle handler and replaces it with a circle spreading from the button.
-  document.addEventListener('click', (e) => {
-    const toggle = e.target.closest?.('.theme-toggle');
-    if (!toggle || !document.startViewTransition || reduce) return;
-    e.stopPropagation();
-    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    const b = toggle.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
-    const vt = document.startViewTransition(() => { root.dataset.theme = next; try { localStorage.setItem('theme', next); } catch (_) {} });
-    vt.ready.then(() => {
-      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-      root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
-    });
-  }, true);
   // Ctrl/Cmd K or / jumps to the search box.
   const search = $('.gh .search-input');
   addEventListener('keydown', (e) => {
@@ -407,13 +429,10 @@ html[data-theme="light"] .gh-pop { background: rgba(255,255,255,.86); } html[dat
 
   // ---------- Tetrahedron logo: twelve glass shards (four per face, one AI colour per face) assemble and dock ----------
   const brand = $('.site-header .brand');
-  const tetra = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  tetra.setAttribute('viewBox', '-10 -10 20 20'); tetra.setAttribute('class', 'gh-tetra wait'); tetra.setAttribute('aria-hidden', 'true');
-  tetra.innerHTML = '<polygon class="f0" points="0,-9 0,0 -7.8,4.5"/><polygon class="f1" points="0,-9 7.8,4.5 0,0"/><polygon class="f2" points="-7.8,4.5 0,0 7.8,4.5"/>';
-  brand?.prepend(tetra);
+  const tetra = brand?.querySelector('.brand-tetra');
   let busy = false;
   const assemble = () => {
-    if (busy || !brand) return;
+    if (busy || !brand || !tetra) return;
     if (reduce) { tetra.classList.remove('wait'); return; }
     busy = true; tetra.classList.add('wait');
     const P = { t: [50, 5], r: [89, 72.5], l: [11, 72.5], c: [50, 50] };
@@ -443,7 +462,7 @@ html[data-theme="light"] .gh-pop { background: rgba(255,255,255,.86); } html[dat
   };
   // Once per visit; the logo replays it when clicked on the home itself.
   let seen = false; try { seen = sessionStorage.getItem('gh-assembled') === '1'; sessionStorage.setItem('gh-assembled', '1'); } catch (_) {}
-  if (seen) tetra.classList.remove('wait'); else setTimeout(assemble, 300);
+  if (!seen && !reduce && tetra) { tetra.classList.add('wait'); setTimeout(assemble, 300); }
   brand?.addEventListener('click', (e) => { if (location.pathname === brand.pathname) { e.preventDefault(); assemble(); } });
 
   // ---------- Hero: tilting cards, bring a card to the front, live chips ----------
@@ -490,6 +509,7 @@ html[data-theme="light"] .gh-pop { background: rgba(255,255,255,.86); } html[dat
       pop.innerHTML = L && L.pop ? L.pop() : '';
     });
   };
+  const viz = (id, html) => { const el = $(`[data-gh-viz="${id}"]`); if (el) el.innerHTML = html; };
   const status = (id, text) => { const el = $(`[data-gh-st="${id}"]`); if (el && text) el.textContent = text; };
   live['rl-simulation'] = {
     chip: () => T('Peppo 주차 시도 274,919번', 'Peppo’s parking attempt 274,919'),
@@ -507,6 +527,7 @@ html[data-theme="light"] .gh-pop { background: rgba(255,255,255,.86); } html[dat
       chip: () => over ? T(`마피아 게임 ${n} · ${g.day}일차 ${won}`, `Mafia game ${n} · day ${g.day}, ${won}`) : T(`마피아 게임 ${n} · ${g.day}일차 진행 중`, `Mafia game ${n} · day ${g.day} in play`),
       pop: () => `<h4>${T(`게임 ${n} · ${g.day}일차 생존자 ${alive}/${g.seats.length}`, `Game ${n} · day ${g.day}, ${alive}/${g.seats.length} alive`)}</h4><div class="gh-faces">${g.seats.map((s) => `<i class="${s.alive ? '' : 'dead'} ${over ? cls(m.models[s.model]?.full || m.models[s.model]?.name) : ''}" title="${over ? esc(m.models[s.model]?.full || '') : ''}">${s.seat}</i>`).join('')}</div><div class="meta">${over ? T('색은 회사(GPT·Gemini·Claude), 게임이 끝나 공개됨', 'Colours show the maker, revealed now the game is over') : T('정체는 죽거나 게임이 끝나면 공개', 'Identities are revealed on death or at the end')}</div>`,
     };
+    viz('ai-mafia', `<div class="gh-seats">${g.seats.map((s, i) => { const who = m.models[s.model]?.full || m.models[s.model]?.name || ''; return `<i style="animation-delay:${i * 45}ms" class="${s.alive ? '' : 'dead'} ${over ? cls(who) : ''}" title="${esc(s.seat)}${over ? ` · ${esc(who)}` : ''}">${s.seat}</i>`; }).join('')}</div><div class="gh-vnote">${over ? T('색은 회사(GPT 주황·Gemini 보라·Claude 파랑), 게임이 끝나 공개됨', 'Colours show the maker (GPT orange, Gemini purple, Claude blue), revealed now the game is over') : T('줄 그어진 자리는 죽은 AI, 정체는 게임이 끝나면 공개', 'Crossed-out seats are dead; identities are revealed at the end')}</div>`);
     status('ai-mafia', T(`생존 ${alive}/${g.seats.length} · ${when} 갱신`, `${alive}/${g.seats.length} alive · updated ${when}`));
     chips();
   }).catch(() => {});
@@ -524,6 +545,8 @@ html[data-theme="light"] .gh-pop { background: rgba(255,255,255,.86); } html[dat
       chip: () => T(`Oracle 라운드 ${round} 마감까지 ${left()}`, `Oracle round ${round} closes in ${left()}`),
       pop: () => `<h4>${T('Oracle Score · 잠정 순위', 'Oracle Score · provisional')}</h4><div class="gh-bars">${table.map((t) => { const w = Math.min(Math.abs(t.score) / 4 * 50, 50); return `<div><span>${esc(short(t.name))}</span><s><em style="${t.score >= 0 ? 'left:50%' : `left:${50 - w}%`};width:${w}%;background:${colorOf(t.name)}"></em></s><b>${num(t.score)}</b></div>`; }).join('')}</div><div class="meta">${q ? T(`결과 나온 문제 ${done}/${q}`, `${done} of ${q} questions resolved`) : ''}</div>`,
     };
+    const top = Math.max(1, ...table.map((t) => Math.abs(t.score)));
+    viz('ai-oracle-benchmark', `<div class="gh-obars">${table.map((t, i) => { const w = Math.abs(t.score) / top * 50; return `<div><span>${esc(short(t.name))}</span><s><em style="${t.score >= 0 ? 'left:50%;--o:left' : `left:${50 - w}%;--o:right`};width:${w}%;background:${colorOf(t.name)};animation-delay:${i * 90}ms"></em></s><b>${num(t.score)}</b></div>`; }).join('')}</div><div class="gh-vnote">${T('Oracle Score (잠정) · 가운데 선이 기준 예측, 오른쪽일수록 기준보다 잘 맞힘', 'Oracle Score (provisional) · the centre line is the baseline forecast; further right beats it')}</div>`);
     if (q) status('ai-oracle-benchmark', T(`라운드 ${round} · 결과 나온 문제 ${done}/${q}`, `Round ${round} · ${done}/${q} resolved`));
     chips();
     setInterval(() => ['front', 'right'].forEach((r, i) => { if (slotOf(r).dataset.p === 'ai-oracle-benchmark') roll($(`[data-gh-chip="${i + 1}"]`), live['ai-oracle-benchmark'].chip()); }), 1000);
@@ -533,7 +556,19 @@ html[data-theme="light"] .gh-pop { background: rgba(255,255,255,.86); } html[dat
     const ranked = [...d.agents].map((a) => ({ a, r: ret(a) })).sort((x, y) => y.r - x.r);
     const bh = d.bench?.history || [], last = bh[bh.length - 1], spy = last ? (last.SPY / d.capital_usd - 1) * 100 : null;
     const top = ranked[0];
-    status('ai-duel', T(`1위 ${short(top.a.name)} ${pct(top.r)}${spy != null ? ` · S&P ${pct(spy)}` : ''}`, `Leader ${short(top.a.name)} ${pct(top.r)}${spy != null ? ` · S&P ${pct(spy)}` : ''}`));
+    // Return since the start, per AI and for the S&P 500, on one chart.
+    const cap = d.capital_usd || 20000;
+    const lines = d.agents.map((a) => ({ name: a.name, pts: (a.history || []).map((h) => [h.date, (h.nav / (a.capital_usd || cap) - 1) * 100]) }));
+    const spyPts = bh.map((h) => [h.date, (h.SPY / cap - 1) * 100]);
+    const dates = [...new Set([...spyPts, ...lines.flatMap((l) => l.pts)].map((x) => x[0]))].sort();
+    const all = [...spyPts, ...lines.flatMap((l) => l.pts)].map((x) => x[1]).concat(0);
+    const lo = Math.min(...all), hi = Math.max(...all), pad = (hi - lo || 1) * .12;
+    const X = (dt) => (dates.indexOf(dt) / Math.max(1, dates.length - 1) * 300).toFixed(1);
+    const Y = (v) => (110 - (v - lo + pad) / (hi - lo + pad * 2) * 100).toFixed(1);
+    const poly = (pts, attr) => `<polyline ${attr} points="${pts.map(([dt, v]) => `${X(dt)},${Y(v)}`).join(' ')}"/>`;
+    viz('ai-duel', `<svg class="gh-chart" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="300" y1="${Y(0)}" y2="${Y(0)}"/>${poly(spyPts, 'class="spy"')}${lines.map((l) => poly(l.pts, `style="stroke:${colorOf(l.name)}"`)).join('')}</svg><div class="gh-legend">${ranked.map(({ a, r }) => `<span style="--c:${colorOf(a.name)}">${esc(short(a.name))} <b>${pct(r)}</b></span>`).join('')}${spy != null ? `<span style="--c:var(--muted)">S&amp;P 500 <b>${pct(spy)}</b></span>` : ''}</div>`);
+    const asOf = (dates[dates.length - 1] || '').slice(5).replace('-', '/');
+    status('ai-duel', T(`1위 ${short(top.a.name)} · ${asOf} 종가 기준`, `${short(top.a.name)} leads · close of ${asOf}`));
   }).catch(() => {});
 
   // ---------- Project cards: three-colour edge toward the cursor, page or video preview ----------
@@ -580,23 +615,6 @@ html[data-theme="light"] .gh-pop { background: rgba(255,255,255,.86); } html[dat
     });
   }
 
-  // ---------- News: the thumbnail follows the cursor ----------
-  const peek = $('[data-gh-peek]');
-  let px = 0, py = 0, qx = 0, qy = 0, praf = 0;
-  const follow = () => { qx += (px - qx) * .18; qy += (py - qy) * .18; peek.style.translate = `${qx}px ${qy}px`; praf = peek.classList.contains('on') ? requestAnimationFrame(follow) : 0; };
-  if (fine && !reduce) $$('.gh-news .latest-row').forEach((a) => {
-    const img = $('img', a);
-    if (!img) return;
-    a.addEventListener('pointerenter', (e) => {
-      $('span', peek).style.backgroundImage = `url("${img.src}")`;
-      $('small', peek).textContent = `${T('뉴스', 'News')} · ${$('time', a)?.textContent || ''}`;
-      px = qx = e.clientX + 24; py = qy = e.clientY + 18;
-      peek.classList.add('on'); if (!praf) praf = requestAnimationFrame(follow);
-    });
-    a.addEventListener('pointermove', (e) => { px = Math.min(e.clientX + 24, innerWidth - 316); py = Math.min(e.clientY + 18, innerHeight - 220); });
-    a.addEventListener('pointerleave', () => peek.classList.remove('on'));
-  });
-
   // ---------- Portfolio figures count up once they are on screen ----------
   const cio = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return;
@@ -608,6 +626,29 @@ html[data-theme="light"] .gh-pop { background: rgba(255,255,255,.86); } html[dat
     el.textContent = '0' + suf; requestAnimationFrame(step);
   }), { threshold: .6 });
   $$('[data-gh-count]').forEach((b) => cio.observe(b));
+
+  // ---------- Stories / YouTube / community tabs with a sliding pill ----------
+  const tabs = $$('.gh-tabs [role="tab"]'), tind = $('.gh-tab-ind');
+  const current = () => tabs.find((t) => t.getAttribute('aria-selected') === 'true');
+  const placeTab = (b) => { if (tind && b) { tind.style.left = `${b.offsetLeft}px`; tind.style.width = `${b.offsetWidth}px`; } };
+  const pick = (b) => {
+    tabs.forEach((t) => { const on = t === b; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; const panel = $(`[data-panel="${t.dataset.tab}"]`); if (panel) panel.hidden = !on; });
+    placeTab(b);
+  };
+  tabs.forEach((b, i) => {
+    b.tabIndex = b.getAttribute('aria-selected') === 'true' ? 0 : -1;
+    b.addEventListener('click', () => pick(b));
+    b.addEventListener('keydown', (e) => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; n.focus(); pick(n); });
+  });
+  placeTab(current());
+  document.fonts?.ready.then(() => placeTab(current()));
+  addEventListener('resize', () => placeTab(current()));
+
+  // ---------- Sections rise in once as they come on screen ----------
+  if (!reduce) {
+    const rio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
+    $$('.gh-sec, .gh-stats').forEach((el) => { el.classList.add('gh-rv'); rio.observe(el); });
+  }
 
   // Touch: tapping a chip opens its details.
   $$('.gh-chip').forEach((c) => c.addEventListener('click', (e) => { if (!fine) { e.stopPropagation(); c.classList.toggle('open'); } }));

@@ -293,7 +293,7 @@ const rules = [
 .du-status { margin: 1.8rem 0 0; color: var(--muted); font-size: .86rem; font-weight: 750; word-break: keep-all; }
 .du-status:empty { display: none; }
 .du-vs { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 1rem; align-items: stretch; margin-top: .8rem; }
-.du-player { position: relative; padding: 1.4rem 1.4rem 1.2rem; background: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 18px 30px -26px rgba(0, 0, 0, .55); border-top: 4px solid var(--c); }
+.du-player { position: relative; padding: 1.4rem 1.4rem 1.2rem; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); border-radius: 18px; box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); border-top: 4px solid var(--c); }
 .du-model { display: flex; justify-content: space-between; gap: .5rem; margin: 0; color: var(--muted); font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .du-rank { color: var(--c); font-size: .9rem; letter-spacing: 0; }
 .du-player h2 { margin: .3rem 0 .9rem; color: var(--c); font-size: clamp(1.4rem, 2.5vw, 2rem); font-weight: 820; letter-spacing: -.045em; }
@@ -319,7 +319,7 @@ const rules = [
 .du-bench dd { margin: 0; font-weight: 820; font-variant-numeric: tabular-nums; }
 .du-meta { margin: .7rem 0 0; color: var(--muted); font-size: .8rem; text-align: center; }
 .du-sec { padding-top: 3.6rem; }
-.du-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 1.4rem; margin-bottom: 1.3rem; padding-bottom: .8rem; border-bottom: 2px solid var(--ink); }
+.du-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 1.4rem; margin-bottom: 1.3rem; padding-bottom: .8rem; border-bottom: 1px solid var(--line); }
 .du-head h2, .du-about h2 { margin: 0; font-size: clamp(1.4rem, 2.4vw, 1.85rem); font-weight: 780; letter-spacing: -.045em; }
 .du-sub { margin: 0; color: var(--muted); font-size: .84rem; }
 .du-legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: 0; color: var(--muted); font-size: .8rem; font-weight: 650; }
@@ -382,7 +382,7 @@ const rules = [
 .du-who span { margin-left: .4rem; color: var(--muted); font-size: .76rem; font-weight: 700; }
 .du-entry .du-top { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .6rem; }
 .du-top span { padding: .1rem .45rem; border-radius: 4px; background: var(--soft); color: var(--ink); font-size: .74rem; font-weight: 750; font-variant-numeric: tabular-nums; }
-.du-doc { margin-top: 1rem; padding: 1.1rem 1.2rem .7rem; background: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); border-top: 3px solid var(--c); }
+.du-doc { margin-top: 1rem; padding: 1.1rem 1.2rem .7rem; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); border-radius: 18px; box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); border-top: 3px solid var(--c); }
 .du-doc h4 { margin: 0 0 .6rem; color: var(--c); font-size: .76rem; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
 .du-md { position: relative; max-height: 17rem; overflow: hidden; font-size: .88rem; line-height: 1.7; word-break: keep-all; }
 .du-md::after { content: ''; position: absolute; inset: auto 0 0; height: 4rem; background: linear-gradient(transparent, var(--surface)); }
@@ -401,7 +401,7 @@ const rules = [
 .du-md th { color: var(--muted); font-weight: 800; }
 .du-more { margin-top: .4rem; padding: .35rem 0; border: 0; background: none; color: var(--c); font: inherit; font-size: .82rem; font-weight: 800; cursor: pointer; }
 .du-about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; }
-.du-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.2rem; margin: 1.1rem 0 0; border-top: 2px solid var(--ink); }
+.du-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.2rem; margin: 1.1rem 0 0; border-top: 1px solid var(--line); }
 .du-rules div { padding: .85rem .2rem; border-bottom: 1px solid var(--line); }
 .du-rules dt { color: var(--muted); font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .du-rules dd { margin: .25rem 0 0; font-size: .92rem; font-weight: 720; word-break: keep-all; }
@@ -410,7 +410,7 @@ const rules = [
 .du-goal.is-note { border-left-color: #7b4fc9; background: color-mix(in srgb, #7b4fc9 8%, transparent); }
 .du-goal.is-note b { color: #7b4fc9; }
 .du-stories { display: grid; gap: .8rem; margin: 1.1rem 0 0; padding: 0; list-style: none; }
-.du-stories a { display: grid; gap: .25rem; padding: 1rem 1.1rem; background: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); transition: transform .25s cubic-bezier(.2, .7, .2, 1); }
+.du-stories a { display: grid; gap: .25rem; padding: 1rem 1.1rem; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); border-radius: 18px; box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); transition: transform .25s cubic-bezier(.2, .7, .2, 1); }
 .du-stories a:hover { transform: translateY(-2px); }
 .du-stories a:hover strong { color: var(--accent); }
 .du-stories span { color: var(--accent); font-size: .74rem; font-weight: 850; }

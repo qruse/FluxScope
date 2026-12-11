@@ -41,7 +41,7 @@ const headPost = latestIn('ai');
 </section>
 <style is:inline>
 .latest-list[data-thumbs] .latest-row { grid-template-columns: 6rem 6.5rem 6.5rem minmax(0, 1fr); align-items: center; padding: .7rem 0; }
-.latest-thumb { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 3px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.latest-thumb { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 3px; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); }
 @media (max-width: 640px) {
   .latest-list[data-thumbs] .latest-row { grid-template-columns: 5.4rem auto minmax(0, 1fr); gap: .2rem .7rem; }
   .latest-list[data-thumbs] .latest-thumb { grid-row: 1 / span 2; }

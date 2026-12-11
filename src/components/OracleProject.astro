@@ -544,7 +544,7 @@ const limits = [
 .or-lede { margin: 0; color: var(--muted); font-size: 1.05rem; line-height: 1.6; word-break: keep-all; }
 .or-body { padding-bottom: 5rem; min-width: 0; }
 .or-status { padding: 1.4rem 0 0; }
-.or-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; border-top: 2px solid var(--ink); padding-top: 1rem; }
+.or-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; border-top: 1px solid var(--line); padding-top: 1rem; }
 .or-tiles b { display: block; font-size: clamp(1.7rem, 5.4vw, 3rem); font-weight: 850; line-height: 1.05; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .or-tiles span { display: block; margin-top: .3rem; color: var(--muted); font-size: .82rem; font-weight: 650; word-break: keep-all; }
 .or-days { display: flex; gap: 3px; margin-top: 1.1rem; }
@@ -552,7 +552,7 @@ const limits = [
 .or-days i.is-past { background: var(--ink); }
 .or-days i.is-now { background: var(--accent); }
 .or-days-l { display: flex; justify-content: space-between; gap: 1rem; margin-top: .35rem; color: var(--muted); font-size: .72rem; font-variant-numeric: tabular-nums; }
-.or-q { margin-top: 2.4rem; padding: 1.5rem 1.6rem 1.1rem; background: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 18px 30px -26px rgba(0, 0, 0, .55); border-top: 4px solid var(--ink); }
+.or-q { margin-top: 2.4rem; padding: 1.5rem 1.6rem 1.1rem; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); border-radius: 18px; box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); border-top: 4px solid var(--ink); }
 .or-q-label { margin: 0; color: var(--muted); font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .or-q h2 { margin: .5rem 0 .5rem; font-size: clamp(1.35rem, 3vw, 2rem); font-weight: 820; line-height: 1.25; letter-spacing: -.035em; word-break: keep-all; }
 .or-verdict { margin: 0 0 .6rem; color: var(--muted); font-size: .9rem; line-height: 1.6; word-break: keep-all; }
@@ -566,7 +566,7 @@ const limits = [
 .or-chart .z { stroke: var(--muted); stroke-dasharray: 4 4; }
 .or-chart .base { stroke: var(--line); stroke-width: 2; }
 .or-sec { padding-top: 3rem; }
-.or-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 1.4rem; margin-bottom: 1rem; padding-bottom: .7rem; border-bottom: 2px solid var(--ink); }
+.or-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 1.4rem; margin-bottom: 1rem; padding-bottom: .7rem; border-bottom: 1px solid var(--line); }
 .or-head h2 { margin: 0; font-size: 1.4rem; font-weight: 820; letter-spacing: -.03em; word-break: keep-all; }
 .or-sub { margin: 0; color: var(--muted); font-size: .84rem; word-break: keep-all; font-variant-numeric: tabular-nums; }
 .or-chev { display: inline-block; flex: none; width: .5rem; height: .5rem; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-2px) rotate(45deg); transition: transform .15s; }

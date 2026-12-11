@@ -575,7 +575,7 @@ const vars = isKo
   .wx-pick { font-weight: 800; font-size: .9rem; }
   .wx-pick select { margin-left: .3rem; padding: .4rem .6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; }
   .wx-week th small { display: block; color: var(--muted); font-size: .68rem; font-weight: 600; }
-  .wx-badge { max-width: 640px; margin-top: 1rem; padding: 1rem 1.2rem; background: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 12px 20px -16px rgba(0, 0, 0, .45); }
+  .wx-badge { max-width: 640px; margin-top: 1rem; padding: 1rem 1.2rem; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); border-radius: 18px; box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); }
   .wx-badge-title { margin: 0 0 .6rem !important; color: var(--ink) !important; font-weight: 800; }
   .wx-badge-title::before { content: '✓ '; color: var(--accent); }
   .wx-badge table, .wx-week { width: 100%; border-collapse: collapse; font-size: .86rem; font-variant-numeric: tabular-nums; }
@@ -590,7 +590,7 @@ const vars = isKo
   .wx-main > section { display: grid; gap: 1rem; min-width: 0; }
   .wx-h2 { margin: 0; font-size: 1.5rem; letter-spacing: -.03em; }
   .wx-meta { margin: 0; color: var(--muted); font-size: .86rem; }
-  .wx-card, .wx-now, .wx-mapbox, .wx-day, .wx-hours-wrap { background: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 12px 20px -16px rgba(0, 0, 0, .45); }
+  .wx-card, .wx-now, .wx-mapbox, .wx-day, .wx-hours-wrap { background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); border-radius: 18px; box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); }
   .wx-now { padding: 1rem 1.2rem; }
   .wx-now-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
   .wx-now-head select, .wx-replay select { padding: .4rem .6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; font-weight: 800; font-size: 1.05rem; }
@@ -677,7 +677,7 @@ const vars = isKo
   .wx-key .k-ours::before { background: var(--accent); }
   .wx-key .k-kma::before { background: var(--pen); }
   .wx-key .k-obs::before { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
-  .wx-table-wrap { overflow-x: auto; background: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+  .wx-table-wrap { overflow-x: auto; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); border-radius: 18px; box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); }
   .wx-week th, .wx-week td { padding: .5rem .6rem; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
   .wx-week th:first-child { text-align: left; }
   .wx-week td span { display: inline-block; min-width: 3.2rem; color: var(--accent); }
@@ -686,11 +686,11 @@ const vars = isKo
   .wx-week .wx-sub span { display: inline-block; min-width: 3.2rem; }
   .wx-week .is-win { font-weight: 850; }
   .wx-week td span:not(.is-win) { opacity: .75; }
-  .wx-week .is-total th, .wx-week .is-total td { border-top: 2px solid var(--ink); }
+  .wx-week .is-total th, .wx-week .is-total td { border-top: 1px solid var(--line); }
   .wx-week .is-station th { color: var(--pen); }
-  .wx-replay { padding: 1rem 1.2rem; background: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+  .wx-replay { padding: 1rem 1.2rem; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); border-radius: 18px; box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); }
   .wx-replay label { font-weight: 800; font-size: .9rem; }
-  .wx-side { align-self: start; position: sticky; top: 1.2rem; padding: 1.1rem 1.2rem; background: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 12px 20px -16px rgba(0, 0, 0, .45); }
+  .wx-side { align-self: start; position: sticky; top: 1.2rem; padding: 1.1rem 1.2rem; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); border-radius: 18px; box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); }
   .wx-side ol { margin: .8rem 0 0; padding: 0; list-style: none; display: grid; gap: .8rem; }
   .wx-side a { display: grid; gap: .15rem; font-size: .9rem; font-weight: 700; line-height: 1.4; }
   .wx-side a span { color: var(--accent); font-size: .74rem; font-weight: 850; letter-spacing: .08em; }

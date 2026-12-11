@@ -244,7 +244,7 @@ const num = (id: string) => String(sections.findIndex(([s]) => s === id) + 1).pa
 .pf-meta a:hover::after { clip-path: inset(0); }
 .pf-hero .lab-sketch { max-width: 300px; margin-bottom: .5rem; }
 
-.pf-band { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); }
+.pf-band { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .pf-band div { padding: 1.5rem 1.2rem 1.4rem; }
 .pf-band div + div { border-left: 1px solid var(--line); }
 .pf-band dt { font-size: clamp(2.2rem, 4vw, 3.3rem); font-weight: 820; line-height: 1; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
@@ -287,7 +287,7 @@ const num = (id: string) => String(sections.findIndex(([s]) => s === id) + 1).pa
 .pf-cases-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .6rem 2rem; margin-bottom: 2rem; }
 .pf-cases-head h2 { margin: 0; }
 .pf-cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; margin: 0; padding: 0; list-style: none; }
-.pf-cases a { position: relative; display: grid; grid-template-rows: auto auto auto 1fr; gap: .8rem; height: 100%; padding: 1.4rem 1.4rem 3rem; border-top: 3px solid var(--ink); background: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 18px 30px -26px rgba(0, 0, 0, .5); transition: transform .3s cubic-bezier(.2, .7, .2, 1), border-color .2s, box-shadow .3s; }
+.pf-cases a { position: relative; display: grid; grid-template-rows: auto auto auto 1fr; gap: .8rem; height: 100%; padding: 1.4rem 1.4rem 3rem; border-top: 3px solid var(--ink); background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); border-radius: 18px; box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); transition: transform .3s cubic-bezier(.2, .7, .2, 1), border-color .2s, box-shadow .3s; }
 .pf-cases a:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 26px 40px -28px rgba(0, 0, 0, .6); }
 .pf-case-top { display: flex; align-items: baseline; gap: .6rem; color: var(--muted); font-size: .74rem; font-weight: 800; }
 .pf-case-top b { color: var(--accent); font-size: 1rem; font-weight: 850; font-variant-numeric: tabular-nums; }
@@ -347,7 +347,7 @@ const num = (id: string) => String(sections.findIndex(([s]) => s === id) + 1).pa
 #pf-work:has(input[value="nlp"]:checked) .pf-list li:not([data-d="nlp"]),
 #pf-work:has(input[value="data"]:checked) .pf-list li:not([data-d="data"]) { display: none; }
 
-.pf-patent { position: relative; display: grid; gap: .5rem; max-width: 760px; padding: 1.6rem 1.7rem 1.6rem 1.9rem; background: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 14px 26px -22px rgba(0, 0, 0, .5); }
+.pf-patent { position: relative; display: grid; gap: .5rem; max-width: 760px; padding: 1.6rem 1.7rem 1.6rem 1.9rem; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); border-radius: 18px; box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); }
 .pf-patent::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); }
 .pf-badge { color: var(--accent); font-size: .72rem; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
 .pf-patent h3 { margin: 0; font-size: clamp(1.25rem, 2.2vw, 1.55rem); font-weight: 800; letter-spacing: -.04em; }
