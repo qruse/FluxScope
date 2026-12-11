@@ -103,6 +103,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
       <h2 class="gh-h2 gh-h2-sm">{L('커뮤니티', 'Community')} <a href={section('community')}><span data-community-shown hidden><span data-community-total></span>{L('개', ' posts')}</span> →</a></h2>
       <!-- Filled by the Worker with the newest board posts. -->
       <ol class="gh-comm" data-community-latest data-limit="4"></ol>
+      <p class="gh-empty" data-community-empty>{L('아직 글이 없음. 프로젝트 얘기든 궁금한 AI 얘기든 첫 글을 남겨 주세요.', 'No posts yet. Questions about the projects or AI in general are welcome; be the first.')}</p>
       <a class="gh-write" href={section('community')}>{L('로그인 없이 글 쓰러 가기 →', 'Write a post, no account needed →')}</a>
     </div>
   </section>
@@ -288,6 +289,7 @@ html[data-theme="light"] .gh-pop { background: rgba(255,255,255,.86); } html[dat
 .gh .gh-comm time { order: 3; font-size: 11.5px; color: var(--muted); }
 .gh .gh-comm .latest-cat { order: 2; font-size: 11.5px; color: var(--muted); text-align: right; }
 .gh .gh-comm .latest-title { order: 1; grid-column: 1 / -1; font-weight: 600; font-size: 14.5px; line-height: 1.4; }
+.gh-empty { margin: 10px 0 0; padding: 18px; border-radius: 16px; background: var(--g-line); color: var(--muted); font-size: 14px; line-height: 1.6; word-break: keep-all; }
 .gh-write { display: inline-block; margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--muted) !important; }
 .gh-more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 56px; }
 .gh-mini a { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--g-line); }
