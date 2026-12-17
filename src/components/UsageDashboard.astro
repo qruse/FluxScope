@@ -30,11 +30,14 @@ const { lang } = Astro.props;
     <section class="us-aa" data-us-aa hidden aria-labelledby="us-aa-h">
       <div class="us-aa-head">
         <h2 id="us-aa-h">어떤 일에 어떤 모델?</h2>
-        <span data-us-aa-meta></span>
+      </div>
+      <div class="us-aa-switch" data-us-aa-switch role="group" aria-label="비교할 모델" hidden>
+        <button type="button" aria-pressed="true">Sol · Opus · Neon</button>
+        <button type="button" aria-pressed="false">Astra · Fable · Carbon</button>
       </div>
       <div class="us-aa-cards" data-us-aa-cards></div>
       <div class="us-aa-wrap"><table class="us-aa-table" data-us-aa-table></table></div>
-      <p class="us-foot">점수는 <a href="https://artificialanalysis.ai/" rel="noopener">Artificial Analysis</a> 독립 평가, 각 모델이 가장 높게 나온 추론 강도 기준. 하루 한 번 새로 받아 오고, 셋 중 가장 좋은 칸을 진하게 표시합니다.</p>
+      <p class="us-foot">출처는 <a href="https://artificialanalysis.ai/" rel="noopener">Artificial Analysis</a>입니다. 모델명 옆 괄호는 추론 강도입니다. 세 모델 모두 점수가 있는 항목에서만 1위를 진하게 표시합니다.</p>
     </section>
   </div>
   <div class="us-tip" data-us-tip hidden></div>
@@ -94,7 +97,10 @@ const { lang } = Astro.props;
   .us-aa { margin-top: 2.6rem; }
   .us-aa-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
   .us-aa-head h2 { margin: 0; font-size: clamp(1.7rem, 2.9vw, 2.35rem); letter-spacing: -.045em; font-weight: 800; }
-  .us-aa-head span { color: var(--muted); font-size: .8rem; }
+  .us-aa-switch:not([hidden]) { display: inline-flex; flex-wrap: wrap; gap: .25rem; padding: .25rem; margin-bottom: 1rem; border: 1px solid var(--line); border-radius: 14px; background: var(--glass); }
+  .us-aa-switch button { flex: 1 0 auto; padding: .65rem .9rem; border: 0; border-radius: 10px; color: var(--ink); background: transparent; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+  .us-aa-switch button[aria-pressed="true"] { background: var(--ink); color: var(--bg, white); }
+  .us-aa-switch button[aria-pressed="false"]:hover { background: var(--line); }
   .us-aa-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem; }
   .us-aa-card { border-radius: 16px; padding: 1rem 1.1rem; position: relative; overflow: hidden; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); }
   .us-aa-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--c); }
@@ -187,8 +193,7 @@ const { lang } = Astro.props;
     </article>`;
   }
 
-  // 'Which model for which job' (user 12/10): Artificial Analysis scores for Opus, Neon and Sol, uploaded by
-  // usage_dashboard/aa_models.py once a day. Each row's best of the three is bold, and the model card lists the rows it wins.
+  // The usage collector uploads the saved benchmark snapshot for both model groups.
   const AA_ROWS: { key: string; job: string; bench: string; fmt: 'pct' | 'idx' | 'elo' | 'usd' | 'min'; low?: boolean; inv?: boolean }[] = [
     { key: 'intelligenceIndex', job: '종합 지능', bench: 'AA Intelligence Index', fmt: 'idx' },
     { key: 'terminalBench41', job: '코딩·터미널 작업', bench: 'Terminal-Bench 4.1', fmt: 'pct' },
@@ -212,15 +217,29 @@ const { lang } = Astro.props;
   };
   const aaFmt = (v: number | null, f: string) => v == null ? '–' : f === 'pct' ? `${Math.round(v * 100)}%` : f === 'idx' ? v.toFixed(1)
     : f === 'elo' ? String(Math.round(v)) : f === 'usd' ? `$${v.toFixed(2)}` : `${(v / 60).toFixed(1)}분`;
+  const aaSwitch = $('[data-us-aa-switch]');
+  const aaButtons = aaSwitch.querySelectorAll('button');
+  const extraSlugs = new Set(['gpt-6-3-astra', 'claude-fable-5-2', 'gemini-4-carbon']);
+  let extra = false;
+  aaButtons.forEach((button, i) => button.addEventListener('click', () => {
+    extra = i === 1;
+    drawAA(data?.aa);
+  }));
   function drawAA(aa: any) {
     const box = $('[data-us-aa]');
-    const ms = TOOLS.map((tl) => ({ tl, m: (aa?.models || []).find((x: any) => x.tool === tl.id) })).filter((x) => x.m);
+    const group = (second: boolean) => TOOLS.map((tl) => ({
+      tl, m: aa?.models?.find((x: any) => x.tool === tl.id && extraSlugs.has(x.slug) === second),
+    })).filter((x) => x.m);
+    const primary = group(false), secondary = group(true);
+    aaSwitch.hidden = primary.length !== 3 || secondary.length !== 3;
+    if (aaSwitch.hidden) extra = secondary.length > primary.length;
+    aaButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(extra === (i === 1))));
+    const ms = extra ? secondary : primary;
     if (ms.length < 2) { box.hidden = true; return; }
     box.hidden = false;
-    $('[data-us-aa-meta]').textContent = `Artificial Analysis 기준 · ${ago(aa.checked)} 확인`;
     const best = (r: typeof AA_ROWS[number]) => {
       const vs = ms.map((x) => aaVal(x.m, r)).filter((v): v is number => v != null);
-      return vs.length ? (r.low ? Math.min(...vs) : Math.max(...vs)) : null;
+      return vs.length === 3 ? (r.low ? Math.min(...vs) : Math.max(...vs)) : null;
     };
     const wins = new Map(ms.map((x) => [x.tl.id, [] as string[]]));
     AA_ROWS.slice(1).forEach((r) => { const b = best(r); ms.forEach((x) => { if (b != null && aaVal(x.m, r) === b) wins.get(x.tl.id)!.push(r.job); }); });
