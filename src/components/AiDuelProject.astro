@@ -23,7 +23,7 @@ const rules = [
   [L('수수료', 'Fees'), L('매매마다 0.1%', '0.1% per trade')],
   [L('리듬', 'Rhythm'), L('토요일 회의, 매일 아침 평가', 'Saturday meeting, marked daily')],
   [L('추론 강도', 'Reasoning effort'), L('모두 high', 'All on high')],
-  [L('시작', 'Start'), L('11월 29일 세 AI가 새로 시작, 첫 체결은 11월 30일(미국) 종가. HSLab AI Oracle Arena의 주식 분야로 같이 채점됨', 'The three AIs started fresh on November 29, first fill at the US close on November 30. Scored as the stock arena of the HSLab AI Oracle Arena too')],
+  [L('시작', 'Start'), L('12월 26일 세 AI가 새로 시작, 첫 체결은 12월 28일(미국) 종가. HSLab AI Oracle Arena의 주식 분야로 같이 채점됨', 'The three AIs start fresh on December 26, first fill at the US close on December 28. Scored as the stock arena of the HSLab AI Oracle Arena too')],
 ];
 ---
 <BaseLayout lang={lang} title={isKo ? project.nameKo : project.name} description={isKo ? project.summaryKo : project.summary}>
@@ -219,7 +219,7 @@ const rules = [
         <h2>{L('규칙', 'Rules')}</h2>
         <dl class="du-rules">{rules.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         <p class="du-goal"><b>{L('목표', 'Goal')}</b>{L('S&P 500(SPY)·나스닥100(QQQ)을 이기는 것과 상대 AI들을 이기는 것, 둘 다 주목표. 서로의 수익률과 최대 낙폭은 매주 공개되고 보유 종목은 비공개.', 'Beat the S&P 500 (SPY) and the Nasdaq-100 (QQQ), and beat the other AIs; both are primary. Each sees the others’ returns and max drawdowns every week, not their holdings.')}</p>
-        <p class="du-goal is-note"><b>{L('모델 버전', 'Model versions')}</b>{L('각 자리는 새 버전이 나오면 그 버전으로 바꿔 포트폴리오를 이어 감. 괄호 안 숫자가 지금 버전. 10월 18일~11월 27일 기록(Fable·Argon 포함)은 시험 운영이라 내리고 11월 29일 새로 시작함.', 'Each seat moves to a new model version when one comes out and keeps the same portfolio. The number in brackets is the current version. The October 18 to November 27 runs (with Fable and Argon) were a trial and are taken down; a fresh start on November 29.')}</p>
+        <p class="du-goal is-note"><b>{L('모델 버전', 'Model versions')}</b>{L('각 자리는 새 버전이 나오면 그 버전으로 바꿔 포트폴리오를 이어 감. 괄호 안 숫자가 지금 버전. 그 전 기록은 내리고 12월 26일 새로 시작함.', 'Each seat moves to a new model version when one comes out and keeps the same portfolio. The number in brackets is the current version. Earlier runs are taken down; a fresh start on December 26.')}</p>
       </div>
       {stories.length > 0 && (
         <div>

@@ -632,6 +632,15 @@ html[data-theme="dark"]:has(.gh) { --grid: rgba(242, 239, 233, .022); --grid-maj
       if (!s) return T('채점 중', 'being marked');
       return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     };
+    // Before the first round of a season there is nothing to rank yet.
+    if (!round) {
+      const first = new Date(Date.parse(o.epoch) + 9 * 3600e3), day = `${first.getUTCMonth() + 1}/${first.getUTCDate()}`;
+      live['ai-oracle-benchmark'] = { chip: () => T(`Oracle 1라운드 ${day} 시작`, `Oracle round 1 starts ${day}`) };
+      status('ai-oracle-benchmark', T(`1라운드 ${day} 시작`, `Round 1 starts ${day}`));
+      viz('ai-oracle-benchmark', big('0', T(`세 AI 모두 0점에서 ${day} 출발`, `All three start from 0 on ${day}`)));
+      chips();
+      return;
+    }
     const table = [...o.table].sort((a, b) => b.score - a.score);
     live['ai-oracle-benchmark'] = {
       chip: () => T(`Oracle 라운드 ${round} 마감까지 ${left()}`, `Oracle round ${round} closes in ${left()}`),
@@ -644,6 +653,11 @@ html[data-theme="dark"]:has(.gh) { --grid: rgba(242, 239, 233, .022); --grid-maj
     setInterval(() => ['front', 'right'].forEach((r, i) => { if (slotOf(r).dataset.p === 'ai-oracle-benchmark') roll($(`[data-gh-chip="${i + 1}"]`), live['ai-oracle-benchmark'].chip()); }), 1000);
   }).catch(() => {});
   getJSON('/api/duel/latest.json').then((d) => {
+    if (!d.agents.some((a) => a.history?.length)) {     // no fill yet: everyone still holds the starting cash
+      viz('ai-duel', big(`$${Math.round((d.capital_usd || 20000) / 1000)}K`, T('각자 시작 자금', 'to start, each')));
+      status('ai-duel', T('첫 체결 대기 중', 'Waiting for the first fill'));
+      return;
+    }
     const ret = (a) => { const h = a.history || []; const nav = h.length ? h[h.length - 1].nav : a.capital_usd; return (nav / (a.capital_usd || d.capital_usd) - 1) * 100; };
     const ranked = [...d.agents].map((a) => ({ a, r: ret(a) })).sort((x, y) => y.r - x.r);
     const bh = d.bench?.history || [], last = bh[bh.length - 1], spy = last ? (last.SPY / d.capital_usd - 1) * 100 : null;

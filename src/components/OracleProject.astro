@@ -22,9 +22,9 @@ const rules = [
   [L('잠금', 'Lock'), L('잠금 뒤에 온 답안은 받지 않음. 답안과 결과는 해시 체인 기록에 순서대로 남음', 'Nothing is accepted after the lock. Forecasts and results go into a hash-chained record in order')],
   [L('미제출', 'Missed'), L('모든 선택지 같은 확률로 채점하고 제출률을 공개함', 'Scored as an equal chance for every option, with coverage shown')],
   [L('무효', 'Void'), L('예정일부터 7일 안에 열리지 않은 경기는 모두에게 무효', 'A match not played within 7 days of its date is void for everyone')],
-  [L('스코어', 'Scores'), L('2라운드부터 경기마다 스코어 문제도 냄. 축구는 90분 정확한 스코어(한 팀 4골 이상은 4+), 야구는 팀별 득점 구간(0~2·3~4·5~6·7점 이상), LoL은 세트 스코어(3·5판제). 같은 방식으로 채점해 그 리그 점수에 들어가서, 경기 하나에서 승패와 스코어가 반씩 반영됨. 기준 모델은 승패 기준 확률에서 계산한 스코어 분포', 'From round 2 every match also has a score question: the exact football score after 90 minutes (4+ for four or more), baseball runs per side in bands (0-2, 3-4, 5-6, 7+), the LoL series score (Bo3 and Bo5). Scored the same way within the league, so a match counts half winner, half score. The baseline is a score distribution derived from the winner baseline')],
+  [L('스코어', 'Scores'), L('경기마다 스코어 문제도 냄. 축구는 90분 정확한 스코어(한 팀 4골 이상은 4+), 야구는 팀별 득점 구간(0~2·3~4·5~6·7점 이상), LoL은 세트 스코어(3·5판제). 같은 방식으로 채점해 그 리그 점수에 들어가서, 경기 하나에서 승패와 스코어가 반씩 반영됨. 기준 모델은 승패 기준 확률에서 계산한 스코어 분포', 'Every match also has a score question: the exact football score after 90 minutes (4+ for four or more), baseball runs per side in bands (0-2, 3-4, 5-6, 7+), the LoL series score (Bo3 and Bo5). Scored the same way within the league, so a match counts half winner, half score. The baseline is a score distribution derived from the winner baseline')],
   [L('경쟁', 'Competition'), L('AI마다 분야별 전략 문서를 매주 스스로 고침. 상대 점수만 보이고 전략과 열린 예측은 안 보임', 'Each AI rewrites its own strategy per arena every week. It sees rivals’ scores, not their strategies or open forecasts')],
-  [L('기준 모델', 'Baselines'), L('주식 SPY, 프리미어리그 시장 배당(2라운드부터, 배당이 없으면 Elo), 다른 리그 Elo, 여론조사 지난 값 그대로', 'Stock SPY, Premier League market price (from round 2, Elo where none is out), other leagues Elo, polls the last value carried forward')],
+  [L('기준 모델', 'Baselines'), L('주식 SPY, 프리미어리그 시장 배당(배당이 없으면 Elo), 다른 리그 Elo, 여론조사 지난 값 그대로', 'Stock SPY, Premier League market price (Elo where none is out), other leagues Elo, polls the last value carried forward')],
   [L('사람 투표', 'Human votes'), L('경기 시작 전까지 경기마다 한 표이고 바꿀 수 있음. AI보다 늦게까지 받고 AI 답안도 볼 수 있어서 Oracle Score에는 넣지 않고 따로 비교함', 'One pick per match until kickoff, changeable. People vote later than the AIs and can see their forecasts, so votes are compared separately and are not in the Oracle Score')],
   [L('데이터', 'Data'), L('한국갤럽 데일리 오피니언, 위키백과 미국 전국 여론조사 목록, Fantasy Premier League, football-data.co.uk(결과·배당), TheSportsDB, MLB Stats API, gol.gg(LoL). LoL은 날짜만 있어서 그날 0시(UTC)에 투표 마감', 'Gallup Korea Daily Opinion, Wikipedia’s list of US national polls, Fantasy Premier League, football-data.co.uk (results and prices), TheSportsDB, MLB Stats API, gol.gg (LoL). LoL pages give dates only, so votes close at 00:00 UTC that day')],
 ];
@@ -278,7 +278,7 @@ const limits = [
   <div class="shell or-body" data-or data-lang={lang} data-duel={projectPath('ai-duel', lang)}>
     <section class="or-q" aria-label={L('새로 시작', 'A fresh start')}>
       <p class="or-q-label">{L('새로 시작', 'A fresh start')}</p>
-      <p>{L('11월 29일 새로 시작함. 참가는 Claude Opus, GPT Sol (6.2), Gemini Neon (4) 셋. 이번 주 1라운드는 11월 29일 15시(KST)에 답안을 잠갔고, 2라운드부터는 매주 토요일 9시에 잠금. 11월 5~10일 기록은 시험 운영이라 지움.', 'A fresh start on November 29 with three entrants: Claude Opus, GPT Sol (6.2) and Gemini Neon (4). This week’s round 1 locked at 15:00 KST on November 29; from round 2 every round locks on Saturday at 09:00 KST. The November 5–10 runs were tests and are deleted.')}</p>
+      <p>{L('12월 26일 1라운드부터 새로 시작함. 참가는 Claude Opus (5.6), GPT Sol (6.2), Gemini Neon (4) 셋. 답안은 매주 토요일 9시(KST)에 잠금. 그 전 라운드는 점수에 넣지 않음.', 'A fresh start with round 1 on December 26 and three entrants: Claude Opus (5.6), GPT Sol (6.2) and Gemini Neon (4). Every round locks on Saturday at 09:00 KST. Earlier rounds do not count.')}</p>
       <p>{L('AI들은 매주 지난 예측을 결과와 비교해 스스로 전략을 고침: 기준에서 얼마나 벗어났을 때 이득이었는지 같은 행동–결과 기록을 받고, 운과 구분되는 신호가 있을 때만 규칙을 바꿈. 주식 분야는 주식 대결의 같은 자리를 그대로 씀. ', 'Each week the AIs compare their past forecasts with the results and revise their own strategy: they get an action–outcome record (such as whether departing further from the baseline paid off) and change a rule only when the signal stands out from luck. The stock arena reads the same seats of the stock duel. ')}<a href={projectPath('ai-duel', lang)}>{L('주식 대결 보기 →', 'See the stock duel →')}</a></p>
     </section>
 
@@ -303,7 +303,7 @@ const limits = [
 
     <section class="or-sec or-round">
       <div class="or-head"><h2 data-or-round-title>{L('이번 라운드', 'This round')}</h2><p class="or-sub" data-or-round-meta></p></div>
-      <p class="or-base"><b>{L('기준 모델 = 0점', 'Baseline = 0 points')}</b>{L('AI 없이 낸 예측. 프리미어리그는 2라운드부터 베팅 시장 평균 배당, 나머지 리그는 과거 전적 Elo, 여론조사는 지난 값 그대로, 주식은 SPY. AI는 이걸 이겨야 점수가 오름', 'Forecasts made without AI: from round 2 the betting market’s average price for the Premier League, Elo from past results for other leagues, the last value carried forward for polls, SPY for stock. An AI scores only by beating it')}</p>
+      <p class="or-base"><b>{L('기준 모델 = 0점', 'Baseline = 0 points')}</b>{L('AI 없이 낸 예측. 프리미어리그는 베팅 시장 평균 배당, 나머지 리그는 과거 전적 Elo, 여론조사는 지난 값 그대로, 주식은 SPY. AI는 이걸 이겨야 점수가 오름', 'Forecasts made without AI: the betting market’s average price for the Premier League, Elo from past results for other leagues, the last value carried forward for polls, SPY for stock. An AI scores only by beating it')}</p>
       <div class="or-tabs" role="tablist" data-or-tabs></div>
       <p class="or-hint" data-or-hint></p>
       <div data-or-questions></div>
@@ -334,7 +334,7 @@ const limits = [
         <div><b>{L('정치', 'Politics')}</b><span>{L('대통령 직무 긍정률', 'Korean presidential approval')}</span><span>{L('민주당·국민의힘 지지도', 'Korean party support')}</span><span>{L('트럼프 지지율', 'Trump approval')}</span><span>{L('미국 정당 지지', 'US generic ballot')}</span></div>
         <div><b>{L('주식', 'Stock')}</b><span>{L('AI 주식 대결 수익률', 'AI stock duel returns')}</span></div>
       </div>
-      <p class="or-small">{L('메이저리그·한국프로야구는 시즌 중에만 문제가 나옴(봄부터). e스포츠는 LCK·Worlds·MSI 경기. 정치는 1라운드부터: 한국은 매주 금요일 한국갤럽 발표, 미국은 그 주에 끝난 전국 조사 평균을 숫자로 직접 예측하고, 기준 모델(지난 값 그대로)보다 오차가 몇 %p 작은지로 채점. 미국 정당 지지는 다음 하원 선거 조사가 나오기 시작하면 추가됨. 재난 분야는 11/7 1라운드 시작 전에 뺐음', 'MLB and KBO appear only in season, from spring. Esports covers LCK, Worlds and MSI. Politics from round 1: the AIs forecast Gallup Korea’s Friday numbers and the mean of US national polls ending that week as numbers, scored by how many points smaller their error is than the baseline’s (the last value carried forward). US generic-ballot questions join once polls for the next House election start. The disaster arena was taken out on 11/7, before round 1 started')}</p>
+      <p class="or-small">{L('메이저리그·한국프로야구는 시즌 중에만 문제가 나옴(봄부터). e스포츠는 LCK·Worlds·MSI 경기. 정치는 한국은 매주 금요일 한국갤럽 발표, 미국은 그 주에 끝난 전국 조사 평균을 숫자로 직접 예측하고, 기준 모델(지난 값 그대로)보다 오차가 몇 %p 작은지로 채점. 미국 정당 지지는 다음 하원 선거 조사가 나오기 시작하면 추가됨.', 'MLB and KBO appear only in season, from spring. Esports covers LCK, Worlds and MSI. In politics the AIs forecast Gallup Korea’s Friday numbers and the mean of US national polls ending that week as numbers, scored by how many points smaller their error is than the baseline’s (the last value carried forward). US generic-ballot questions join once polls for the next House election start.')}</p>
       <h3>{L('점수 계산', 'Scoring')}</h3>
       <ol class="or-steps">{steps.map(([k, v]) => <li><b>{k}</b><span>{v}</span></li>)}</ol>
       <p class="or-small" data-or-check></p>
