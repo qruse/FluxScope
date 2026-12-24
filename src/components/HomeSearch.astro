@@ -6,6 +6,18 @@ interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const isKo = lang === 'ko';
 ---
+<style is:inline>
+  .home-search { position: relative; z-index: 20; width: min(100%, 720px); margin: 0 0 2.2rem; }
+  .home-search .search-input { display: block; }
+  .home-search-panel { position: absolute; inset: calc(100% + .35rem) 0 auto; max-height: min(62vh, 560px); overflow-y: auto; padding: .7rem 1.1rem .4rem; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 10px 28px rgba(27, 38, 43, .16); }
+  .home-search-panel[hidden] { display: none; }
+  .home-search .search-status { margin: 0 0 .5rem; min-height: 0; }
+  .home-search .search-results { max-width: none; margin: 0; }
+  .home-search .search-results li { padding: .8rem 0; }
+  .home-search .search-results small { display: block; margin-bottom: .2rem; color: var(--muted); font-size: .74rem; }
+  .home-search .search-results a { font-size: 1rem; line-height: 1.35; }
+  .home-search .search-results p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .84rem; line-height: 1.5; }
+</style>
 <!-- Site-wide search at the top of the lab home: the D1 articles from /api/search plus the static pages from
      /search-index/<lang>.json. Without JS the form falls back to the blog search page. -->
 <form class="home-search" role="search" action={blogPath('/search/', lang)} data-home-search data-lang={lang} data-index={withBase(`/search-index/${lang}.json`)}>
@@ -121,15 +133,4 @@ const isKo = lang === 'ko';
     });
   }
 </script>
-<style is:inline>
-  .home-search { position: relative; z-index: 20; width: min(100%, 720px); margin: 0 0 2.2rem; }
-  .home-search .search-input { display: block; }
-  .home-search-panel { position: absolute; inset: calc(100% + .35rem) 0 auto; max-height: min(62vh, 560px); overflow-y: auto; padding: .7rem 1.1rem .4rem; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 10px 28px rgba(27, 38, 43, .16); }
-  .home-search-panel[hidden] { display: none; }
-  .home-search .search-status { margin: 0 0 .5rem; min-height: 0; }
-  .home-search .search-results { max-width: none; margin: 0; }
-  .home-search .search-results li { padding: .8rem 0; }
-  .home-search .search-results small { display: block; margin-bottom: .2rem; color: var(--muted); font-size: .74rem; }
-  .home-search .search-results a { font-size: 1rem; line-height: 1.35; }
-  .home-search .search-results p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .84rem; line-height: 1.5; }
-</style>
+

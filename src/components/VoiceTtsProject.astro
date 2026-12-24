@@ -34,6 +34,49 @@ const bench = [
 ];
 ---
 <BaseLayout lang={lang} title={isKo ? project.nameKo : project.name} description={isKo ? project.summaryKo : project.summary}>
+<style is:inline>
+.vt-body { padding: 2rem 0 4rem; }
+/* Wide screens: the sections sit as glass cards, two to a row, like the home page (user, 2026-12-11). */
+.vt-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; align-items: start; }
+.vt-body > * { min-width: 0; }
+.vt-body > .vt-sec { margin: 0; padding: 1.5rem 1.6rem 1.6rem; border-radius: 4px; background: var(--surface); border: 1px solid var(--edge); }
+.vt-body > .vt-sec h2 { font-size: clamp(1.35rem, 2vw, 1.7rem); }
+.vt-body > .comments, .vt-body > [data-ad], .vt-body > .vt-off { grid-column: 1 / -1; }
+@media (max-width: 900px) { .vt-body { grid-template-columns: minmax(0, 1fr); } .vt-body > .vt-sec { padding: 1.2rem; border-radius: 4px; } }
+.vt-off { margin: 0 0 1.2rem; padding: 1.3rem 1.4rem; border-radius: 4px; background: var(--surface); border: 1px solid var(--line-strong); border-left: 3px solid var(--accent); }
+.vt-off h2 { margin: 0 0 .6rem; font-size: 1.15rem; font-weight: 800; }
+.vt-off p { margin: 0; line-height: 1.7; }
+.vt-sec { margin: 2.6rem 0; }
+.vt-sec h2 { margin: 0 0 .8rem; font-size: clamp(1.7rem, 2.9vw, 2.35rem); font-weight: 800; letter-spacing: -.045em; }
+.vt-sec p { line-height: 1.7; }
+.vt-samples { display: grid; gap: .8rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.vt-samples li { display: grid; gap: .35rem; padding: 1rem 1.1rem; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--edge); }
+.vt-samples strong { font-weight: 750; word-break: keep-all; }
+.vt-samples span { color: var(--muted); font-size: .88rem; }
+.vt-samples audio { display: block; width: 100%; margin-top: .4rem; }
+.vt-shorts { display: grid; grid-template-columns: repeat(2, minmax(0, 15rem)); gap: 1rem; margin-top: 1rem; }
+.vt-shorts figure { margin: 0; }
+.vt-shorts a, .vt-shorts iframe { position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; background: #000; }
+.vt-shorts img { width: 100%; height: 100%; object-fit: cover; opacity: .85; }
+.vt-shorts a span { position: absolute; inset: 50% auto auto 50%; width: 64px; height: 44px; margin: -22px 0 0 -32px; border-radius: 3px; background: rgba(20,20,19,.86); border: 1px solid rgba(255,255,255,.25); }
+.vt-shorts a span::after { content: ''; position: absolute; left: 26px; top: 12px; border: 10px solid transparent; border-left: 16px solid #fff; }
+.vt-shorts figcaption { margin-top: .5rem; color: var(--muted); font-size: .85rem; word-break: keep-all; }
+.vt-table { overflow-x: auto; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--edge); }
+.vt-table table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.vt-table th, .vt-table td { padding: .55rem .75rem; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.vt-table th { color: var(--muted); font-size: .8rem; font-weight: 750; }
+.vt-table tr:last-child td { border-bottom: 0; }
+.vt-table tr.is-pick td { background: var(--soft); font-weight: 800; }
+.vt-table tr.is-pick td:first-child { box-shadow: inset 3px 0 var(--accent); }
+.vt-note { color: var(--muted); font-size: .85rem; }
+.vt-note a { text-decoration: underline; text-underline-offset: 2px; }
+.vt-stories { display: grid; gap: .8rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.vt-stories a { display: grid; gap: .25rem; padding: 1rem 1.1rem; background: var(--surface-2); border: 1px solid var(--edge); border-radius: 4px; transition: border-color .18s; }
+.vt-stories a:hover { border-color: var(--accent); }
+.vt-stories span { color: var(--accent); font-size: .74rem; font-weight: 850; }
+.vt-stories strong { font-size: 1rem; letter-spacing: -.02em; word-break: keep-all; }
+.vt-stories em { color: var(--muted); font-size: .84rem; font-style: normal; line-height: 1.55; word-break: keep-all; }
+</style>
   <header class="page-top">
     <div class="shell">
       <div class="section-kicker">{L('프로젝트', 'Project')}</div>
@@ -104,48 +147,7 @@ const bench = [
   </div>
   <script is:inline src="/comments.js" defer></script>
 
-<style is:inline>
-.vt-body { padding: 2rem 0 4rem; }
-/* Wide screens: the sections sit as glass cards, two to a row, like the home page (user, 2026-12-11). */
-.vt-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; align-items: start; }
-.vt-body > * { min-width: 0; }
-.vt-body > .vt-sec { margin: 0; padding: 1.5rem 1.6rem 1.6rem; border-radius: 26px; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); }
-.vt-body > .vt-sec h2 { font-size: clamp(1.35rem, 2vw, 1.7rem); }
-.vt-body > .comments, .vt-body > [data-ad], .vt-body > .vt-off { grid-column: 1 / -1; }
-@media (max-width: 900px) { .vt-body { grid-template-columns: minmax(0, 1fr); } .vt-body > .vt-sec { padding: 1.2rem; border-radius: 22px; } }
-.vt-off { margin: 0 0 1.2rem; padding: 1.3rem 1.4rem; border-radius: 18px; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); }
-.vt-off h2 { margin: 0 0 .6rem; font-size: 1.15rem; font-weight: 800; }
-.vt-off p { margin: 0; line-height: 1.7; }
-.vt-sec { margin: 2.6rem 0; }
-.vt-sec h2 { margin: 0 0 .8rem; font-size: clamp(1.7rem, 2.9vw, 2.35rem); font-weight: 800; letter-spacing: -.045em; }
-.vt-sec p { line-height: 1.7; }
-.vt-samples { display: grid; gap: .8rem; margin: 1rem 0 0; padding: 0; list-style: none; }
-.vt-samples li { display: grid; gap: .35rem; padding: 1rem 1.1rem; border-radius: 18px; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); }
-.vt-samples strong { font-weight: 750; word-break: keep-all; }
-.vt-samples span { color: var(--muted); font-size: .88rem; }
-.vt-samples audio { display: block; width: 100%; margin-top: .4rem; }
-.vt-shorts { display: grid; grid-template-columns: repeat(2, minmax(0, 15rem)); gap: 1rem; margin-top: 1rem; }
-.vt-shorts figure { margin: 0; }
-.vt-shorts a, .vt-shorts iframe { position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; border: 0; border-radius: 18px; overflow: hidden; background: #000; }
-.vt-shorts img { width: 100%; height: 100%; object-fit: cover; opacity: .85; }
-.vt-shorts a span { position: absolute; inset: 50% auto auto 50%; width: 68px; height: 48px; margin: -24px 0 0 -34px; border-radius: 12px; background: #e00; }
-.vt-shorts a span::after { content: ''; position: absolute; left: 27px; top: 14px; border: 10px solid transparent; border-left: 17px solid #fff; }
-.vt-shorts figcaption { margin-top: .5rem; color: var(--muted); font-size: .85rem; word-break: keep-all; }
-.vt-table { overflow-x: auto; border-radius: 18px; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); }
-.vt-table table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-.vt-table th, .vt-table td { padding: .55rem .75rem; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
-.vt-table th { color: var(--muted); font-size: .8rem; font-weight: 750; }
-.vt-table tr:last-child td { border-bottom: 0; }
-.vt-table tr.is-pick td { background: var(--soft); font-weight: 800; }
-.vt-table tr.is-pick td:first-child { box-shadow: inset 3px 0 var(--accent); }
-.vt-note { color: var(--muted); font-size: .85rem; }
-.vt-note a { text-decoration: underline; text-underline-offset: 2px; }
-.vt-stories { display: grid; gap: .8rem; margin: 1rem 0 0; padding: 0; list-style: none; }
-.vt-stories a { display: grid; gap: .25rem; padding: 1rem 1.1rem; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); border-radius: 18px; box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); }
-.vt-stories span { color: var(--accent); font-size: .74rem; font-weight: 850; }
-.vt-stories strong { font-size: 1rem; letter-spacing: -.02em; word-break: keep-all; }
-.vt-stories em { color: var(--muted); font-size: .84rem; font-style: normal; line-height: 1.55; word-break: keep-all; }
-</style>
+
 
 <script is:inline>
 // Only the thumbnail loads with the page; the youtube-nocookie player replaces it on click.

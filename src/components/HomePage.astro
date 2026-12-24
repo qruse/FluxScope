@@ -14,6 +14,15 @@ const latestIn = (category: keyof typeof majorCategories) => posts.find((p) => p
 const subSlots = (['mobility', 'it-devices'] as const).map((category) => ({ category, post: latestIn(category) }));
 const headPost = latestIn('ai');
 ---
+<style is:inline>
+.latest-list[data-thumbs] .latest-row { grid-template-columns: 6rem 6.5rem 6.5rem minmax(0, 1fr); align-items: center; padding: .7rem 0; }
+.latest-thumb { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 2px; background: var(--surface); border: 1px solid var(--edge); }
+@media (max-width: 640px) {
+  .latest-list[data-thumbs] .latest-row { grid-template-columns: 5.4rem auto minmax(0, 1fr); gap: .2rem .7rem; }
+  .latest-list[data-thumbs] .latest-thumb { grid-row: 1 / span 2; }
+  .latest-list[data-thumbs] .latest-title { grid-column: 2 / -1; font-size: .95rem; }
+}
+</style>
 <h1 class="sr-only">{isKo ? 'HSL의 블로그: AI, 자동차, IT 기기 노트' : "HSL's Blog: notes on AI, cars and devices"}</h1>
 <section class="lead-section">
   <div class="shell">
@@ -39,15 +48,7 @@ const headPost = latestIn('ai');
     <ol class="latest-list" data-dynamic-latest-list data-thumbs></ol>
   </div>
 </section>
-<style is:inline>
-.latest-list[data-thumbs] .latest-row { grid-template-columns: 6rem 6.5rem 6.5rem minmax(0, 1fr); align-items: center; padding: .7rem 0; }
-.latest-thumb { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 3px; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--edge); box-shadow: 0 1px 0 var(--inset) inset, 0 18px 40px -24px var(--shadow); }
-@media (max-width: 640px) {
-  .latest-list[data-thumbs] .latest-row { grid-template-columns: 5.4rem auto minmax(0, 1fr); gap: .2rem .7rem; }
-  .latest-list[data-thumbs] .latest-thumb { grid-row: 1 / span 2; }
-  .latest-list[data-thumbs] .latest-title { grid-column: 2 / -1; font-size: .95rem; }
-}
-</style>
+
 
 <section class="home-section home-topics">
   <div class="shell">
