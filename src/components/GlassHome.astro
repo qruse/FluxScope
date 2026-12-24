@@ -240,7 +240,7 @@ html:has(.gh) .site-header * { font-family: var(--font-sans); }
 .gh-cases em { color: var(--muted); font-family: var(--font-sans); font-size: 12px; font-style: normal; font-weight: 700; transition: color .18s; padding-top: 8px; border: 0; }
 .gh-cases a:hover em { color: var(--ink); }
 html:has(.gh) .site-header .header-inner { width: min(100% - 4rem, 1240px); }
-html:has(.gh) .site-header { border-bottom-color: transparent; background: color-mix(in srgb, var(--bg) 86%, transparent); }
+html:has(.gh) .site-header { border-bottom-color: transparent; background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 .k1 { left: 22px; bottom: 22px; }
 html:has(.gh) .brand-mark { display: none; }
 .gh-seg a { border-radius: 999px; padding: 11px 18px; font-weight: 600; border-color: var(--line-strong); }
@@ -254,8 +254,8 @@ html:has(.gh) .brand-mark { display: none; }
   .gh-stack { height: auto; aspect-ratio: 16 / 10; }
   .gh-slot.front { top: 34px; height: calc(100% - 34px); }
   .gh-slot.front .gh-tcard { box-shadow: 0 24px 32px -28px rgba(0,0,0,.4); }
-  .gh-slot.left { top: 16px; height: 220px; }
-  .gh-slot.right { height: 220px; }
+  .gh-slot.left { top: 16px; height: calc(100% - 40px); }
+  .gh-slot.right { height: calc(100% - 40px); }
   .gh-sec { margin-bottom: 88px; }
   .gh-sh { flex-direction: column; align-items: flex-start; gap: 14px; }
   .gh-bento { grid-template-columns: 1fr 1fr; gap: 12px; grid-template-rows: none; grid-auto-rows: auto; }
