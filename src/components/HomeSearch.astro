@@ -1,5 +1,5 @@
 ---
-import { blogPath, withBase } from '../lib/site';
+import { withBase } from '../lib/site';
 import type { Lang } from '../i18n/ui';
 
 interface Props { lang: Lang; }
@@ -19,10 +19,10 @@ const isKo = lang === 'ko';
   .home-search .search-results p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .84rem; line-height: 1.5; }
 </style>
 <!-- Site-wide search at the top of the lab home: the D1 articles from /api/search plus the static pages from
-     /search-index/<lang>.json. Without JS the form falls back to the blog search page. -->
-<form class="home-search" role="search" action={blogPath('/search/', lang)} data-home-search data-lang={lang} data-index={withBase(`/search-index/${lang}.json`)}>
+     /search-index/<lang>.json. Without JS the form opens the columns page. -->
+<form class="home-search" role="search" action={withBase(isKo ? '/column/' : '/en/column/')} data-home-search data-lang={lang} data-index={withBase(`/search-index/${lang}.json`)}>
   <label class="sr-only" for="home-search-input">{isKo ? '사이트 검색' : 'Search the site'}</label>
-  <input id="home-search-input" class="search-input" type="search" name="q" maxlength="100" autocomplete="off" placeholder={isKo ? '프로젝트, 스토리, 뉴스, 칼럼 검색' : 'Search projects, stories, news and columns'} />
+  <input id="home-search-input" class="search-input" type="search" name="q" maxlength="100" autocomplete="off" placeholder={isKo ? '프로젝트, 스토리, 칼럼 검색' : 'Search projects, stories and columns'} />
   <div class="home-search-panel" data-home-search-panel hidden>
     <p class="search-status" role="status" data-home-search-status></p>
     <ul class="search-results" data-home-search-results></ul>
@@ -54,9 +54,9 @@ const isKo = lang === 'ko';
     const fromApi = async (query: string): Promise<Item[]> => {
       const response = await fetch(`/api/search?lang=${lang}&q=${encodeURIComponent(query)}`);
       if (!response.ok) throw new Error(String(response.status));
-      const { posts } = await response.json() as { posts: { kind: string; title: string; description: string; url: string }[] };
+      const { posts } = await response.json() as { posts: { title: string; description: string; url: string }[] };
       return posts.map((post) => ({
-        label: post.kind === 'column' ? (isKo ? '칼럼' : 'Columns') : (isKo ? '뉴스' : 'News'),
+        label: isKo ? '칼럼' : 'Columns',
         title: post.title,
         description: post.description,
         url: post.url,

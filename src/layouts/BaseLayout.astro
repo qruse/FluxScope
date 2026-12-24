@@ -3,7 +3,6 @@ import '../styles/global.css';
 import { blogPath, lab, labSectionPath, labSections, withBase } from '../lib/site';
 import { getLangFromUrl, useTranslations, type Lang } from '../i18n/ui';
 import LabFace from '../components/LabFace.astro';
-import LabMark from '../components/LabMark.astro';
 import ReadingAids from '../components/ReadingAids.astro';
 
 interface Props {
@@ -40,7 +39,7 @@ const t = useTranslations(currentLang);
 // Language switcher link resolution
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const pathname = Astro.url.pathname.slice(base.length).replace(/\/$/, '') || '/';
-// HSL Lab is the main site; the blog is its /blog/ section with its own name, navigation and feed.
+// Articles and their about page live under /blog/ and keep the blog's name and feed; the menu is the lab's.
 const inBlog = /^(?:\/en)?\/blog(?:\/|$)/.test(pathname);
 const defaultTitle = inBlog ? t('site.title') : t('lab.title');
 const title = Astro.props.title || defaultTitle;
@@ -62,7 +61,7 @@ if (currentLang === 'en') {
   enPath = pathname === '/' ? '/en/' : `/en${pathname}/`;
 }
 
-// The lab home declares the site name (search engines read it per domain); the blog home declares the blog inside it.
+// The lab home declares the site name (search engines read it per domain).
 const publisher = {
   '@type': 'Organization', name: lab.name, url: new URL(withBase('/'), Astro.site).href,
   logo: { '@type': 'ImageObject', url: new URL(withBase('/images/logo.png'), Astro.site).href, width: 512, height: 512 },
@@ -70,10 +69,6 @@ const publisher = {
 const websiteJsonLd = pathname === '/' || pathname === '/en' ? {
   '@context': 'https://schema.org', '@type': 'WebSite', name: lab.name, alternateName: ['hslab', 'hslab.space'],
   url: new URL(withBase(currentLang === 'en' ? '/en/' : '/'), Astro.site).href, inLanguage: currentLang, publisher,
-} : pathname === '/blog' || pathname === '/en/blog' ? {
-  '@context': 'https://schema.org', '@type': 'Blog', name: defaultTitle,
-  alternateName: ['HSL의 블로그', "HSL's Blog", 'HSL Blog', 'hslblog'].filter((name) => name !== defaultTitle),
-  url: new URL(blogPath('/', currentLang), Astro.site).href, inLanguage: currentLang, publisher,
 } : undefined;
 
 // Lab section pages and their subpages (projects, portfolio case studies) get breadcrumbs; pages with their own JSON-LD bring their own.
@@ -96,13 +91,8 @@ if (pathname === '/404' || pathname === '/404.html') {
 const koUrl = withBase(koPath);
 const enUrl = withBase(enPath);
 const labUrl = withBase(currentLang === 'en' ? '/en/' : '/');
-const blogUrl = blogPath('/', currentLang);
-const homeUrl = inBlog ? blogUrl : labUrl;
-const aiUrl = blogPath('/ai/', currentLang);
-const mobilityUrl = blogPath('/mobility/', currentLang);
-const itDevicesUrl = blogPath('/it-devices/', currentLang);
+const columnUrl = withBase(currentLang === 'en' ? '/en/column/' : '/column/');
 const rssUrl = blogPath('/rss.xml', currentLang);
-const searchUrl = blogPath('/search/', currentLang);
 ---
 <!doctype html>
 <html lang={currentLang}>
@@ -170,12 +160,9 @@ const searchUrl = blogPath('/search/', currentLang);
         const trimmed = relativePath.replace(/\/$/, '') || '/';
         const savedLang = localStorage.getItem('lang-pref');
 
-        // Applies to the lab home and the blog home only.
-        if (savedLang === 'en' && (trimmed === '/' || trimmed === '/blog')) {
-          window.location.replace(`${normalizedBase}/en${trimmed === '/' ? '' : trimmed}/`);
-        } else if (savedLang === 'ko' && (trimmed === '/en' || trimmed === '/en/blog')) {
-          window.location.replace(`${normalizedBase}${trimmed.slice(3)}/`);
-        }
+        // Applies to the lab home only.
+        if (savedLang === 'en' && trimmed === '/') window.location.replace(`${normalizedBase}/en/`);
+        else if (savedLang === 'ko' && trimmed === '/en') window.location.replace(`${normalizedBase}/`);
       } catch (_) {}
     </script>
     <!-- Swiss / Braun Lab Manual theme: crisp architectural grid, no drifting aurora blobs. -->
@@ -188,20 +175,9 @@ const searchUrl = blogPath('/search/', currentLang);
           <a class="brand" href={labUrl} aria-label={`${t('lab.title')} home`}>
             <svg class="brand-tetra" viewBox="-10 -10 20 20" aria-hidden="true"><polygon class="f0" points="0,-9 0,0 -7.8,4.5" /><polygon class="f1" points="0,-9 7.8,4.5 0,0" /><polygon class="f2" points="-7.8,4.5 0,0 7.8,4.5" /></svg><span>hsl</span><span class="brand-mark" aria-hidden="true"></span>
           </a>
-          {inBlog && <a class="brand-section" href={blogUrl} aria-label={`${t('site.title')} home`}><LabMark id="blog" />{currentLang === 'en' ? 'news' : '뉴스'}</a>}
         </div>
         <nav class="main-nav" aria-label="Main navigation">
-          {inBlog ? (
-            <>
-              <a href={aiUrl} class="nav-link-major">{t('nav.ai')}</a>
-              <a href={mobilityUrl} class="nav-link-major">{t('nav.mobility')}</a>
-              <a href={itDevicesUrl} class="nav-link-major">{t('nav.it_devices')}</a>
-            </>
-          ) : (
-            <>
-              {labSections.map((section) => { const href = labSectionPath(section, currentLang); return <a href={href} class="nav-link-major" aria-current={pathname !== '/' && pathname !== '/en' && `${pathname}/`.startsWith(href) ? 'page' : undefined}>{currentLang === 'en' ? section.name : section.nameKo}</a>; })}
-            </>
-          )}
+          {labSections.map((section) => { const href = labSectionPath(section, currentLang); return <a href={href} class="nav-link-major" aria-current={pathname !== '/' && pathname !== '/en' && `${pathname}/`.startsWith(href) ? 'page' : undefined}>{currentLang === 'en' ? section.name : section.nameKo}</a>; })}
         </nav>
         <div class="header-actions">
           <div class="lang-switcher" aria-label="Language selection">
@@ -209,11 +185,6 @@ const searchUrl = blogPath('/search/', currentLang);
             <span class="lang-divider" aria-hidden="true">/</span>
             <a href={koUrl} class:list={[{ active: currentLang === 'ko' }]} hreflang="ko">KO</a>
           </div>
-          {inBlog && (
-            <a class="icon-link" href={searchUrl} aria-label={t('nav.search')} title={t('nav.search')}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"></circle><path d="m16 16 5 5"></path></svg>
-            </a>
-          )}
           <button class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle color theme">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.8 8.8 0 0 1 8.8 3.8 8.8 8.8 0 1 0 20.2 15.2Z"></path></svg>
           </button>
@@ -225,13 +196,12 @@ const searchUrl = blogPath('/search/', currentLang);
     <footer class="site-footer">
       <div class="shell footer-grid">
         <div>
-          <a class="footer-brand" href={homeUrl}><LabFace face={0} class="footer-mark" /><span>{defaultTitle}<span class="brand-dot" aria-hidden="true"></span></span></a>
+          <a class="footer-brand" href={labUrl}><LabFace face={0} class="footer-mark" /><span>{defaultTitle}<span class="brand-dot" aria-hidden="true"></span></span></a>
           <p>{inBlog ? t('footer.motto') : t('lab.motto')}</p>
         </div>
         <div class="footer-links">
-          {inBlog ? <a href={labUrl}>{t('lab.title')}</a> : <a href={blogUrl}>{t('nav.blog')}</a>}
+          <a href={columnUrl}>{t('nav.column')}</a>
           <a href={rssUrl}>{t('footer.rss')}</a>
-          {inBlog && <a href={searchUrl}>{t('footer.search')}</a>}
           <a href={withBase(currentLang === 'en' ? '/en/privacy/' : '/privacy/')}>{t('footer.privacy')}</a>
           <a href={withBase(currentLang === 'en' ? '/en/contact/' : '/contact/')}>{t('footer.contact')}</a>
         </div>

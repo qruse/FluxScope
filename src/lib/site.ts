@@ -1,7 +1,8 @@
 import type { CollectionEntry } from 'astro:content';
 import { defaultLang, type Lang } from '../i18n/ui';
 
-// HSL Lab (hslab.space) is the main site; the blog is one of its sections, served under /blog/.
+// HSL Lab (hslab.space) is the main site. Articles are served under /blog/posts/<slug>/; the columns page lists them.
+// The news section was retired on 2026-12-24 (user): its posts keep their addresses but appear in no list.
 export const lab = {
   name: 'HSL Lab',
   url: 'https://hslab.space',
@@ -14,7 +15,6 @@ export const labSections = [
   { id: 'projects', name: 'Projects', nameKo: '프로젝트', path: '/projects/' },
   { id: 'stories', name: 'Project Stories', nameKo: '프로젝트 스토리', path: '/stories/' },
   { id: 'column', name: 'Columns', nameKo: '칼럼', path: '/column/' },
-  { id: 'blog', name: 'News', nameKo: '뉴스', path: '/blog/' },
   { id: 'portfolio', name: 'Portfolio', nameKo: '포트폴리오', path: '/portfolio/' },
 ] as const;
 
@@ -163,8 +163,7 @@ export const labSectionNumber = (id: LabSection['id']) => {
   const index = labSections.findIndex((section) => section.id === id);
   return String(index + (id === 'portfolio' ? 2 : 1)).padStart(2, '0');
 };
-// The tetrahedron has four faces and there are five sections: news and columns share one.
-export const labSectionFace = (id: LabSection['id']) => ({ projects: 0, stories: 1, blog: 2, column: 2, portfolio: 3 })[id];
+export const labSectionFace = (id: LabSection['id']) => ({ projects: 0, stories: 1, column: 2, portfolio: 3 })[id];
 export const youtubeChannel = 'https://www.youtube.com/@hslab-b5b';
 
 export const site = {

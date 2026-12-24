@@ -2,10 +2,10 @@
 // The lab home (2026-12-18): Swiss / Braun / Teenage Engineering Lab Manual aesthetic.
 // Warm drafting paper (or matte anodized charcoal in dark mode), 1px hairline grid, monospace telemetry,
 // crisp 4px hardware specimen plates, and International Signal Orange (#ff4800) accents.
-// Live figures come from the projects' own JSON (/api/mafia|oracle|duel/latest.json); the columns and news
-// posts are filled in by the Worker from D1. Styles and scripts are inline so the site-wide CSS bundle stays in budget.
+// Live figures come from the projects' own JSON (/api/mafia|oracle|duel/latest.json); the columns
+// are filled in by the Worker from D1. Styles and scripts are inline so the site-wide CSS bundle stays in budget.
 import { getStories } from '../lib/stories';
-import { blogPath, labSectionPath, labSections, projectPath, projects, projectThumb, storyPath, storyThumb, topProjects, youtubeChannel } from '../lib/site';
+import { labSectionPath, labSections, projectPath, projects, projectThumb, storyPath, storyThumb, topProjects, youtubeChannel } from '../lib/site';
 import { casesPath, portfolio } from '../lib/portfolio';
 import { homeVideos, videoTag, videoUrl } from '../lib/videos';
 import HomeSearch from './HomeSearch.astro';
@@ -229,7 +229,7 @@ html[data-theme="dark"]:has(.gh) { --live: #22d47b; }
 .gh-legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 1px; background: var(--c); }
 .gh-legend b { color: var(--ink); font-weight: 700; }
 
-/* Reading: featured editorial plate + crisp news ledger */
+/* Reading: featured column + the ones before it */
 .gh-readgrid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
 .gh-feat { position: relative; display: flex; flex-direction: column; border-radius: 4px; padding: 10px; transition: border-color .2s; }
 .gh-feat:hover { border-color: var(--accent); }
@@ -374,7 +374,7 @@ html[data-theme="dark"]:has(.gh) { --live: #22d47b; }
     <div class="gh-hero-copy">
       <div class="gh-idx">00 // {L('AI EXPERIMENT LAB', 'AI EXPERIMENT LAB')}</div>
       <h1>{isKo ? 'AI 실험실' : 'AI Lab'}<span class="gh-h1-dot" aria-hidden="true">.</span></h1>
-      <p>{L('무인도에서 살아남는 AI, 미래를 맞히는 AI, 서로 속이는 AI. 만들고 돌려 본 기록과 그 과정에서 쓴 칼럼·뉴스를 모았습니다.', 'AIs that survive a desert island, forecast the future and deceive each other: the record of building and running them, with the columns and news written along the way.')}</p>
+      <p>{L('무인도에서 살아남는 AI, 미래를 맞히는 AI, 서로 속이는 AI. 만들고 돌려 본 기록과 그 과정에서 쓴 칼럼을 모았습니다.', 'AIs that survive a desert island, forecast the future and deceive each other: the record of building and running them, with the columns written along the way.')}</p>
       <div class="gh-search-wrap">
         <HomeSearch lang={lang} />
         <kbd class="gh-kbd" aria-hidden="true">/</kbd>
@@ -434,9 +434,9 @@ html[data-theme="dark"]:has(.gh) { --live: #22d47b; }
   <section class="gh-sec">
     <header class="gh-sh">
       <div>
-        <span class="gh-eyebrow">SEC.02 // READING LOG</span>
-        <h2>{L('읽을거리', 'Reading')}</h2>
-        <p>{L('칼럼은 한 가지 주제를 놓고 내 해석을 적은 글, 뉴스는 새로 나온 것과 바뀐 것을 찾아 정리한 글입니다.', 'Columns take one subject and give my reading of it; news posts look up what is new or changed and write it down.')}</p>
+        <span class="gh-eyebrow">SEC.02 // COLUMNS</span>
+        <h2>{L('칼럼', 'Columns')}</h2>
+        <p>{L('한 가지 주제를 놓고 내 해석을 적은 글입니다.', 'One subject at a time, and how I read it.')}</p>
       </div>
       <a class="gh-more-link" href={section('column')}>{L('칼럼 전체 →', 'All columns →')}</a>
     </header>
@@ -446,9 +446,9 @@ html[data-theme="dark"]:has(.gh) { --live: #22d47b; }
         <div class="gh-feat-tx"><span class="gh-pill">{L('칼럼', 'Columns')}</span><h3><a href={section('column')}>{L('한 가지 주제를 놓고 내 해석을 적은 글', 'One subject at a time, and how I read it')}</a></h3><div class="gh-seg"><a class="gh-read" href={section('column')}>{L('칼럼 열기 →', 'Open the columns →')}</a></div></div>
       </div>
       <div class="gh-newsbox gh-plate">
-        <div class="gh-nh"><b>{L('최신 뉴스', 'Latest news')}</b><a href={blogPath('/', lang)}><span data-dynamic-total-wrap hidden>{L('전체 ', 'All ')}<span data-dynamic-total></span>{L('편', '')} </span>→</a></div>
-        <!-- Filled by the Worker with the four newest news posts. -->
-        <ol class="gh-news" data-dynamic-latest-list data-thumbs data-limit="4"></ol>
+        <div class="gh-nh"><b>{L('지난 칼럼', 'Earlier columns')}</b><a href={section('column')}><span data-dynamic-total-wrap hidden>{L('전체 ', 'All ')}<span data-dynamic-total></span>{L('편', '')} </span>→</a></div>
+        <!-- Filled by the Worker with the columns after the featured one. -->
+        <ol class="gh-news" data-dynamic-latest-list data-thumbs data-skip="1" data-limit="4"></ol>
       </div>
     </div>
   </section>

@@ -106,7 +106,7 @@ test('SEO limits: long titles, long alt text and body H1 fail', () => {
  assert.ok(changed(p => p.body = p.body.replace('## 커뮤니티 반응', '# Extra title\n\n## 커뮤니티 반응')).some(e => e.includes('H1')));
 });
 
-async function imagePolicyRequest(count, existingPublishedAt) {
+async function imagePolicyRequest(count, existingPublishedAt, edit = () => {}) {
  const inserts = [];
  const db = {
   prepare(sql) {
@@ -124,6 +124,7 @@ async function imagePolicyRequest(count, existingPublishedAt) {
  // Untrusted payload fields must not activate either exception at the API boundary.
  p.publishedAt = original.publishedAt;
  p.legacyImageFixture = true;
+ edit(p);
  const request = new Request('https://hslab.space/api/posts', {
   method: 'POST', headers: { Authorization: 'Bearer test-only', 'Content-Type': 'application/json', 'If-Match': 'update' },
   body: JSON.stringify({ posts: [p] }),
@@ -152,8 +153,17 @@ test('API applies four-image minimum to posts first published after the change',
  assert.equal(inserts.length, 0);
 });
 
-test('API accepts a new four-image article', async () => {
+test('API refuses a new news article: the news section is retired', async () => {
  const { response, inserts } = await imagePolicyRequest(4);
+ assert.equal(response.status, 422);
+ assert.equal(inserts.length, 0);
+});
+
+test('API accepts a new four-image column', async () => {
+ const { response, inserts } = await imagePolicyRequest(4, undefined, (p) => {
+  p.kind = 'column';
+  p.body = p.body.replace(/## 3줄 요약[\s\S]*?(?=\n## )/, '## 한줄 평\n\n내 한 줄 평\n').replace(/## 커뮤니티 반응[\s\S]*?(?=## Q&A)/, '## 그래서 앞으로는?\n\n- 다음 일정\n\n');
+ });
  assert.equal(response.status, 201);
  assert.equal(inserts.length, 1);
 });

@@ -58,92 +58,48 @@ function latestRow(post, lang, thumbs = false) {
 async function listingPage(request, env, lang, url) {
   const asset = await env.ASSETS.fetch(request);
   if (request.method !== 'GET' || !asset.ok || !env.DB) return asset;
-  let results;
+  let columns;
   try {
-    ({ results } = await env.DB.prepare('SELECT lang, slug, kind, category, title, description, image_url, image_alt, published_at FROM posts WHERE lang = ? ORDER BY published_at DESC LIMIT 200').bind(lang).all());
+    ({ results: columns } = await env.DB.prepare("SELECT lang, slug, kind, category, title, description, image_url, image_alt, published_at FROM posts WHERE lang = ? AND kind = 'column' ORDER BY published_at DESC LIMIT 200").bind(lang).all());
   } catch (error) {
     console.error('Could not load dynamic listings', error);
     return asset;
   }
-  if (!results.length) return asset;
-  // News and columns are listed apart; a slot that wants columns says data-kind="column".
-  const columns = results.filter((post) => post.kind === 'column');
-  const news = results.filter((post) => post.kind !== 'column');
-  const pool = (element) => element.getAttribute('data-kind') === 'column' ? columns : news;
-  const byCategory = new Map([...categories].map((category) => [category, news.filter((post) => normalizeCategory(post.category) === category)]));
+  if (!columns.length) return asset;
   const rewritten = new HTMLRewriter()
     .on('[data-dynamic-column]', {
       element(element) {
         element.setInnerContent(columns.map((post) => listingCard(post, lang)).join(''), { html: true });
       },
     })
-    .on('[data-dynamic-category]', {
-      element(element) {
-        const posts = byCategory.get(element.getAttribute('data-dynamic-category')) || [];
-        if (!posts.length) return;
-        const wrapper = element.getAttribute('class')?.includes('horizontal-scroll-track') ? 'scroll-item' : '';
-        element.prepend(posts.map((post) => wrapper ? `<div class="${wrapper}">${listingCard(post, lang)}</div>` : listingCard(post, lang)).join(''), { html: true });
-      },
-    })
-    .on('[data-dynamic-lead]', {
-      element(element) {
-        // Lead slots hold the latest static post per category; a newer D1 post replaces it.
-        const [post] = byCategory.get(element.getAttribute('data-dynamic-lead')) || [];
-        const staticDate = Date.parse(element.getAttribute('data-published') || '');
-        if (!post || Date.parse(post.published_at) <= staticDate) return;
-        element.setInnerContent(listingCard(post, lang, element.getAttribute('data-lead-variant') || ''), { html: true });
-      },
-    })
     .on('[data-dynamic-feature]', {
       element(element) {
-        // The lab home's feature card: the newest post of its kind with its image, summary and a read button.
-        const [post] = pool(element);
-        if (!post) return;
+        // The lab home's feature card: the newest column with its image, summary and a read button.
+        const [post] = columns;
         const ko = lang === 'ko';
-        const label = element.getAttribute('data-kind') === 'column' ? (ko ? '최신 칼럼' : 'Latest column') : (ko ? '최신 글' : 'Latest post');
+        const label = ko ? '최신 칼럼' : 'Latest column';
         const image = post.image_url ? `<a class="gh-feat-ph" href="${escape(pathFor(post))}" tabindex="-1"><img src="${escape(post.image_url)}" alt="${escape(post.image_alt || post.title)}" loading="lazy" decoding="async" /></a>` : '';
         element.setAttribute('data-slug', post.slug);
         element.setInnerContent(`${image}<div class="gh-feat-tx"><span class="gh-pill">${label}</span><h3><a href="${escape(pathFor(post))}">${escape(post.title)}</a></h3><p>${escape(post.description || '')}</p><div class="gh-seg"><a class="gh-read" href="${escape(pathFor(post))}">${ko ? '칼럼 읽기 →' : 'Read the column →'}</a><a href="${lang === 'en' ? '/en' : ''}/column/">${ko ? '칼럼 전체' : 'All columns'}</a></div></div>`, { html: true });
       },
     })
-    .on('[data-dynamic-latest]', {
-      element(element) {
-        if (pool(element).length) element.removeAttribute('hidden');
-      },
-    })
     .on('[data-dynamic-latest-list]', {
       element(element) {
-        // Latest means publication order, including posts already featured in the lead.
+        // Publication order; data-skip leaves out the ones already featured above the list.
+        const skip = Number(element.getAttribute('data-skip')) || 0;
         const limit = Number(element.getAttribute('data-limit')) || 10;
         const thumbs = element.hasAttribute('data-thumbs');
-        element.setInnerContent(pool(element).slice(0, limit).map((post) => latestRow(post, lang, thumbs)).join(''), { html: true });
-      },
-    })
-    .on('[data-dynamic-thumbs]', {
-      element(element) {
-        const posts = pool(element).filter((post) => post.image_url).slice(0, Number(element.getAttribute('data-dynamic-thumbs')) || 3);
-        element.setInnerContent(posts.map((post, i) => `<a class="taped" href="${escape(pathFor(post))}" title="${escape(post.title)}"><img src="${escape(post.image_url)}" alt="${escape(post.image_alt || post.title)}" loading="${i ? 'lazy' : 'eager'}" decoding="async" /></a>`).join(''), { html: true });
+        element.setInnerContent(columns.slice(skip, skip + limit).map((post) => latestRow(post, lang, thumbs)).join(''), { html: true });
       },
     })
     .on('[data-dynamic-total]', {
       element(element) {
-        element.setInnerContent(String(pool(element).length));
+        element.setInnerContent(String(columns.length));
       },
     })
     .on('[data-dynamic-total-wrap]', {
       element(element) {
         element.removeAttribute('hidden');
-      },
-    })
-    .on('[data-dynamic-count]', {
-      element(element) {
-        const staticCount = Number(element.getAttribute('data-static-count')) || 0;
-        element.setInnerContent(String(staticCount + (byCategory.get(element.getAttribute('data-dynamic-count'))?.length || 0)));
-      },
-    })
-    .on('[data-dynamic-empty]', {
-      element(element) {
-        if (byCategory.get(element.getAttribute('data-dynamic-empty'))?.length) element.remove();
       },
     }).transform(asset);
   const headers = new Headers(rewritten.headers);
@@ -516,8 +472,8 @@ async function sitemapUrls(env, sinceMs) {
   const urls = [...sitemap.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g)]
     .filter(([, , lastmod]) => sinceMs == null || (lastmod && Date.parse(lastmod) >= sinceMs)).map(([, loc]) => loc);
   const { results } = sinceMs == null
-    ? await env.DB.prepare('SELECT lang, slug FROM posts').all()
-    : await env.DB.prepare('SELECT lang, slug FROM posts WHERE updated_at >= ?').bind(new Date(sinceMs).toISOString()).all();
+    ? await env.DB.prepare("SELECT lang, slug FROM posts WHERE kind = 'column'").all()
+    : await env.DB.prepare("SELECT lang, slug FROM posts WHERE kind = 'column' AND updated_at >= ?").bind(new Date(sinceMs).toISOString()).all();
   return [...urls, ...results.map(urlFor)];
 }
 
@@ -732,7 +688,7 @@ async function api(request, env, url, ctx) {
     // Every word must appear somewhere in the post, in any order.
     const patterns = [...new Set(q.split(/\s+/))].slice(0, 5).map((word) => `%${word.replace(/[\\%_]/g, '\\$&')}%`);
     const where = patterns.map(() => "(title LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\' OR body LIKE ? ESCAPE '\\')").join(' AND ');
-    const { results } = await env.DB.prepare(`SELECT * FROM posts WHERE lang = ? AND ${where} ORDER BY published_at DESC LIMIT 30`).bind(lang, ...patterns.flatMap((pattern) => [pattern, pattern, pattern])).all();
+    const { results } = await env.DB.prepare(`SELECT * FROM posts WHERE lang = ? AND kind = 'column' AND ${where} ORDER BY published_at DESC LIMIT 30`).bind(lang, ...patterns.flatMap((pattern) => [pattern, pattern, pattern])).all();
     return json({ posts: results.map(rowToSummary) });
   }
   if (url.pathname === '/api/posts' && request.method === 'POST') {
@@ -771,6 +727,8 @@ async function api(request, env, url, ctx) {
     const details = posts.flatMap((post, i) => [...validateEditorial(post, { existingPublishedAt: current[i]?.published_at }), ...validateRendered(micromark(post.body, { extensions: [gfm()], htmlExtensions: [gfmHtml()] }))].map((error) => (bundle ? `${post.lang}: ${error}` : error)));
     if (details.length) return json({ error: 'Editorial validation failed', details }, 422);
     if (current.some(Boolean) && request.headers.get('If-Match') !== 'update') return json({ error: 'Post exists. Set If-Match: update to replace it.' }, 409);
+    // The news section was retired on 2026-12-24 (user): only columns are new; archived news can still be corrected.
+    if (posts.some((post, i) => !current[i] && post.kind !== 'column')) return json({ error: 'News is retired. A new article needs kind: "column".' }, 422);
     const updatedAt = new Date().toISOString();
     posts.forEach((post, i) => { if (current[i]) post.publishedAt = current[i].published_at; post.updatedAt = updatedAt; });
     // A payload without `kind` keeps the article's current kind, so re-publishing a column never turns it back into news.
@@ -942,11 +900,11 @@ async function article(post, env, request, token) {
   const labHome = lang === 'ko' ? '/' : '/en/';
   const home = blogHome(lang);
   const about = `${home}about/`;
-  // A column's trail goes through the columns list; news goes through the news home and its topic.
+  // A column's trail goes through the columns list. Archived news keeps its address but is in no list, so its trail starts at the lab home.
   const isColumn = post.kind === 'column';
   const crumbs = isColumn
     ? [[lang === 'ko' ? '칼럼' : 'Columns', `${labHome}column/`]]
-    : [[lang === 'ko' ? '뉴스' : 'News', home], [categoryName, `${home}${category}/`]];
+    : [];
   const tags = JSON.parse(post.tags);
   // Google prefers several representative images: the thumbnail first, then the body figures with known sizes.
   const figures = [...new Set(bodyImages)].filter((src) => src.startsWith('/') && dimensions[src])
@@ -979,7 +937,7 @@ async function article(post, env, request, token) {
     return ad && body.indexOf('<h2') >= 0 && second > 0 ? `${body.slice(0, second)}${ad}${body.slice(second)}` : body;
   };
   const head = `${ads ? adHead(env) : ''}<meta property="article:published_time" content="${escape(post.published_at)}"><meta property="article:modified_time" content="${escape(post.updated_at)}"><script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`;
-  const html = `<article><header class="article-header article-shell">${token ? `<p class="preview-banner" role="note"><strong>${lang === 'ko' ? '미리보기' : 'Preview'}</strong> — ${lang === 'ko' ? '아직 발행 전인 글이며 목록·검색에 나오지 않음' : 'not published; hidden from listings and search'}</p>` : ''}<nav class="breadcrumbs" aria-label="Breadcrumb">${crumbs.map(([name, path]) => `<a href="${escape(path)}">${escape(name)}</a><span>/</span>`).join('')}<span aria-current="page">${lang === 'ko' ? '글' : 'Article'}</span></nav><h1>${escape(post.title)}</h1><p class="article-dek">${escape(post.description)}</p><div class="article-meta"><span>${lang === 'ko' ? '작성자' : 'By'}: <strong>HSL</strong></span><span>${lang === 'ko' ? '발행일' : 'Published'}: <time datetime="${escape(post.published_at)}">${escape(date)}</time></span><span>${lang === 'ko' ? '수정일' : 'Updated'}: <time datetime="${escape(post.updated_at)}">${escape(updatedDate)}</time></span></div></header>${post.image_url ? `<div class="article-shell article-figure"><div class="taped"><img class="article-visual" src="${escape(post.image_url)}" alt="${escape(imageAlt)}"${sizeAttributes(dimensions, post.image_url)} loading="eager" fetchpriority="high" decoding="async" /></div></div>` : ''}<div class="article-body article-shell">${withArticleAd(youtubeEmbeds(currentLinks(micromark(post.body, { extensions: [gfm()], htmlExtensions: [gfmHtml()] })).replace(/<img src="([^"]+)"/g, (tag, src) => `<img src="${src}"${sizeAttributes(dimensions, src.replace(/&amp;/g, '&'))} loading="lazy" decoding="async"`)))}</div>${ad ? `<div class="article-shell">${ad}</div>` : ''}<div class="article-end article-shell"><div class="tag-list">${tags.map((tag) => `<span>#${escape(tag)}</span>`).join('')}</div><p class="author-note">${lang === 'ko' ? '글: <strong>HSL</strong> · 사실 주장엔 1차 출처 링크를 닮 · 안 써 본 제품을 써 본 척하지 않음 · <a href="' + about + '">검증 방식 보기</a>' : 'By <strong>HSL</strong> · Factual claims link to their primary sources · Nothing is written up as hands-on testing unless it was · <a href="' + about + '">How posts are checked</a>'}</p></div></article>${token ? '' : `<section class="comments article-shell" id="comments" data-comments data-lang="${lang}" data-page="${escape(pathFor(post))}"></section><script src="/comments.js" defer></script>`}`;
+  const html = `<article><header class="article-header article-shell">${token ? `<p class="preview-banner" role="note"><strong>${lang === 'ko' ? '미리보기' : 'Preview'}</strong> — ${lang === 'ko' ? '아직 발행 전인 글이며 목록·검색에 나오지 않음' : 'not published; hidden from listings and search'}</p>` : ''}<nav class="breadcrumbs" aria-label="Breadcrumb">${(isColumn ? crumbs : [['HSL Lab', labHome]]).map(([name, path]) => `<a href="${escape(path)}">${escape(name)}</a><span>/</span>`).join('')}<span aria-current="page">${isColumn ? (lang === 'ko' ? '글' : 'Article') : (lang === 'ko' ? '보관된 뉴스' : 'Archived news')}</span></nav><h1>${escape(post.title)}</h1><p class="article-dek">${escape(post.description)}</p><div class="article-meta"><span>${lang === 'ko' ? '작성자' : 'By'}: <strong>HSL</strong></span><span>${lang === 'ko' ? '발행일' : 'Published'}: <time datetime="${escape(post.published_at)}">${escape(date)}</time></span><span>${lang === 'ko' ? '수정일' : 'Updated'}: <time datetime="${escape(post.updated_at)}">${escape(updatedDate)}</time></span></div></header>${post.image_url ? `<div class="article-shell article-figure"><div class="taped"><img class="article-visual" src="${escape(post.image_url)}" alt="${escape(imageAlt)}"${sizeAttributes(dimensions, post.image_url)} loading="eager" fetchpriority="high" decoding="async" /></div></div>` : ''}<div class="article-body article-shell">${withArticleAd(youtubeEmbeds(currentLinks(micromark(post.body, { extensions: [gfm()], htmlExtensions: [gfmHtml()] })).replace(/<img src="([^"]+)"/g, (tag, src) => `<img src="${src}"${sizeAttributes(dimensions, src.replace(/&amp;/g, '&'))} loading="lazy" decoding="async"`)))}</div>${ad ? `<div class="article-shell">${ad}</div>` : ''}<div class="article-end article-shell"><div class="tag-list">${tags.map((tag) => `<span>#${escape(tag)}</span>`).join('')}</div><p class="author-note">${lang === 'ko' ? '글: <strong>HSL</strong> · 사실 주장엔 1차 출처 링크를 닮 · 안 써 본 제품을 써 본 척하지 않음 · <a href="' + about + '">검증 방식 보기</a>' : 'By <strong>HSL</strong> · Factual claims link to their primary sources · Nothing is written up as hands-on testing unless it was · <a href="' + about + '">How posts are checked</a>'}</p></div></article>${token ? '' : `<section class="comments article-shell" id="comments" data-comments data-lang="${lang}" data-page="${escape(pathFor(post))}"></section><script src="/comments.js" defer></script>`}`;
   const shell = await env.ASSETS.fetch(new Request(new URL(about, request.url)));
   if (!shell.ok) return new Response('Template unavailable', { status: 503 });
   const alternateLang = lang === 'ko' ? 'en' : 'ko';
@@ -1008,18 +966,17 @@ async function article(post, env, request, token) {
   return rewriter.transform(new Response(shell.body, { headers: token ? { ...responseHeaders, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } : ads ? { ...responseHeaders, 'Content-Security-Policy': adCsp } : responseHeaders }));
 }
 
-// The static sitemap lists home and category pages; their lastmod is the newest D1 post they show.
+// The static sitemap lists the home and columns pages; their lastmod is the newest column they show.
 async function staticSitemap(request, env) {
   const response = await env.ASSETS.fetch(request);
   if (!response.ok) return response;
-  const { results } = await env.DB.prepare('SELECT lang, category, updated_at FROM posts').all();
+  const { results } = await env.DB.prepare("SELECT lang, updated_at FROM posts WHERE kind = 'column'").all();
   const newest = new Map();
   const bump = (key, date) => { if (!newest.has(key) || newest.get(key) < date) newest.set(key, date); };
   for (const post of results) {
-    const home = blogHome(post.lang);
-    bump(post.lang === 'ko' ? '/' : '/en/', post.updated_at);
+    const home = post.lang === 'ko' ? '/' : '/en/';
     bump(home, post.updated_at);
-    bump(`${home}${normalizeCategory(post.category)}/`, post.updated_at);
+    bump(`${home}column/`, post.updated_at);
   }
   const body = (await response.text()).replace(/<url><loc>([^<]+)<\/loc>(?!<lastmod>)/g, (entry, loc) => {
     const date = newest.get(new URL(loc).pathname);
@@ -1029,7 +986,7 @@ async function staticSitemap(request, env) {
 }
 
 async function dynamicSitemap(env) {
-  const { results } = await env.DB.prepare('SELECT lang, slug, updated_at FROM posts ORDER BY updated_at DESC').all();
+  const { results } = await env.DB.prepare("SELECT lang, slug, updated_at FROM posts WHERE kind = 'column' ORDER BY updated_at DESC").all();
   const langsBySlug = new Map();
   for (const post of results) langsBySlug.set(post.slug, [...(langsBySlug.get(post.slug) || []), post.lang]);
   const alternates = (slug) => {
@@ -1043,11 +1000,11 @@ async function dynamicSitemap(env) {
 
 // One feed per language (/blog/rss.xml Korean, /en/blog/rss.xml English) so Naver and readers get a single-language channel.
 async function rssFeed(env, lang) {
-  const { results } = await env.DB.prepare('SELECT lang, slug, category, title, description, published_at, updated_at FROM posts WHERE lang = ? ORDER BY published_at DESC LIMIT 50').bind(lang).all();
-  const home = `${origin}${blogHome(lang)}`;
-  const self = `${home}rss.xml`;
+  const { results } = await env.DB.prepare("SELECT lang, slug, category, title, description, published_at, updated_at FROM posts WHERE lang = ? AND kind = 'column' ORDER BY published_at DESC LIMIT 50").bind(lang).all();
+  const home = `${origin}${lang === 'en' ? '/en' : ''}/column/`;
+  const self = `${origin}${blogHome(lang)}rss.xml`;
   const name = lang === 'ko' ? 'HSL의 블로그' : "HSL's Blog";
-  const description = lang === 'ko' ? 'AI 모델, 자동차, IT 기기의 가격·성능·마케팅 주장을 원문으로 따져보는 HSL의 기록' : 'HSL checks prices, benchmarks and marketing claims for AI models, cars and devices against the original sources';
+  const description = lang === 'ko' ? '한 가지 주제를 놓고 내 해석을 적은 HSL의 칼럼' : 'HSL\'s columns: one subject at a time, and how I read it';
   const built = results.reduce((latest, post) => (post.updated_at > latest ? post.updated_at : latest), results[0]?.updated_at || new Date().toISOString());
   const items = results.map((post) => `<item><title>${xml(post.title)}</title><link>${xml(urlFor(post))}</link><guid isPermaLink="true">${xml(urlFor(post))}</guid><description>${xml(post.description)}</description><category>${xml(categoryNames[lang][normalizeCategory(post.category)])}</category><pubDate>${new Date(post.published_at).toUTCString()}</pubDate></item>`).join('');
   const feed = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${xml(name)}</title><link>${xml(home)}</link><description>${xml(description)}</description><language>${lang}</language><lastBuildDate>${new Date(built).toUTCString()}</lastBuildDate><atom:link href="${xml(self)}" rel="self" type="application/rss+xml"/>${items}</channel></rss>`;
@@ -1199,14 +1156,17 @@ async function handle(request, env, ctx) {
       const oldGptPost = url.pathname.match(/^\/(en\/)?(?:blog\/)?agi\/gpt-6-sol-luna-opus-5-5-cost-performance\/?$/);
       if (oldGptPost) return Response.redirect(`${origin}/${oldGptPost[1] || ''}blog/posts/gpt-6-sol-luna-opus-5-5-cost-per-success/`, 301);
       const oldAiCategory = url.pathname.match(/^\/(en\/)?(?:blog\/)?(?:agi|physical-ai|other-ai)(?:\/.*)?$/);
-      if (oldAiCategory) return Response.redirect(`${origin}/${oldAiCategory[1] || ''}blog/ai/`, 301);
+      if (oldAiCategory) return Response.redirect(`${origin}/${oldAiCategory[1] || ''}column/`, 301);
       // Project stories first lived under /portfolio/<slug>/; the portfolio's own subpages are kept out of the redirect.
       const oldStory = url.pathname.match(/^\/(en\/)?portfolio\/([a-z0-9]+(?:-[a-z0-9]+)*)\/$/);
       if (oldStory && oldStory[2] !== 'case-studies') return Response.redirect(`${origin}/${oldStory[1] || ''}stories/${oldStory[2]}/${url.search}`, 301);
       const moved = movedBlogPath(url.pathname);
       if (moved) return Response.redirect(`${origin}${moved}${url.search}`, 301);
-      // The lab home, the news home and category pages, and the columns page list the newest D1 posts.
-      const listingRoute = url.pathname.match(/^\/(en\/)?(?:blog\/(?:(ai|mobility|it-devices)\/)?|column\/)?$/);
+      // The news home, topics, tags and search were retired on 2026-12-24 (user); the articles themselves keep their addresses.
+      const oldNews = url.pathname.match(/^\/(en\/)?blog\/(?:(?:ai|mobility|it-devices|search)\/|tags\/.*)?$/);
+      if (oldNews) return Response.redirect(`${origin}/${oldNews[1] || ''}column/`, 301);
+      // The lab home and the columns page list the newest columns from D1.
+      const listingRoute = url.pathname.match(/^\/(en\/)?(?:column\/)?$/);
       if (listingRoute) return listingPage(request, env, listingRoute[1] ? 'en' : 'ko', url);
       // The community board was closed on 2026-12-11 (user); its old addresses go to the home page.
       const oldCommunity = url.pathname.match(/^\/(en\/)?community(?:\/.*)?$/);
