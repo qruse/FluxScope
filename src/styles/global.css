@@ -18,7 +18,8 @@
 
 :root {
   --font-sans: "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", Roboto, sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  /* Latin and digits stay monospaced; Hangul comes from Pretendard instead of the system bitmap-like fallback. */
+  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", "Cascadia Mono", Consolas, "Droid Sans Mono", "Pretendard Variable", monospace;
   font-family: var(--font-sans);
   color: #141413;
   background: #efece6;
@@ -437,7 +438,7 @@ html[data-theme="dark"] .article-body tbody tr:hover {
 }
 
 .article-body :not(pre) > code {
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", "Droid Sans Mono", "Pretendard Variable", monospace;
   font-size: 0.88em;
   background: var(--soft);
   color: var(--ink);
@@ -453,7 +454,7 @@ html[data-theme="dark"] .article-body tbody tr:hover {
   padding: 1.25rem 1.4rem;
   border-radius: 8px;
   border: 1px solid var(--line);
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", "Droid Sans Mono", "Pretendard Variable", monospace;
   font-size: 0.88rem;
   line-height: 1.65;
   overflow-x: auto;
