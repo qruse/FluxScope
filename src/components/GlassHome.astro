@@ -68,7 +68,7 @@ html:has(.gh) .site-header * { font-family: var(--font-sans); }
 .gh-slot.left { z-index: 2; left: 7%; top: 26px; width: 86%; height: 390px; opacity: .65; }
 .gh-slot.right { z-index: 1; left: 14%; top: 0; width: 72%; height: 380px; opacity: .35; }
 .gh-tcard { position: relative; display: flex; flex-direction: column; height: 100%; will-change: transform; transition: border-color .2s, box-shadow .2s; padding: 0; border-radius: 24px; overflow: hidden; border-color: var(--edge); }
-.gh-slot.front .gh-tcard { box-shadow: 0 40px 80px -40px rgba(0,0,0,.38); }
+.gh-slot.front .gh-tcard { box-shadow: 0 32px 48px -32px rgba(0,0,0,.38); }
 .gh-slot:hover .gh-tcard { border-color: var(--line-strong); }
 .gh-tcard-img { flex: 1; min-height: 0; display: block; overflow: hidden; border: 0; border-radius: 0; }
 .gh-tcard-img img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
@@ -127,7 +127,7 @@ html:has(.gh) .site-header * { font-family: var(--font-sans); }
 .gh-cap h3 { font-size: 30px; font-weight: 700; }
 .gh-cap p { color: rgba(255,255,255,.8); font-size: 14px; }
 .gh-cap .gh-st { margin-top: 12px; padding-top: 10px; border-top-color: rgba(255,255,255,.22); color: rgba(255,255,255,.8); }
-.gh-tag { position: absolute; z-index: 2; font-family: var(--font-sans); letter-spacing: .04em; color: #f8f6f1; left: 24px; top: 24px; border: 0; border-radius: 999px; padding: 7px 13px; font-weight: 600; font-size: 12px; background: rgba(15,15,17,.55); backdrop-filter: blur(10px); }
+.gh-tag { position: absolute; z-index: 2; font-family: var(--font-sans); letter-spacing: .04em; color: #f8f6f1; left: 24px; top: 24px; border: 0; border-radius: 999px; padding: 7px 13px; font-weight: 600; font-size: 12px; background: rgba(15,15,17,.7); }
 
 /* Oracle: diverging bars */
 .gh-obars { display: grid; gap: 18px; }
@@ -240,7 +240,7 @@ html:has(.gh) .site-header * { font-family: var(--font-sans); }
 .gh-cases em { color: var(--muted); font-family: var(--font-sans); font-size: 12px; font-style: normal; font-weight: 700; transition: color .18s; padding-top: 8px; border: 0; }
 .gh-cases a:hover em { color: var(--ink); }
 html:has(.gh) .site-header .header-inner { width: min(100% - 4rem, 1240px); }
-html:has(.gh) .site-header { border-bottom-color: transparent; background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+html:has(.gh) .site-header { border-bottom-color: transparent; background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .k1 { left: 22px; bottom: 22px; }
 html:has(.gh) .brand-mark { display: none; }
 .gh-seg a { border-radius: 999px; padding: 11px 18px; font-weight: 600; border-color: var(--line-strong); }
@@ -493,7 +493,7 @@ html:has(.gh) .brand-mark { display: none; }
   };
   chips();
 
-  const getJSON = (u) => fetch(u, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
+  const getJSON = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
   getJSON('/api/mafia/latest.json').then((m) => {
     const g = m.game, n = g.game - (m.season_start || g.game) + 1, over = g.step === 'over';
     const alive = g.seats.filter((s) => s.alive).length;
