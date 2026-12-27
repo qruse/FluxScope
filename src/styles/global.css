@@ -13,7 +13,6 @@
 @source not "../components/ParkingProject.astro";
 @source not "../components/VoiceTtsProject.astro";
 @source not "../components/WeatherProject.astro";
-@source not "../components/UsageDashboard.astro";
 @import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 
 :root {
