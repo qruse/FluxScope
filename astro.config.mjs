@@ -66,8 +66,8 @@ export default defineConfig({
     },
   },
   integrations: [mdx({ rehypePlugins: [rehypeOptimizeImages] }), sitemap({
-    // rec/: temporary owner tool
-    filter: (page) => !/\/search\/$/.test(page) && !/\/my-voice-tts\/rec\/$/.test(page),
+    // rec/: temporary owner tool; usage/: unlisted owner page
+    filter: (page) => !/\/search\/$/.test(page) && !/\/my-voice-tts\/rec\/$/.test(page) && !/\/usage\/$/.test(page),
     i18n: { defaultLocale: 'ko', locales: { ko: 'ko', en: 'en' } },
     serialize(item) {
       const lastmod = updatedDates.get(new URL(item.url).pathname.replace(base.replace(/\/$/, ''), ''));
