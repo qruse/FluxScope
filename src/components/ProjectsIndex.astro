@@ -13,7 +13,7 @@ const stories = await getStories((entry) => entry.data.lang === lang);
 const ordered = [...topProjects].sort((a, b) => b.addedAt.localeCompare(a.addedAt));
 const inGroup = (id: string) => [id, ...childProjects(id).map((c) => c.id)];
 ---
-<BaseLayout lang={lang} title={isKo ? '프로젝트' : 'Projects'} description={isKo ? 'HSL Lab에서 직접 만들어 돌리는 프로젝트. 세 AI의 미국 주식 모의투자 대결, 종료한 AI 예측 벤치마크와 여덟 AI의 마피아 게임, 기상청보다 정확했던 AI 기상 예보의 기록과 내 목소리 TTS 예시도 볼 수 있음.' : 'Projects built and run at HSL Lab: three AIs with US stock paper portfolios, plus the records of an ended AI forecasting benchmark, eight AIs playing Mafia, an AI weather forecast that beat the KMA and examples from a TTS in my own voice.'}>
+<BaseLayout lang={lang} title={isKo ? '프로젝트' : 'Projects'} description={isKo ? 'HSL Lab에서 직접 만들어 돌리는 프로젝트. 종료한 세 AI의 미국 주식 모의투자 대결, AI 예측 벤치마크와 여덟 AI의 마피아 게임, 기상청보다 정확했던 AI 기상 예보의 기록과 내 목소리 TTS 예시도 볼 수 있음.' : 'Projects built and run at HSL Lab: three AIs with US stock paper portfolios, plus the records of an ended AI forecasting benchmark, eight AIs playing Mafia, an AI weather forecast that beat the KMA and examples from a TTS in my own voice.'}>
   <header class="page-top"><div class="shell"><div class="section-kicker">{isKo ? '프로젝트' : 'Projects'}</div><h1>{isKo ? '만들어서 돌려 보는 것들' : 'Things built and running'}</h1><p>{isKo ? '궁금한 걸 직접 만들어 돌려 보고 공개함. 끝난 프로젝트도 기록으로 남기고, 만든 과정은 프로젝트 스토리에 편마다 정리함.' : 'Built out of curiosity, run and published. Finished projects stay up as records, and how each one was built is written up part by part in the project stories.'}</p></div></header>
   <section class="listing"><div class="shell"><div class="post-grid">
     {ordered.map((project) => {
