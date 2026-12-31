@@ -23,7 +23,7 @@ const rules = [
   [L('수수료', 'Fees'), L('매매마다 0.1%', '0.1% per trade')],
   [L('리듬', 'Rhythm'), L('토요일 회의, 매일 아침 평가', 'Saturday meeting, marked daily')],
   [L('추론 강도', 'Reasoning effort'), L('모두 high', 'All on high')],
-  [L('시작', 'Start'), L('12월 26일 세 AI가 새로 시작, 첫 체결은 12월 28일(미국) 종가. HSLab AI Oracle Arena의 주식 분야로 같이 채점됨', 'The three AIs start fresh on December 26, first fill at the US close on December 28. Scored as the stock arena of the HSLab AI Oracle Arena too')],
+  [L('시작', 'Start'), L('12월 26일 세 AI가 새로 시작, 첫 체결은 12월 28일(미국) 종가. HSLab AI Oracle Arena의 주식 분야로도 채점되다가 Arena는 12월 31일 종료', 'The three AIs start fresh on December 26, first fill at the US close on December 28. Also scored as the stock arena of the HSLab AI Oracle Arena until that ended on December 31')],
 ];
 ---
 <BaseLayout lang={lang} title={isKo ? project.nameKo : project.name} description={isKo ? project.summaryKo : project.summary}>
@@ -228,7 +228,7 @@ const rules = [
         </div>
       )}
     </section>
-    <p class="du-note"><a href={projectPath('ai-oracle-benchmark', lang)}>{L('이 대결은 HSLab AI Oracle Arena의 주식 분야로도 채점됨 →', 'This duel is also scored as the stock arena of the HSLab AI Oracle Arena →')}</a></p>
+    <p class="du-note"><a href={projectPath('ai-oracle-benchmark', lang)}>{L('12월 31일 종료한 HSLab AI Oracle Arena의 기록 보기 →', 'See the record of the HSLab AI Oracle Arena, ended on December 31 →')}</a></p>
     <p class="du-note">{L('모의투자이며 실제 주문은 나가지 않음. 시세는 토스증권 Open API(정규장 일봉 종가). SPY·QQQ는 지수를 따라가는 ETF로 비교 기준이며, AI도 살 수 있음. 투자 권유가 아님.', 'Paper trading only; no real orders. Prices are regular-session daily closes from the Toss Securities Open API. SPY and QQQ are index-tracking ETFs used as benchmarks; the AIs may buy them too. Not investment advice.')}</p>
     <section class="comments" id="comments" data-comments data-lang={lang} data-page={projectPath('ai-duel', lang)}
       data-intro={L('훈수 환영', 'Backseat trading welcome')}></section>

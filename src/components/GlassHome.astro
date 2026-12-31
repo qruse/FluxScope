@@ -21,12 +21,12 @@ const islandParts = stories.filter((s) => s.data.project === 'hslab-island').len
 const projectName = (id: string) => { const p = projects.find((x) => x.id === id); return p ? (isKo ? p.nameKo : p.name) : id; };
 const cv = portfolio(lang);
 
-// The four running projects; the hero stacks three of them.
+// The four featured projects (two ended on 2026-12-31 and stay as records); the hero stacks three of them.
 const cards = [
   { id: 'rl-simulation', code: 'EXP-01', yt: 'RBsO2v9PNL4', st: L(`무인도 스토리 ${islandParts}편 · 주차 8단계`, `${islandParts} island story parts · 8 parking stages`) },
-  { id: 'ai-oracle-benchmark', code: 'EXP-02', st: L('라운드 진행 중', 'Round in progress') },
-  { id: 'ai-mafia', code: 'EXP-03', st: L('매일 아침 6시 새 토론', 'New discussion daily at 06:00 KST') },
-  { id: 'ai-duel', code: 'EXP-04', st: L('미국 장 마감 뒤 갱신', 'Updated after each US close') },
+  { id: 'ai-oracle-benchmark', code: 'EXP-02', ended: true, st: L('종료 · 기록 보기', 'Ended · see the record') },
+  { id: 'ai-mafia', code: 'EXP-03', ended: true, st: L('종료 · 지난 게임 보기', 'Ended · see past games') },
+  { id: 'ai-duel', code: 'EXP-04', paused: true, st: L('갱신 멈춤', 'Updates paused') },
 ].map((c) => {
   const p = projects.find((x) => x.id === c.id)!;
   return { ...c, url: projectPath(c.id, lang), thumb: projectThumb(c.id), name: isKo ? p.nameKo : p.name, tagline: isKo ? p.taglineKo : p.tagline };
@@ -428,7 +428,7 @@ html[data-theme="dark"]:has(.gh) { --grid: rgba(242, 239, 233, .022); --grid-maj
       <div>
         <span class="gh-eyebrow"><span class="gh-dot"></span>SEC.01 // LIVE EXPERIMENTS</span>
         <h2>{L('라이브 프로젝트', 'Live projects')}</h2>
-        <p>{L('네 프로젝트 모두 지금도 돌아가는 중. 카드 속 숫자와 그래프는 이 페이지를 연 순간의 실제 값입니다.', 'All four are still running. The figures and charts on the cards are live as of the moment you opened this page.')}</p>
+        <p>{L('카드 속 숫자와 그래프는 각 프로젝트의 실제 기록입니다. 마피아 게임과 Oracle Arena는 종료했습니다.', 'The figures and charts on the cards are each project’s real record. AI Mafia and the Oracle Arena have ended.')}</p>
       </div>
       <a class="gh-more-link" href={section('projects')}>{L(`프로젝트 ${topProjects.length}개 전체 →`, `All ${topProjects.length} projects →`)}</a>
     </header>
@@ -441,7 +441,7 @@ html[data-theme="dark"]:has(.gh) { --grid: rgba(242, 239, 233, .022); --grid-maj
         </a>
       ) : (
         <a class={`gh-b gh-p gh-plate gh-b-${c.id}`} data-p={c.id} href={c.url}>
-          <div class="gh-card-top"><span class="gh-code">{c.code}</span><span class="gh-dot"></span></div>
+          <div class="gh-card-top"><span class="gh-code">{c.code}</span>{c.ended ? <span class="gh-code">{L('종료', 'ENDED')}</span> : c.paused ? <span class="gh-code">{L('멈춤', 'PAUSED')}</span> : <span class="gh-dot"></span>}</div>
           <div class="gh-bh"><h3>{c.name}</h3><p>{c.tagline}</p></div>
           <span class="gh-viz" data-gh-viz={c.id}><img src={c.thumb} width="720" height="480" alt="" loading="lazy" decoding="async" /></span>
           <span class="gh-st"><span class="gh-st-arrow" aria-hidden="true">→</span><span data-gh-st={c.id}>{c.st}</span></span>
@@ -614,48 +614,31 @@ html[data-theme="dark"]:has(.gh) { --grid: rgba(242, 239, 233, .022); --grid-maj
     const g = m.game, n = g.game - (m.season_start || g.game) + 1, over = g.step === 'over';
     const alive = g.seats.filter((s) => s.alive).length;
     const won = g.result?.winner === 'mafia' ? T('마피아 승리', 'Mafia win') : T('시민 승리', 'Citizens win');
-    const when = (m.updated || '').slice(5, 16).replace('-', '/').replace('T', ' ');
     live['ai-mafia'] = {
-      chip: () => over ? T(`마피아 게임 ${n} · ${g.day}일차 ${won}`, `Mafia game ${n} · day ${g.day}, ${won}`) : T(`마피아 게임 ${n} · ${g.day}일차 진행 중`, `Mafia game ${n} · day ${g.day} in play`),
-      pop: () => `<h4>${T(`게임 ${n} · ${g.day}일차 생존자 ${alive}/${g.seats.length}`, `Game ${n} · day ${g.day}, ${alive}/${g.seats.length} alive`)}</h4><div class="gh-faces">${g.seats.map((s) => `<i class="${s.alive ? '' : 'dead'} ${over ? cls(m.models[s.model]?.full || m.models[s.model]?.name) : ''}" title="${over ? esc(m.models[s.model]?.full || '') : ''}">${s.seat}</i>`).join('')}</div><div class="meta">${over ? T('색은 회사(GPT·Gemini·Claude), 게임이 끝나 공개됨', 'Colours show the maker, revealed now the game is over') : T('정체는 죽거나 게임이 끝나면 공개', 'Identities are revealed on death or at the end')}</div>`,
+      chip: () => over ? T(`마피아 종료 · 게임 ${n} ${won}`, `Mafia ended · game ${n}, ${won}`) : T(`마피아 종료 · 게임 ${n}에서 멈춤`, `Mafia ended · stopped in game ${n}`),
+      pop: () => `<h4>${T(`게임 ${n} · ${g.day}일차 생존자 ${alive}/${g.seats.length}`, `Game ${n} · day ${g.day}, ${alive}/${g.seats.length} alive`)}</h4><div class="gh-faces">${g.seats.map((s) => `<i class="${s.alive ? '' : 'dead'} ${over ? cls(m.models[s.model]?.full || m.models[s.model]?.name) : ''}" title="${over ? esc(m.models[s.model]?.full || '') : ''}">${s.seat}</i>`).join('')}</div><div class="meta">${over ? T('색은 회사(GPT·Gemini·Claude), 게임이 끝나 공개됨', 'Colours show the maker, revealed now the game is over') : T('프로젝트가 끝나 게임이 도중에 멈춤', 'The project ended with this game unfinished')}</div>`,
     };
-    viz('ai-mafia', `${big(`${alive}/${g.seats.length}`, T('생존', 'alive'))}<div class="gh-seats">${g.seats.map((s, i) => { const who = m.models[s.model]?.full || m.models[s.model]?.name || ''; return `<i style="animation-delay:${i * 40}ms" class="${s.alive ? '' : 'dead'} ${over ? cls(who) : ''}" title="${esc(s.seat)}${over ? ` · ${esc(who)}` : ''}">${s.seat}</i>`; }).join('')}</div><div class="gh-vnote">${over ? T('색은 회사(GPT 주황·Gemini 보라·Claude 파랑), 게임이 끝나 공개됨', 'Colours show the maker (GPT orange, Gemini purple, Claude blue), revealed now the game is over') : T('줄 그어진 자리는 죽은 AI, 정체는 게임이 끝나면 공개', 'Crossed-out seats are dead; identities are revealed at the end')}</div>`);
-    status('ai-mafia', T(`${when} 갱신`, `Updated ${when}`));
+    viz('ai-mafia', `${big(`${alive}/${g.seats.length}`, T('생존', 'alive'))}<div class="gh-seats">${g.seats.map((s, i) => { const who = m.models[s.model]?.full || m.models[s.model]?.name || ''; return `<i style="animation-delay:${i * 40}ms" class="${s.alive ? '' : 'dead'} ${over ? cls(who) : ''}" title="${esc(s.seat)}${over ? ` · ${esc(who)}` : ''}">${s.seat}</i>`; }).join('')}</div><div class="gh-vnote">${over ? T('색은 회사(GPT 주황·Gemini 보라·Claude 파랑), 게임이 끝나 공개됨', 'Colours show the maker (GPT orange, Gemini purple, Claude blue), revealed now the game is over') : T(`마지막 게임 ${n} · ${g.day}일차에서 멈춤, 줄 그어진 자리는 죽은 AI`, `Last game ${n}, stopped on day ${g.day}; crossed-out seats are dead`)}</div>`);
     chips();
   }).catch(() => {});
   getJSON('/api/oracle/latest.json').then((o) => {
-    const end = new Date(o.current?.end || 0), round = o.current?.round;
+    const round = o.current?.round;
     const rd = (o.rounds || []).find((r) => r.round === round);
     let q = 0, done = 0; Object.values(rd?.arenas || {}).forEach((a) => { q += a.questions || 0; done += a.resolved || 0; });
-    const left = () => {
-      const s = Math.max(0, Math.floor((end - Date.now()) / 1000));
-      if (!s) return T('채점 중', 'being marked');
-      return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-    };
-    // Before the first round of a season there is nothing to rank yet.
-    if (!round) {
-      const first = new Date(Date.parse(o.epoch) + 9 * 3600e3), day = `${first.getUTCMonth() + 1}/${first.getUTCDate()}`;
-      live['ai-oracle-benchmark'] = { chip: () => T(`Oracle 1라운드 ${day} 시작`, `Oracle round 1 starts ${day}`) };
-      status('ai-oracle-benchmark', T(`1라운드 ${day} 시작`, `Round 1 starts ${day}`));
-      viz('ai-oracle-benchmark', big('0', T(`세 AI 모두 0점에서 ${day} 출발`, `All three start from 0 on ${day}`)));
-      chips();
-      return;
-    }
+    if (!round) return;
     const table = [...o.table].sort((a, b) => b.score - a.score);
     live['ai-oracle-benchmark'] = {
-      chip: () => T(`Oracle 라운드 ${round} 마감까지 ${left()}`, `Oracle round ${round} closes in ${left()}`),
-      pop: () => `<h4>${T('Oracle Score · 잠정 순위', 'Oracle Score · provisional')}</h4><div class="gh-bars">${table.map((t) => { const w = Math.min(Math.abs(t.score) / 4 * 50, 50); return `<div><span>${esc(short(t.name))}</span><s><em style="${t.score >= 0 ? 'left:50%' : `left:${50 - w}%`};width:${w}%;background:${colorOf(t.name)}"></em></s><b>${num(t.score)}</b></div>`; }).join('')}</div><div class="meta">${q ? T(`결과 나온 문제 ${done}/${q}`, `${done} of ${q} questions resolved`) : ''}</div>`,
+      chip: () => T(`Oracle Arena 종료 · 라운드 ${round}까지`, `Oracle Arena ended · ${round} round${round === 1 ? '' : 's'}`),
+      pop: () => `<h4>${T('Oracle Score · 마지막 점수', 'Oracle Score · last scores')}</h4><div class="gh-bars">${table.map((t) => { const w = Math.min(Math.abs(t.score) / 4 * 50, 50); return `<div><span>${esc(short(t.name))}</span><s><em style="${t.score >= 0 ? 'left:50%' : `left:${50 - w}%`};width:${w}%;background:${colorOf(t.name)}"></em></s><b>${num(t.score)}</b></div>`; }).join('')}</div><div class="meta">${q ? T(`결과 나온 문제 ${done}/${q}`, `${done} of ${q} questions resolved`) : ''}</div>`,
     };
     const top = Math.max(1, ...table.map((t) => Math.abs(t.score)));
-    viz('ai-oracle-benchmark', `${table[0] ? big(num(table[0].score), T(`1위 ${short(table[0].name)}`, `${short(table[0].name)} leads`)) : ''}<div class="gh-obars">${table.map((t, i) => { const w = Math.abs(t.score) / top * 50; return `<div><span>${esc(short(t.name))}</span><s><em style="${t.score >= 0 ? 'left:50%;--o:left' : `left:${50 - w}%;--o:right`};width:${w}%;background:${colorOf(t.name)};animation-delay:${i * 80}ms"></em></s><b>${num(t.score)}</b></div>`; }).join('')}</div><div class="gh-vnote">${T('Oracle Score (잠정) · 가운데 선이 기준 예측, 오른쪽일수록 기준보다 잘 맞힘', 'Oracle Score (provisional) · the centre line is the baseline forecast; further right beats it')}</div>`);
-    if (q) status('ai-oracle-benchmark', T(`라운드 ${round} · 결과 나온 문제 ${done}/${q}`, `Round ${round} · ${done}/${q} resolved`));
+    viz('ai-oracle-benchmark', `${table[0] ? big(num(table[0].score), T(`마지막 1위 ${short(table[0].name)}`, `${short(table[0].name)} led at the end`)) : ''}<div class="gh-obars">${table.map((t, i) => { const w = Math.abs(t.score) / top * 50; return `<div><span>${esc(short(t.name))}</span><s><em style="${t.score >= 0 ? 'left:50%;--o:left' : `left:${50 - w}%;--o:right`};width:${w}%;background:${colorOf(t.name)};animation-delay:${i * 80}ms"></em></s><b>${num(t.score)}</b></div>`; }).join('')}</div><div class="gh-vnote">${T('Oracle Score (마지막 점수) · 가운데 선이 기준 예측, 오른쪽일수록 기준보다 잘 맞힘', 'Oracle Score (last scores) · the centre line is the baseline forecast; further right beats it')}</div>`);
     chips();
-    setInterval(() => ['front', 'right'].forEach((r, i) => { if (slotOf(r).dataset.p === 'ai-oracle-benchmark') roll($(`[data-gh-chip="${i + 1}"]`), live['ai-oracle-benchmark'].chip()); }), 1000);
   }).catch(() => {});
   getJSON('/api/duel/latest.json').then((d) => {
     if (!d.agents.some((a) => a.history?.length)) {     // no fill yet: everyone still holds the starting cash
       viz('ai-duel', big(`$${Math.round((d.capital_usd || 20000) / 1000)}K`, T('각자 시작 자금', 'to start, each')));
-      status('ai-duel', T('첫 체결 대기 중', 'Waiting for the first fill'));
+      status('ai-duel', T('갱신 멈춤', 'Updates paused'));
       return;
     }
     const ret = (a) => { const h = a.history || []; const nav = h.length ? h[h.length - 1].nav : a.capital_usd; return (nav / (a.capital_usd || d.capital_usd) - 1) * 100; };
@@ -673,7 +656,7 @@ html[data-theme="dark"]:has(.gh) { --grid: rgba(242, 239, 233, .022); --grid-maj
     const poly = (pts, attr) => `<polyline ${attr} points="${pts.map(([dt, v]) => `${X(dt)},${Y(v)}`).join(' ')}"/>`;
     viz('ai-duel', `${big(pct(top.r), T(`1위 ${short(top.a.name)}`, `${short(top.a.name)} leads`))}<svg class="gh-chart" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="300" y1="${Y(0)}" y2="${Y(0)}"/>${poly(spyPts, 'class="spy"')}${lines.map((l) => poly(l.pts, `style="stroke:${colorOf(l.name)}"`)).join('')}</svg><div class="gh-legend">${ranked.map(({ a, r }) => `<span style="--c:${colorOf(a.name)}">${esc(short(a.name))} <b>${pct(r)}</b></span>`).join('')}${spy != null ? `<span style="--c:var(--muted)">S&amp;P 500 <b>${pct(spy)}</b></span>` : ''}</div>`);
     const asOf = (dates[dates.length - 1] || '').slice(5).replace('-', '/');
-    status('ai-duel', T(`${asOf} 종가 기준`, `Close of ${asOf}`));
+    status('ai-duel', T(`갱신 멈춤 · ${asOf} 종가 기준`, `Updates paused · close of ${asOf}`));
   }).catch(() => {});
 
   // ---------- Project cards: hover video preview ----------
